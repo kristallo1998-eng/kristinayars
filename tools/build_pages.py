@@ -115,13 +115,65 @@ def product_jsonld(p, page_url):
     )
 
 
-def product_page(p):
+def _variant(p):
+    return COLORS.get(p["colors"][0], {}).get("name", "").lower()
+
+
+def product_meta(products):
+    """Уникальные title и description для каждого товара.
+
+    В VK много одинаковых названий (разные цвета) — для поисковиков это
+    дубли, поэтому добавляем цвет, цену и, если нужно, артикул.
+    Длины: title 30–70 символов, description 70–160.
+    """
+    SUFFIX = " — " + BRAND_NAME
+    titles, descs, used_t, used_d = {}, {}, set(), set()
+    for p in products:
+        color = _variant(p)
+        cat = CATS[p["cat"]]
+        name = p["name"]
+        price = f"{p['price']:,}".replace(",", " ")
+        base = f"{name}, {color}" if color else name
+
+        # --- title
+        t = base + SUFFIX
+        if len(t) > 70:
+            t = base[: 70 - len(SUFFIX)].rstrip(" ,—-") + SUFFIX
+        if len(t) < 30:
+            t = f"{base} — купить в Санкт-Петербурге"
+        if t in used_t:
+            t = f"{base}, {price} ₽" + SUFFIX
+            if len(t) > 70:
+                t = base[: 70 - len(SUFFIX) - len(f", {price} ₽")].rstrip(" ,—-") + f", {price} ₽" + SUFFIX
+            if t in used_t:
+                art = f", арт. {p['id']}"
+                t = base[: 70 - len(SUFFIX) - len(art)].rstrip(" ,—-") + art + SUFFIX
+        used_t.add(t)
+
+        # --- description
+        tail = "Авторский пошив KRISTINAYARS в Санкт-Петербурге."
+        d = f"{base} — {price} ₽. {cat}. {tail}"
+        if len(d) > 160:
+            d = f"{base} — {price} ₽. {tail}"
+        if len(d) > 160:
+            d = f"{base} — {price} ₽. Авторский пошив KRISTINAYARS."
+        if len(d) > 160:
+            d = base[:150].rstrip(" ,—-") + f". {price} ₽."
+        if d in used_d:
+            d = f"{base}, арт. {p['id']} — {price} ₽. {tail}"
+            if len(d) > 160:
+                d = f"{base}, арт. {p['id']} — {price} ₽. KRISTINAYARS."
+        used_d.add(d)
+
+        titles[p["id"]] = t
+        descs[p["id"]] = d
+    return titles, descs
+
+
+def product_page(p, title=None, meta_desc=None):
     page_url = site(f"product/{p['id']}.html")
-    title = f"{p['name']} — {BRAND_NAME}"
-    short_desc = p["desc"].split("\n")[0] if p["desc"] else CATS[p["cat"]]
-    meta_desc = f"{p['name']} — {p['price']:,} ₽. {CATS[p['cat']]}. Авторский пошив KRISTINAYARS, Санкт-Петербург.".replace(
-        ",", " "
-    )
+    title = title or f"{p['name']} — {BRAND_NAME}"
+    meta_desc = meta_desc or f"{p['name']} — {p['price']:,} ₽. {CATS[p['cat']]}."
     photos = p["photos"]
     img = photos[0] if photos else ""
     og_image = site(img) if img else site("images/cover.jpg")
@@ -151,6 +203,10 @@ def product_page(p):
     vk_card = ""
     if p["url"]:
         vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener" href="{esc(p["url"])}">Карточка в VK</a>'
+
+    cat_links = " · ".join(
+        f'<a href="../category/{c}.html">{esc(CATS[c])}</a>' for c in CATS
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="ru">
@@ -195,6 +251,7 @@ def product_page(p):
       <a href="../index.html#delivery">Доставка</a>
       <a href="../index.html#returns">Возврат</a>
       <a href="../index.html#bonus">Бонусы</a>
+      <a href="../faq.html">Вопросы</a>
       <a href="../index.html#about">О бренде</a>
       <a href="../index.html#contacts">Контакты</a>
     </nav>
@@ -244,6 +301,7 @@ def product_page(p):
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+    <p class="footer-links">Категории: {cat_links} · <a href="../faq.html">Вопросы и ответы</a></p>
   </footer>
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
@@ -262,8 +320,11 @@ def main():
     out_dir = ROOT / "product"
     out_dir.mkdir(exist_ok=True)
 
+    titles, descs = product_meta(products)
     for p in products:
-        (out_dir / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
+        (out_dir / f"{p['id']}.html").write_text(
+            product_page(p, titles[p["id"]], descs[p["id"]]), encoding="utf-8"
+        )
 
     # схема каталога для главной страницы
     item_list = {
@@ -287,30 +348,8 @@ def main():
         encoding="utf-8",
     )
 
-    # карта сайта
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    urls = [(site(""), now, "weekly", "1.0")]
-    for p in products:
-        urls.append((site(f"product/{p['id']}.html"), now, "monthly", "0.8"))
-    sitemap = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ]
-    for u, lastmod, freq, prio in urls:
-        sitemap.append(
-            f"  <url><loc>{esc(u)}</loc><lastmod>{lastmod}</lastmod>"
-            f"<changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
-        )
-    sitemap.append("</urlset>")
-    (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
-
-    (ROOT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nSitemap: {site('sitemap.xml')}\n",
-        encoding="utf-8",
-    )
-
+    # карта сайта, robots.txt и служебные страницы — в tools/build_seo.py
     print(f"Страниц товара: {len(products)} → {out_dir}")
-    print(f"Карта сайта: {len(urls)} URL → sitemap.xml")
     print("Разметка каталога → js/schema.js")
 
 

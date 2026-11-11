@@ -1,0 +1,565 @@
+#!/usr/bin/env python3
+"""SEO-страницы: категории, FAQ, 404, манифест, sitemap.xml и robots.txt.
+
+    python3 tools/build_seo.py
+
+Категории нужны для длинных запросов («спортивный костюм купить спб»),
+FAQ — для расширенных сниппетов и вопросов пользователей.
+"""
+
+import html
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from build_data import CATS, COLORS, ROOT, build_products, load_items  # noqa: E402
+
+BULLET = "•"
+
+
+def read_site_url():
+    src = (ROOT / "js" / "brand.js").read_text(encoding="utf-8")
+    m = re.search(r'const SITE = \{.*?url:\s*"([^"]+)"', src, re.S)
+    return m.group(1) if m else "https://kristinayars.ru"
+
+
+SITE_URL = read_site_url()
+BRAND_NAME = "KRISTINAYARS"
+GENDER_LABEL = {"f": "Женское", "m": "Мужское", "u": "Унисекс"}
+
+
+def site(path=""):
+    return SITE_URL.rstrip("/") + "/" + str(path).lstrip("/")
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+# ---------------------------------------------------------------- категории
+
+CAT_TEXT = {
+    "suits": (
+        "Спортивные костюмы",
+        "костюмы из футера, худи со штанами, укороченные свитшоты",
+    ),
+    "hoodies": (
+        "Худи и свитшоты",
+        "худи оверсайз, свитшоты из футера-пенье, модели с лампасами",
+    ),
+    "pants": ("Спортивные штаны", "джоггеры и штаны в пол из мягкого футера"),
+    "outer": ("Верхняя одежда", "куртки, пальто и жакеты для межсезонья"),
+    "classic": ("Классика: жакеты, брюки, юбки", "жакеты, брюки и юбки ручной работы"),
+    "tees": ("Футболки", "хлопковые футболки прямого кроя"),
+    "acc": ("Аксессуары", "галстуки-бабочки и аксессуары"),
+}
+
+# короткая подпись категории — для title (не длиннее ~30 символов)
+CAT_SHORT = {
+    "classic": "Классика",
+}
+
+
+def category_page(cat, products):
+    title_label, lead = CAT_TEXT.get(cat, (CATS[cat], ""))
+    prices = [p["price"] for p in products] or [0]
+    short = CAT_SHORT.get(cat, title_label)
+    title = f"{short} — купить в Санкт-Петербурге | {BRAND_NAME}"
+    desc = (
+        f"{title_label} от {BRAND_NAME}: {len(products)} моделей, цены от "
+        f"{min(prices):,} ₽. {lead}. Размеры 38–58, рост 152–190 см."
+    ).replace(",", " ")
+    url = site(f"category/{cat}.html")
+
+    cards = []
+    for p in products:
+        photo = p["photos"][0] if p["photos"] else ""
+        ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
+        img = (
+            f'<img src="../{photo}" alt="{esc(p["name"])} — {esc(title_label)}" loading="lazy">'
+            if photo
+            else ""
+        )
+        cards.append(f"""
+        <article class="pcard">
+          <a class="pcard-img" href="../product/{p["id"]}.html" style="--ph:{ph}">{img}</a>
+          <div class="pcard-info">
+            <div class="pcard-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
+            <div class="pcard-name"><a href="../product/{p["id"]}.html">{esc(p["name"])}</a></div>
+            <div class="pcard-bottom">
+              <span class="pcard-price">{p["price"]:,} ₽</span>
+            </div>
+            <a class="pcard-more" href="../product/{p["id"]}.html">Подробнее →</a>
+          </div>
+        </article>""")
+
+    others = " · ".join(
+        f'<a href="{c}.html">{esc(CATS[c])}</a>' for c in CATS if c != cat
+    )
+
+    schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "@id": url + "#webpage",
+                "url": url,
+                "name": title,
+                "description": desc,
+                "isPartOf": {"@id": site("#website")},
+                "about": {"@type": "ItemList", "numberOfItems": len(products)},
+            },
+            {
+                "@type": "ItemList",
+                "name": title_label,
+                "numberOfItems": len(products),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i,
+                        "url": site(f"product/{p['id']}.html"),
+                        "name": p["name"],
+                    }
+                    for i, p in enumerate(products, 1)
+                ],
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Каталог",
+                        "item": site("#catalog"),
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": title_label,
+                        "item": url,
+                    },
+                ],
+            },
+        ],
+    }
+
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(desc)}">
+  <meta name="theme-color" content="#2E2D2B">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="{esc(url)}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{BRAND_NAME}">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="{esc(desc)}">
+  <meta property="og:url" content="{esc(url)}">
+  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(title)}">
+  <meta name="twitter:description" content="{esc(desc)}">
+  <meta name="twitter:image" content="{esc(site("images/cover.jpg"))}">
+
+  <link rel="icon" href="../images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../css/style.css?v=11">
+  <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    <nav class="nav-links">
+      <a href="../index.html#catalog">Каталог</a>
+      <a href="../faq.html">Вопросы</a>
+      <a href="../index.html#delivery">Доставка</a>
+      <a href="../index.html#returns">Возврат</a>
+      <a href="../index.html#about">О бренде</a>
+      <a href="../index.html#contacts">Контакты</a>
+    </nav>
+    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
+  </header>
+
+  <main class="pdp-main">
+    <nav class="crumbs">
+      <a href="../index.html#catalog">Каталог</a>
+      <span>/</span>
+      <span class="crumbs-now">{esc(title_label)}</span>
+    </nav>
+
+    <h1 class="pdp-name">{esc(title_label)}</h1>
+    <p class="about-text">{esc(lead.capitalize())}. {len(products)} моделей в наличии,
+      цены от {min(prices):,} ₽. Размерный ряд 38–58, рост 152–190 см.</p>
+    <p class="note">Индивидуальный пошив по вашим меркам — +2 000 ₽. Изготовление 2–3 дня,
+      доставка СДЭК / Почта России / Яндекс Доставка, самовывоз в Парголово.</p>
+
+    <div class="grid seo-grid">{"".join(cards)}</div>
+
+    <p class="note">Другие категории: {others}</p>
+  </main>
+
+  <footer class="footer">
+    <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+  </footer>
+
+  <script src="../js/brand.js?v=1"></script>
+  <script>
+    document.getElementById("burger").onclick = () =>
+      document.querySelector(".nav-links").classList.toggle("open");
+  </script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- FAQ
+
+FAQ = [
+    (
+        "Как купить одежду KRISTINAYARS",
+        "Выберите модель в каталоге или в маркете VK, затем напишите нам в VK, Telegram или боту. "
+        "Укажите модель, цвет, размер и свой рост — мы подтвердим наличие, пришлём ссылку на оплату "
+        "и сообщим срок изготовления (2–3 дня).",
+    ),
+    (
+        "Какие способы оплаты",
+        "VK Pay, СБП по QR-коду (Т-Банк или Сбер) и перевод по номеру телефона. "
+        "Мы работаем как самозанятые — чек высылаем по запросу.",
+    ),
+    (
+        "Сколько стоит доставка",
+        "СДЭК, Почта России и Яндекс Доставка — 500 ₽ по России. Яндекс-курьер по Санкт-Петербургу — "
+        "индивидуально. Самовывоз в Санкт-Петербурге (пос. Парголово, ул. Тихоокеанская, д. 1 к. 2) — бесплатно.",
+    ),
+    (
+        "Делаете ли вы индивидуальный пошив по меркам",
+        "Да. Индивидуальный пошив по вашим меркам стоит +2 000 ₽ к цене изделия. "
+        "Пришлите обхват груди, талии и бёдер в сообщении — сшием по вашим меркам. "
+        "Размерный ряд 38–58, рост 152–190 см.",
+    ),
+    (
+        "Как подобрать размер",
+        "В карточке каждого товара есть таблица размеров с обхватом груди, талии и бёдер. "
+        "Модель на фото имеет рост 164 см и размер 46 — ориентируйтесь на эти параметры. "
+        "Не уверены — напишите нам с ростом и обычным размером, подскажем.",
+    ),
+    (
+        "Сколько занимает изготовление",
+        "2–3 дня после подтверждения заказа и оплаты, если изделие не в наличии. "
+        "Готовые модели отправляем в день заказа.",
+    ),
+    (
+        "Можно ли вернуть или обменять товар",
+        "Да, в течение 7 дней с момента получения. Напишите на kristinayars@bk.ru — согласуем возврат. "
+        "Деньги возвращаются на ту же карту, которой была оплата, за вычетом стоимости обратной отправки.",
+    ),
+    (
+        "Как ухаживать за изделиями",
+        "Спортивные модели выполнены из футера 3-нитка (65% хлопок, 35% полиэстер). "
+        "Стирайте при 30–40° мягкими средствами и не сушите на солнце — так изделие прослужит дольше.",
+    ),
+    (
+        "Где можно посмотреть вещь перед покупкой",
+        "Самовывоз в Санкт-Петербурге: пос. Парголово, ул. Тихоокеанская, д. 1 к. 2. "
+        "Напишите заранее, чтобы нужную модель подготовили к вашему приезду.",
+    ),
+    (
+        "Есть ли скидка за повторный заказ",
+        "Да, накопительная скидка, если между заказами прошло меньше года: от 25 000 ₽ — 5%, "
+        "от 50 000 ₽ — 10%, от 100 000 ₽ — 15%. Также действует промокод KRIST — скидка 15% на заказ.",
+    ),
+]
+
+
+def faq_page():
+    url = site("faq.html")
+    title = f"Вопросы и ответы — доставка, оплата, размеры | {BRAND_NAME}"
+    desc = (
+        "Ответы на частые вопросы о покупке одежды KRISTINAYARS: как купить, способы оплаты, "
+        "доставки, индивидуальный пошив по меркам, подбор размера, возврат и уход."
+    )
+    schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a},
+                    }
+                    for q, a in FAQ
+                ],
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Главная",
+                        "item": site(""),
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Вопросы и ответы",
+                        "item": url,
+                    },
+                ],
+            },
+        ],
+    }
+    items = "".join(
+        f'<div class="faq-item"><h2 class="faq-q">{esc(q)}</h2>'
+        f'<p class="faq-a">{esc(a)}</p></div>'
+        for q, a in FAQ
+    )
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(desc)}">
+  <meta name="theme-color" content="#2E2D2B">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{esc(url)}">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{BRAND_NAME}">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="{esc(desc)}">
+  <meta property="og:url" content="{esc(url)}">
+  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(title)}">
+  <meta name="twitter:description" content="{esc(desc)}">
+  <meta name="twitter:image" content="{esc(site("images/cover.jpg"))}">
+
+  <link rel="icon" href="images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="index.html">{BRAND_NAME}</a>
+    <nav class="nav-links">
+      <a href="index.html#catalog">Каталог</a>
+      <a href="index.html#how">Как купить</a>
+      <a href="index.html#delivery">Доставка</a>
+      <a href="index.html#about">О бренде</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
+  </header>
+
+  <main class="pdp-main">
+    <nav class="crumbs">
+      <a href="index.html">Главная</a>
+      <span>/</span>
+      <span class="crumbs-now">Вопросы и ответы</span>
+    </nav>
+
+    <h1 class="pdp-name">Вопросы и ответы</h1>
+    <p class="about-text">Всё о покупке: оплата, доставка, размеры, индивидуальный пошив и возврат.</p>
+
+    <div class="faq">{items}</div>
+  </main>
+
+  <footer class="footer">
+    <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+  </footer>
+
+  <script src="js/brand.js?v=1"></script>
+  <script>
+    document.getElementById("burger").onclick = () =>
+      document.querySelector(".nav-links").classList.toggle("open");
+  </script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- 404
+
+
+def not_found_page():
+    url = site("404.html")
+    title = f"Страница не найдена — {BRAND_NAME}"
+    cats = " · ".join(f'<a href="category/{c}.html">{esc(CATS[c])}</a>' for c in CATS)
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{esc(title)}</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="{esc(url)}">
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css?v=11">
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="index.html">{BRAND_NAME}</a>
+    <nav class="nav-links">
+      <a href="index.html#catalog">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+  </header>
+
+  <main class="pdp-main">
+    <h1 class="pdp-name">Страница не найдена</h1>
+    <p class="about-text">Такой страницы нет — возможно, ссылка устарела.
+      Загляните в каталог или напишите нам — поможем найти нужную модель.</p>
+    <p class="note">Категории: {cats}</p>
+    <div class="modal-actions">
+      <a class="btn" href="index.html#catalog">В каталог</a>
+      <a class="btn btn-outline" href="https://vk.com/kristinayars" target="_blank" rel="noopener">Написать в VK</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
+  </footer>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- main
+
+
+def patch_index(cats):
+    """Подставляет ссылки на категории в index.html (между маркерами)."""
+    idx = ROOT / "index.html"
+    s = idx.read_text(encoding="utf-8")
+    links = "\n        ".join(
+        f'<a href="category/{c}.html">{esc(CATS[c])}</a>' for c in cats
+    )
+    block = f"<!--CATEGORIES-->\n        {links}\n        <!--/CATEGORIES-->"
+    new, n = re.subn(r"<!--CATEGORIES-->.*?<!--/CATEGORIES-->", block, s, flags=re.S)
+    if n:
+        idx.write_text(new, encoding="utf-8")
+    return n
+
+
+def main():
+    items = load_items()
+    products = build_products(items)
+
+    cat_dir = ROOT / "category"
+    cat_dir.mkdir(exist_ok=True)
+    by_cat = {}
+    for p in products:
+        by_cat.setdefault(p["cat"], []).append(p)
+    for cat, ps in by_cat.items():
+        (cat_dir / f"{cat}.html").write_text(category_page(cat, ps), encoding="utf-8")
+
+    (ROOT / "faq.html").write_text(faq_page(), encoding="utf-8")
+    (ROOT / "404.html").write_text(not_found_page(), encoding="utf-8")
+    patched = patch_index(list(by_cat))
+
+    manifest = {
+        "name": f"{BRAND_NAME} — авторский пошив одежды",
+        "short_name": BRAND_NAME,
+        "description": "Спортивные костюмы, худи, верхняя одежда и классика. Санкт-Петербург.",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#2E2D2B",
+        "theme_color": "#2E2D2B",
+        "lang": "ru",
+        "icons": [
+            {"src": "/images/favicon.png", "sizes": "192x192", "type": "image/png"},
+            {
+                "src": "/images/apple-touch-icon.png",
+                "sizes": "180x180",
+                "type": "image/png",
+            },
+        ],
+    }
+    (ROOT / "site.webmanifest").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # карта сайта: главная, категории, faq, товары + картинки товаров
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = [(site(""), now, "weekly", "1.0")]
+    for cat in by_cat:
+        urls.append((site(f"category/{cat}.html"), now, "weekly", "0.9"))
+    urls.append((site("faq.html"), now, "monthly", "0.7"))
+    for p in products:
+        urls.append((site(f"product/{p['id']}.html"), now, "monthly", "0.8"))
+
+    sitemap = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ]
+    img_by_url = {site(f"product/{p['id']}.html"): p for p in products}
+    for u, lastmod, freq, prio in urls:
+        p = img_by_url.get(u)
+        images = ""
+        if p and p["photos"]:
+            images = (
+                "<image:image>"
+                f"<image:loc>{esc(site(p['photos'][0]))}</image:loc>"
+                f"<image:title>{esc(p['name'])}</image:title>"
+                "</image:image>"
+            )
+        sitemap.append(
+            f"  <url><loc>{esc(u)}</loc><lastmod>{lastmod}</lastmod>"
+            f"<changefreq>{freq}</changefreq><priority>{prio}</priority>{images}</url>"
+        )
+    sitemap.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
+
+    (ROOT / "robots.txt").write_text(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /404.html\n"
+        "Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid\n"
+        f"Host: {SITE_URL.rstrip('/').replace('https://', '').replace('http://', '')}\n"
+        f"Sitemap: {site('sitemap.xml')}\n",
+        encoding="utf-8",
+    )
+
+    print(f"Категорий: {len(by_cat)} → {cat_dir}")
+    print("FAQ → faq.html, 404 → 404.html, манифест → site.webmanifest")
+    print(
+        f"Ссылки на категории в index.html: {'подставлены' if patched else 'не найдены маркеры'}"
+    )
+    print(f"Карта сайта: {len(urls)} URL → sitemap.xml")
+
+
+if __name__ == "__main__":
+    main()

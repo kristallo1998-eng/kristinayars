@@ -10,7 +10,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 
-for script in ("build_data.py", "build_pages.py"):
+for script in ("build_data.py", "build_pages.py", "build_seo.py"):
     print(f"→ {script}")
     r = subprocess.run([sys.executable, str(TOOLS / script)])
     if r.returncode:

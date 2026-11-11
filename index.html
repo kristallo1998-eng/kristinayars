@@ -8,7 +8,14 @@
   <meta name="theme-color" content="#2E2D2B">
   <meta name="robots" content="index, follow, max-image-preview:large">
 
+  <!-- Коды подтверждения прав: вставьте значения из панелей вебмастеров -->
+  <meta name="yandex-verification" content="ВПИШИТЕ_КОД_ЯНДЕКС_ВЕБМАСТЕР">
+  <meta name="google-site-verification" content="ВПИШИТЕ_КОД_GOOGLE_SEARCH_CONSOLE">
+  <meta name="msvalidate.01" content="ВПИШИТЕ_КОД_BING_WEBMASTER">
+
   <link rel="canonical" href="https://kristinayars.ru/">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" as="image" href="images/cover.jpg" fetchpriority="high">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KRISTINAYARS">
@@ -44,12 +51,14 @@
         "foundingDate": "2018",
         "email": "kristinayars@bk.ru",
         "telephone": "+7-999-247-39-52",
+        "priceRange": "2900-57000 ₽",
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Санкт-Петербург",
           "addressCountry": "RU",
           "streetAddress": "пос. Парголово, ул. Тихоокеанская, д. 1 к. 2"
         },
+        "areaServed": "RU",
         "sameAs": [
           "https://vk.com/kristinayars",
           "https://t.me/kristinayars",
@@ -63,6 +72,22 @@
         "name": "KRISTINAYARS",
         "inLanguage": "ru-RU",
         "publisher": { "@id": "https://kristinayars.ru/#organization" }
+      },
+      {
+        "@type": "OnlineStore",
+        "@id": "https://kristinayars.ru/#store",
+        "name": "KRISTINAYARS",
+        "url": "https://kristinayars.ru/",
+        "image": "https://kristinayars.ru/images/cover.jpg",
+        "priceRange": "2900-57000 ₽",
+        "currenciesAccepted": "RUB",
+        "paymentAccepted": "VK Pay, СБП, перевод по номеру телефона",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Санкт-Петербург",
+          "addressCountry": "RU",
+          "streetAddress": "пос. Парголово, ул. Тихоокеанская, д. 1 к. 2"
+        }
       }
     ]
   }
@@ -78,6 +103,7 @@
       <a href="#delivery">Доставка</a>
       <a href="#returns">Возврат</a>
       <a href="#bonus">Бонусы</a>
+      <a href="#faq">Вопросы</a>
       <a href="#care">Уход</a>
       <a href="#about">О бренде</a>
       <a href="#contacts">Контакты</a>
@@ -88,11 +114,25 @@
   <main id="top">
 
     <!-- HERO -->
-    <section class="hero" id="hero"></section>
+    <section class="hero" id="hero">
+      <h1 class="visually-hidden">KRISTINAYARS — авторский пошив одежды в Санкт-Петербурге</h1>
+    </section>
 
     <!-- CATALOG -->
     <section id="catalog" class="section">
       <h2>Каталог</h2>
+
+      <nav class="cat-links" aria-label="Категории каталога">
+        <!--CATEGORIES-->
+        <a href="category/suits.html">Спортивные костюмы</a>
+        <a href="category/hoodies.html">Худи и свитшоты</a>
+        <a href="category/pants.html">Спортивные штаны</a>
+        <a href="category/outer.html">Верхняя одежда</a>
+        <a href="category/classic.html">Классика: жакеты, брюки, юбки</a>
+        <a href="category/tees.html">Футболки</a>
+        <a href="category/acc.html">Аксессуары</a>
+        <!--/CATEGORIES-->
+      </nav>
 
       <div class="filters">
         <div class="filters-row">
@@ -195,6 +235,34 @@
       </ul>
     </section>
 
+    <!-- ЧАСТЫЕ ВОПРОСЫ -->
+    <section id="faq" class="section section-alt">
+      <h2>Частые вопросы</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <h3 class="faq-q">Сколько стоит доставка и как оплатить заказ?</h3>
+          <p class="faq-a">СДЭК, Почта России и Яндекс Доставка — 500 ₽ по России, Яндекс-курьер по СПб — индивидуально,
+            самовывоз в Парголово — бесплатно. Оплата: VK Pay, СБП по QR-коду (Т-Банк, Сбер) или перевод по номеру телефона.</p>
+        </div>
+        <div class="faq-item">
+          <h3 class="faq-q">Делаете ли вы пошив по индивидуальным меркам?</h3>
+          <p class="faq-a">Да, это +2 000 ₽ к стоимости изделия. Размерный ряд 38–58, рост 152–190 см.
+            Пришлите обхват груди, талии и бёдер в сообщении — сшием по вашим меркам.</p>
+        </div>
+        <div class="faq-item">
+          <h3 class="faq-q">Как подобрать размер?</h3>
+          <p class="faq-a">В карточке товара есть таблица размеров с обхватом груди, талии и бёдер.
+            Модель на фото — рост 164 см, размер 46. Не уверены — напишите нам с ростом и обычным размером.</p>
+        </div>
+        <div class="faq-item">
+          <h3 class="faq-q">Можно ли вернуть товар?</h3>
+          <p class="faq-a">В течение 7 дней с момента получения. Напишите на kristinayars@bk.ru —
+            согласуем возврат, деньги вернём на ту же карту за вычетом обратной отправки.</p>
+        </div>
+      </div>
+      <p class="note"><a href="faq.html">Все вопросы и ответы →</a></p>
+    </section>
+
     <!-- ABOUT -->
     <section id="about" class="section">
       <h2>О бренде</h2>
@@ -213,6 +281,11 @@
   <footer class="footer">
     <p>KRISTINAYARS · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+    <p class="footer-links">
+      <a href="faq.html">Вопросы и ответы</a> ·
+      <a href="sitemap.xml">Карта сайта</a> ·
+      <a href="https://kristinayars.ru/">kristinayars.ru</a>
+    </p>
   </footer>
 
   <!-- MODAL -->
@@ -232,5 +305,21 @@
   <script src="js/data.js?v=10"></script>
   <script src="js/schema.js?v=1"></script>
   <script src="js/app.js?v=12"></script>
+
+  <!-- Аналитика (бесплатно): раскомментируйте нужную и впишите свой ID
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+    m[i].l=1*new Date();k=e.createElement(r),a=e.getElementsByTagName(r)[0];
+    k.async=1;k.src="https://mc.yandex.ru/metrika/tag.js";a.parentNode.insertBefore(k,a)
+    })(window,document,"script","yandex_metrika_callbacks");
+    yandex_metrika_callbacks.push(function(){try{
+      ym(ВПИШИТЕ_ID_СЧЁТЧИКА,"init",{clickmap:true,trackLinks:true,accurateTrack:true,webvisor:true});
+    }catch(e){}});
+  </script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=ВПИШИТЕ_GA4_ID"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+    gtag('js',new Date());gtag('config','ВПИШИТЕ_GA4_ID');</script>
+  -->
 </body>
 </html>

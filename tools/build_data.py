@@ -6,6 +6,7 @@ python3 tools/build_data.py
 Данные бренда (BRAND, SITE) лежат отдельно в js/brand.js.
 """
 
+import colorsys
 import json
 import re
 import statistics
@@ -68,53 +69,52 @@ def gender_of(path: str, title: str) -> str:
 
 
 def garment_color(path: Path):
+    """Цвет изделия по фото: центральная полоса кадра, 85-й перцентиль.
+
+    Центральная полоса — это само изделие (фото студийные, с серым фоном),
+    верхний перцентиль отбрасывает провалы в тени.
+    """
     try:
         im = Image.open(path).convert("RGB").resize((64, 76))
     except Exception:
         return 128, 128, 128
     px = im.load()
     w, h = im.size
-    border = (
-        [px[x, 2] for x in range(w)]
-        + [px[x, h - 3] for x in range(w)]
-        + [px[2, y] for y in range(h)]
-        + [px[w - 3, y] for y in range(h)]
-    )
-    br = statistics.median([c[0] for c in border])
-    bg = statistics.median([c[1] for c in border])
-    bb = statistics.median([c[2] for c in border])
-    body = []
-    for y in range(4, h - 4):
-        for x in range(4, w - 4):
-            c = px[x, y]
-            if abs(c[0] - br) + abs(c[1] - bg) + abs(c[2] - bb) > 60:
-                body.append(c)
-    if len(body) < 50:
-        body = [px[x, y] for y in range(h) for x in range(w)]
-    return (
-        statistics.median([c[0] for c in body]),
-        statistics.median([c[1] for c in body]),
-        statistics.median([c[2] for c in body]),
-    )
+    pts = [
+        px[x, y]
+        for y in range(int(h * 0.28), int(h * 0.70))
+        for x in range(int(w * 0.44), int(w * 0.56))
+    ]
+    if not pts:
+        return 128, 128, 128
+    pts.sort(key=lambda p: sum(p))
+    med = pts[len(pts) // 2]
+    hi = pts[min(len(pts) - 1, int(len(pts) * 0.85))]
+    # если верхний перцентиль кратно светлее медианы — это блик или светлая вещь
+    # под одеждой, берём медиану
+    if sum(hi) > 2.2 * sum(med) + 60:
+        return med
+    return hi
 
 
 def classify(r, g, b):
-    mx, mn = max(r, g, b), min(r, g, b)
+    """RGB → цвет из палитры бренда."""
+    h, s, _ = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
     lum = 0.299 * r + 0.587 * g + 0.114 * b
-    sat = mx - mn
-    if r > g and b > g and r - g > 18 and r - b > 18:  # тёплый
-        if r - g > 55 and r - b > 55:
-            return "red"
-        if g > b + 12 and r - g < 40:
-            return "pink"
-        return "beige" if lum > 135 else "brown"
-    if sat < 25:
-        return "white" if lum > 195 else "grey"
-    if lum < 55:
-        return "black"
-    if lum > 195:
-        return "white"
-    return "grey"
+    hd = h * 360
+    if s < 0.12:  # почти нейтральный
+        if lum < 65:
+            return "black"
+        if lum > 178:
+            return "white"
+        return "grey"
+    if hd < 15 or hd >= 345:
+        return "red"
+    if hd >= 330:
+        return "pink"
+    if hd < 75:  # тёплые: коричневый / бежевый
+        return "brown" if lum < 145 else "beige"
+    return "grey"  # зелёный, синий — в палитре нет
 
 
 def clean_desc(desc: str) -> str:
