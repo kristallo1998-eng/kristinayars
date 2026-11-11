@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kristinayars.ru/sitemap.xml

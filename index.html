@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRISTINAYARS — авторский пошив одежды · Санкт-Петербург</title>
+  <meta name="description" content="KRISTINAYARS — авторский бренд одежды, EST 2018, Санкт-Петербург. Спортивные костюмы, худи, верхняя одежда, классика. Индивидуальный пошив по вашим меркам.">
+  <meta name="theme-color" content="#2E2D2B">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <link rel="canonical" href="https://kristinayars.ru/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KRISTINAYARS">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="KRISTINAYARS — авторский пошив одежды · Санкт-Петербург">
+  <meta property="og:description" content="Спортивные костюмы, худи, верхняя одежда и классика. Индивидуальный пошив по вашим меркам, Санкт-Петербург, EST 2018.">
+  <meta property="og:url" content="https://kristinayars.ru/">
+  <meta property="og:image" content="https://kristinayars.ru/images/cover.jpg">
+  <meta property="og:image:alt" content="KRISTINAYARS — авторский пошив одежды">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KRISTINAYARS — авторский пошив одежды">
+  <meta name="twitter:description" content="Спортивные костюмы, худи, верхняя одежда и классика. Индивидуальный пошив по вашим меркам.">
+  <meta name="twitter:image" content="https://kristinayars.ru/images/cover.jpg">
+
+  <link rel="icon" href="images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=11">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://kristinayars.ru/#organization",
+        "name": "KRISTINAYARS",
+        "url": "https://kristinayars.ru/",
+        "logo": "https://kristinayars.ru/images/favicon.png",
+        "image": "https://kristinayars.ru/images/cover.jpg",
+        "description": "Авторский пошив одежды в Санкт-Петербурге. Спортивные костюмы, худи, верхняя одежда, классика. Индивидуальный пошив по меркам.",
+        "foundingDate": "2018",
+        "email": "kristinayars@bk.ru",
+        "telephone": "+7-999-247-39-52",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Санкт-Петербург",
+          "addressCountry": "RU",
+          "streetAddress": "пос. Парголово, ул. Тихоокеанская, д. 1 к. 2"
+        },
+        "sameAs": [
+          "https://vk.com/kristinayars",
+          "https://t.me/kristinayars",
+          "https://t.me/KRISTINAYARS_bot"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://kristinayars.ru/#website",
+        "url": "https://kristinayars.ru/",
+        "name": "KRISTINAYARS",
+        "inLanguage": "ru-RU",
+        "publisher": { "@id": "https://kristinayars.ru/#organization" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="#top">KRISTINAYARS</a>
+    <nav class="nav-links">
+      <a href="#catalog">Каталог</a>
+      <a href="#how">Как купить</a>
+      <a href="#delivery">Доставка</a>
+      <a href="#returns">Возврат</a>
+      <a href="#bonus">Бонусы</a>
+      <a href="#care">Уход</a>
+      <a href="#about">О бренде</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" id="hero"></section>
+
+    <!-- CATALOG -->
+    <section id="catalog" class="section">
+      <h2>Каталог</h2>
+
+      <div class="filters">
+        <div class="filters-row">
+          <div class="search-wrap" id="search-wrap">
+            <button type="button" class="search-toggle" id="f-search-btn" aria-label="Поиск по названию">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+              </svg>
+            </button>
+            <input type="search" id="f-search" placeholder="Поиск по названию…" hidden>
+          </div>
+          <label class="sel"><span>Категория</span>
+            <select id="f-cats"></select>
+          </label>
+          <label class="sel"><span>Пол</span>
+            <select id="f-gender"></select>
+          </label>
+          <label class="sel"><span>Цвет</span>
+            <select id="f-colors"></select>
+          </label>
+          <label class="sel"><span>Сортировка</span>
+            <select id="f-sort">
+              <option value="default">По порядку</option>
+              <option value="price-asc">Сначала дешевле</option>
+              <option value="price-desc">Сначала дороже</option>
+            </select>
+          </label>
+          <button class="chip" id="f-reset" type="button">Сбросить</button>
+        </div>
+      </div>
+
+      <p class="count" id="count"></p>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Ничего не найдено — попробуйте сбросить фильтры.</p>
+    </section>
+
+    <!-- HOW TO BUY -->
+    <section id="how" class="section section-alt">
+      <h2>Как купить</h2>
+      <div class="steps">
+        <div class="step"><b>1. Выберите модель</b><p>В каталоге или в маркете VK. Уточнить наличие цвета и размера можно в сообщениях группы.</p></div>
+        <div class="step"><b>2. Напишите нам</b><p>В личку VK, Telegram или боту. Скажите модель, цвет, размер и свой рост.</p></div>
+        <div class="step"><b>3. Оплатите</b><p>VK Pay, СБП (QR Т-Банк / Сбер), перевод по номеру телефона. Работаем как самозанятые — чек по запросу.</p></div>
+        <div class="step"><b>4. Получите заказ</b><p>Изготовление 2–3 дня, затем доставка СДЭК / Почтой / Яндексом или самовывоз в Парголово.</p></div>
+      </div>
+      <p class="note">Индивидуальный пошив по вашим меркам — +2 000 ₽ к стоимости. Размерный ряд 38–58, рост 152–190 см.</p>
+    </section>
+
+    <!-- DELIVERY -->
+    <section id="delivery" class="section">
+      <h2>Доставка и оплата</h2>
+      <div class="cards2">
+        <div class="card">
+          <h3>Способы оплаты</h3>
+          <ul>
+            <li>VK Pay</li>
+            <li>СБП — QR-код (Т-Банк, Сбер)</li>
+            <li>Перевод по номеру телефона</li>
+            <li>Реквизиты самозанятого, чек по запросу</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Доставка</h3>
+          <ul>
+            <li>СДЭК, Почта России, Яндекс Доставка — 500 ₽</li>
+            <li>Яндекс-курьер по СПб — индивидуально</li>
+            <li>Самовывоз: пос. Парголово, ул. Тихоокеанская, д. 1 к. 2</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- RETURNS -->
+    <section id="returns" class="section section-alt">
+      <h2>Возврат и обмен</h2>
+      <p>Вернуть или обменять товар можно в течение <b>7 дней</b> с момента получения. Напишите на <a href="mailto:kristinayars@bk.ru">kristinayars@bk.ru</a> — согласуем возврат.</p>
+      <p>Деньги возвращаются <b>на ту же карту</b>, которой была оплата, за вычетом стоимости обратной отправки.</p>
+    </section>
+
+    <!-- BONUS -->
+    <section id="bonus" class="section">
+      <h2>Бонусы и акции</h2>
+      <p><b>Накопительная скидка.</b> Если между заказами прошло меньше года:</p>
+      <ul class="tiers">
+        <li>от 25 000 ₽ заказов — <b>−5%</b></li>
+        <li>от 50 000 ₽ — <b>−10%</b></li>
+        <li>от 100 000 ₽ — <b>−15%</b></li>
+      </ul>
+      <p class="note">Акция 13 января: промокод <b>KRIST</b> — скидка −15% на весь заказ.</p>
+    </section>
+
+    <!-- CARE -->
+    <section id="care" class="section section-alt">
+      <h2>Уход за изделиями</h2>
+      <p>Наши спортивные модели — футер 3-нитка (65% хлопок / 35% полиэстер). Чтобы одежда служила дольше:</p>
+      <ul>
+        <li>Стирка при <b>30–40°</b>, не кипятить</li>
+        <li>Мягкие моющие средства</li>
+        <li>Не сушить на солнце</li>
+      </ul>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <h2>О бренде</h2>
+      <p class="about-text" id="about-text"></p>
+      <p class="about-founder" id="about-founder"></p>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="contacts" class="section section-alt">
+      <h2>Контакты</h2>
+      <ul class="contacts" id="contacts-list"></ul>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>KRISTINAYARS · EST 2018 · Санкт-Петербург</p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" id="modal-close"></div>
+    <div class="modal-window">
+      <button class="modal-x" id="modal-x" aria-label="Закрыть">✕</button>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ПРОСМОТР ТАБЛИЦЫ РАЗМЕРОВ (создаётся js/chart.js) -->
+
+  <script src="js/brand.js?v=1"></script>
+  <script src="js/order.js?v=1"></script>
+  <script src="js/chart.js?v=1"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/schema.js?v=1"></script>
+  <script src="js/app.js?v=12"></script>
+</body>
+</html>

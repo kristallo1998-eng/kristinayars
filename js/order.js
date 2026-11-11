@@ -1,0 +1,102 @@
+// KRISTINAYARS — общий модуль заказа: размер, рост, индивидуальный пошив и ссылки
+// на мессенджеры. Используется и в модальном окне каталога, и на страницах товара.
+
+const SIZES = [38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58];
+const HEIGHTS = [152, 156, 160, 164, 168, 172, 176, 180, 184, 188, 190];
+const ORDER_KEY = "kristinayars.order";
+const MADE_TO_MEAT = "Индивидуальный пошив по меркам (+2 000 ₽)";
+
+const fmtPrice = n => Number(n).toLocaleString("ru-RU") + " ₽";
+
+function loadOrderPrefs() {
+  try { return JSON.parse(localStorage.getItem(ORDER_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveOrderPrefs(prefs) {
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(prefs)); } catch { }
+}
+
+// Текст заказа для мессенджера.
+function orderMessage(p, opts = {}) {
+  const lines = [
+    `Здравствуйте! Хочу заказать: ${p.name}`,
+    `Цена: ${fmtPrice(p.price)}`,
+  ];
+  if (opts.size) lines.push(`Размер: ${opts.size}`);
+  if (opts.height) lines.push(`Рост: ${opts.height} см`);
+  if (opts.madeToMeat) lines.push(MADE_TO_MEAT);
+  if (p.url) lines.push(`Карточка в VK: ${p.url}`);
+  lines.push(`Сайт: ${siteUrl("product/" + p.id + ".html")}`);
+  return lines.join("\n");
+}
+
+// Ссылки «написать» с уже подставленными параметрами заказа.
+function orderLinks(p, opts = {}) {
+  const msg = orderMessage(p, opts);
+  const page = siteUrl("product/" + p.id + ".html");
+  return {
+    vk: "https://vk.com/write?msg=" + encodeURIComponent(msg),
+    tg: "https://t.me/share/url?url=" + encodeURIComponent(page) +
+        "&text=" + encodeURIComponent(msg),
+  };
+}
+
+// Блок выбора размера/роста + кнопки заказа. Возвращает HTML.
+function orderBlockHtml(p, uid) {
+  const prefs = loadOrderPrefs();
+  const sizeOpts = ['<option value="">Не выбран</option>']
+    .concat(SIZES.map(s => `<option value="${s}"${prefs.size === s ? " selected" : ""}>${s}</option>`))
+    .join("");
+  const heightOpts = ['<option value="">Не выбран</option>']
+    .concat(HEIGHTS.map(h => `<option value="${h}"${prefs.height === h ? " selected" : ""}>${h} см</option>`))
+    .join("");
+  return `
+    <div class="order" data-order="${uid}" data-id="${p.id}">
+      <div class="order-row">
+        <label class="sel"><span>Размер</span>
+          <select class="o-size">${sizeOpts}</select>
+        </label>
+        <label class="sel"><span>Рост, см</span>
+          <select class="o-height">${heightOpts}</select>
+        </label>
+      </div>
+      <label class="order-check">
+        <input type="checkbox" class="o-mt"${prefs.madeToMeat ? " checked" : ""}>
+        <span>Индивидуальный пошив по моим меркам (+2 000 ₽)</span>
+      </label>
+      <div class="order-actions">
+        <a class="btn o-vk" target="_blank" rel="noopener">Написать в VK</a>
+        <a class="btn btn-outline o-tg" target="_blank" rel="noopener">Написать в Telegram</a>
+      </div>
+      <p class="order-hint">Цвет и наличие уточним в сообщении. Изготовление 2–3 дня.</p>
+    </div>`;
+}
+
+// Подключает блок заказа: обновляет ссылки при смене параметров.
+function mountOrder(root, p) {
+  const box = root.querySelector(".order");
+  if (!box) return;
+  const sizeSel = box.querySelector(".o-size");
+  const heightSel = box.querySelector(".o-height");
+  const mtChk = box.querySelector(".o-mt");
+  const vk = box.querySelector(".o-vk");
+  const tg = box.querySelector(".o-tg");
+
+  const sync = () => {
+    const opts = {
+      size: sizeSel.value,
+      height: heightSel.value,
+      madeToMeat: mtChk.checked,
+    };
+    saveOrderPrefs(opts);
+    const links = orderLinks(p, opts);
+    vk.href = links.vk;
+    tg.href = links.tg;
+  };
+
+  sizeSel.onchange = sync;
+  heightSel.onchange = sync;
+  mtChk.onchange = sync;
+  sync();
+}

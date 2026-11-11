@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+
+# Прочее
+.DS_Store
+Thumbs.db
+*.log
