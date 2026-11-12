@@ -6,9 +6,11 @@
                                           # (нужно для Cloudflare Pages / GitHub Pages)
 """
 
+import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -43,6 +45,15 @@ def collect(out: Path):
         src = ROOT / name
         if src.exists():
             shutil.copytree(src, out / name, ignore=shutil.ignore_patterns("__pycache__"))
+    # метка сборки: меняет хэш HTML, поэтому при каждом деплое файлы
+    # загружаются заново (Cloudflare Pages пропускает неизменившиеся файлы,
+    # а прерванная загрузка оставляет обрезанный файл)
+    stamp = f"<!-- build {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} -->"
+    for html in out.rglob("*.html"):
+        text = html.read_text(encoding="utf-8")
+        text = re.sub(r"<!-- build .*? -->\n?", "", text)
+        html.write_text(text.replace("</body>", f"{stamp}\n</body>"), encoding="utf-8")
+
     print(f"Сайт собран в {out.relative_to(ROOT)}/")
 
 

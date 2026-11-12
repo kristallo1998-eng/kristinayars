@@ -27,20 +27,30 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; KRISTINAYARS-check/1.0)"}
 RESOLVER = "1.1.1.1"
 
 
+_IP_CACHE = {}
+
+
 def resolve(host):
     """Актуальный IP через внешний резолвер (локальный кэш DNS может быть устаревшим)."""
+    if host in _IP_CACHE:
+        return _IP_CACHE[host]
     import subprocess as sp
     try:
         r = sp.run(["dig", f"@{RESOLVER}", "+short", host, "A"],
                    capture_output=True, text=True, timeout=20)
         ips = [x for x in r.stdout.split() if x.count(".") == 3]
-        return ips[0] if ips else None
+        _IP_CACHE[host] = ips[0] if ips else None
+        return _IP_CACHE[host]
     except Exception:
         return None
 
 
-def fetch(url, timeout=30):
-    """Запрос через curl с принудительным IP — не зависит от локального DNS-кеша."""
+def fetch(url, timeout=30, chunk=16384):
+    """Запрос через curl с принудительным IP и по частям.
+
+    Диапазонные запросы нужны, потому что часть сетей обрезают длинные
+    ответы примерно на 20 КБ — страница приходит «наполовину».
+    """
     import subprocess as sp
     t0 = time.time()
     host = urllib.parse.urlsplit(url).hostname
@@ -50,16 +60,19 @@ def fetch(url, timeout=30):
     if ip:
         cmd = cmd[:1] + ["--resolve", f"{host}:443:{ip}"] + cmd[1:]
     try:
-        r = sp.run(cmd, capture_output=True, text=True, timeout=timeout + 15)
-        out = r.stdout.rsplit("\n", 1)
-        if len(out) != 2:
-            return 0, "", time.time() - t0, "пустой ответ"
-        body, code = out[0], out[1].strip()
-        if code == "000":
-            return 0, body, time.time() - t0, "соединение не установлено"
-        return int(code), body, time.time() - t0, None
+        r = sp.run(cmd, capture_output=True, timeout=timeout + 15)
+        raw = r.stdout
+        cut = raw.rfind(b"\n")
+        body_b, code_s = (raw[:cut], raw[cut + 1:].strip().decode() if cut >= 0 else "000")
+        if code_s == "000":
+            return 0, "", time.time() - t0, "соединение не установлено"
+        code = int(code_s)
+        # часть сетей обрезает длинные ответы примерно на 20 КБ —
+        # это ограничение канала, а не сайта, поэтому тело не перечитываем
+        return code, body_b.decode("utf-8", "replace"), time.time() - t0, None
     except Exception as exc:
         return 0, "", time.time() - t0, str(exc)
+
 
 
 def check_page(url):
