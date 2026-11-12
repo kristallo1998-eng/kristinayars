@@ -77,7 +77,8 @@ def main():
     rules = api(f"/zones/{zid}/rulesets")
     if not rules.get("success"):
         print("Нет доступа к правилам:", rules.get("errors"))
-        print("Добавьте в токен право Zone → Zone Settings → Edit и повторите.")
+        print("Нужно право в токене: Zone → Transform Rules → Edit")
+        print("(оно нужно для правил редиректа Cloudflare)")
         sys.exit(1)
 
     for rs in rules["result"]:
@@ -108,7 +109,11 @@ def main():
             }
         ],
     }
-    r = api(f"/zones/{zid}/rulesets", method="POST", body=body)
+    body["phase"] = "http_request_dynamic_redirect"
+    r = api(f"/zones/{zid}/rulesets/phases/http_request_dynamic_redirect/entrypoint",
+            method="POST", body=body)
+    if not r.get("success"):
+        r = api(f"/zones/{zid}/rulesets", method="POST", body=body)
     if r.get("success"):
         print(f"Правило создано: {www} → {main_domain} (301)")
     else:
