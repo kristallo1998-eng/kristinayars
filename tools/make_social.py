@@ -33,29 +33,38 @@ def main():
     OUT.mkdir(exist_ok=True)
 
     # ---------- Pinterest: по пин на каждую модель
-    with open(OUT / "pinterest-pins.csv", "w", encoding="utf-8", newline="") as f:
+    # Формат как у шаблона массового импорта Pinterest (Create Pins).
+    # Медиа — прямая ссылка на JPG: Pinterest не всегда принимает WebP.
+    KEYWORDS = {
+        "suits": "спортивный костюм, костюм из футера, одежда спортивная, комплект",
+        "hoodies": "худи, свитшот, оверсайз, одежда из футера",
+        "pants": "спортивные штаны, штаны из футера, джоггеры",
+        "outer": "куртка, верхняя одежда, шерпа, одежда демисезонная",
+        "classic": "жакет, брюки, юбка, одежда классическая",
+        "tees": "футболка, футболка хлопок, базовая одежда",
+        "acc": "галстук, бабочка, аксессуары",
+    }
+    with open(OUT / "pinterest-bulk.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["доска", "заголовок", "описание", "картинка", "ссылка"])
+        w.writerow(["Title", "Description", "Board", "Link", "Media URL",
+                    "Publish Date", "Keywords"])
         for p in products:
             if not p["photos"]:
                 continue
             color = COLORS.get(p["colors"][0], {}).get("name", "").lower()
             title = f"{p['name']}" + (f" — {color}" if color else "")
-            desc = (
-                f"{CATS[p['cat']]}. {money(p['price'])}. Футер 3-нитка, "
-                f"размеры 38–58, рост 152–190 см. Пошив по индивидуальным меркам. "
-                f"Санкт-Петербург, доставка по России. {SITE}/"
-            )
-            w.writerow(
-                [
-                    "KRISTINAYARS — " + CATS[p["cat"]],
-                    title,
-                    desc,
-                    f"{SITE}/images/{p['photos'][0].split('/')[-1].replace('.jpg', '.webp')}",
-                    f"{SITE}/product/{p['id']}",
-                ]
-            )
-    print(f"Pinterest: {len(products)} пинов → listing/pinterest-pins.csv")
+            desc = (f"{CATS[p['cat']]} из футера 3-нитки. {money(p['price'])}. "
+                    f"Размеры 38–58, рост 152–190 см. Пошив по индивидуальным меркам. "
+                    f"Ателье в Санкт-Петербурге, доставка по России.")
+            w.writerow([
+                title,
+                desc,
+                "KRISTINAYARS — " + CATS[p["cat"]],
+                f"{SITE}/product/{p['id']}",
+                f"{SITE}/{p['photos'][0]}",
+                "",
+                KEYWORDS.get(p["cat"], "одежда, ателье"),
+            ])
 
     # ---------- Дзен: посты по темам блога
     articles = json.loads(
