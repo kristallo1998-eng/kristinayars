@@ -200,13 +200,13 @@ function renderStatic() {
   $("about-text").textContent = BRAND.about;
   $("about-founder").textContent = BRAND.founder;
   $("contacts-list").innerHTML = `
-    <li>📞 <a href="tel:${BRAND.phone.replace(/[^+\d]/g, "")}">${BRAND.phone}</a></li>
-    <li>✉️ <a href="mailto:${BRAND.email}">${BRAND.email}</a></li>
-    <li>💬 VK: <a href="${BRAND.vk}" target="_blank" rel="noopener">vk.com/kristinayars</a>
-        · <a href="${BRAND.market}" target="_blank" rel="noopener">маркет</a></li>
-    <li>✈️ Telegram: <a href="${BRAND.tg}" target="_blank" rel="noopener">@kristinayars</a>
-        · <a href="${BRAND.bot}" target="_blank" rel="noopener">бот заказов</a></li>
-    <li>📍 ${BRAND.address}</li>`;
+    <li>${icon("phone")}<span><a href="tel:${BRAND.phone.replace(/[^+\d]/g, "")}">${BRAND.phone}</a></span></li>
+    <li>${icon("mail")}<span><a href="mailto:${BRAND.email}">${BRAND.email}</a></span></li>
+    <li>${icon("vk")}<span>VK: <a href="${BRAND.vk}" target="_blank" rel="noopener">vk.com/kristinayars</a>
+        · <a href="${BRAND.market}" target="_blank" rel="noopener">маркет</a></span></li>
+    <li>${icon("telegram")}<span>Telegram: <a href="${BRAND.tg}" target="_blank" rel="noopener">@kristinayars</a>
+        · <a href="${BRAND.bot}" target="_blank" rel="noopener">бот заказов</a></span></li>
+    <li>${icon("pin")}<span>${BRAND.address}</span></li>`;
 }
 
 /* ---------- SEO ---------- */
