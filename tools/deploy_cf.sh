@@ -38,14 +38,18 @@ echo "→ Сборка сайта"
 python3 "$ROOT/tools/build_all.py" --out site >/dev/null
 
 echo "→ Аккаунт Cloudflare"
-ACCOUNT_ID=$(curl -s --max-time 30 \
-    -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-    "https://api.cloudflare.com/client/v4/accounts" \
-  | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['result'][0]['id'] if d.get('success') and d.get('result') else '')")
+ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
+if [[ -z "$ACCOUNT_ID" ]]; then
+    ACCOUNT_ID=$(curl -s --max-time 30 \
+        -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+        "https://api.cloudflare.com/client/v4/accounts" \
+      | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['result'][0]['id'] if d.get('success') and d.get('result') else '')")
+fi
 if [[ -z "$ACCOUNT_ID" ]]; then
     echo "Не удалось получить аккаунт — проверьте токен и права (Account Settings: Read)."
     exit 1
 fi
+export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"
 echo "  аккаунт: $ACCOUNT_ID"
 
 echo "→ Pages-проект"
@@ -72,8 +76,19 @@ for DOMAIN in kristinayars.ru www.kristinayars.ru; do
         -H "Content-Type: application/json" \
         --data '{"name":"'"$DOMAIN"'"}' \
         "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/pages/projects/$PROJECT/domains")
+    STATUS=$(python3 -c "
+import json
+try:
+    d = json.load(open('/tmp/cf_domain.json'))
+    print((d.get('result') or {}).get('status', ''))
+except Exception:
+    print('')
+")
     if [[ "$CODE" == "200" ]]; then
-        echo "  $DOMAIN — привязан"
+        echo "  $DOMAIN — добавлен (статус: ${STATUS:-?})"
+        if [[ "$STATUS" == "initializing" || "$STATUS" == "pending" ]]; then
+            echo "    ⚠ Cloudflare ждёт, пока NS домена будут переключены на него"
+        fi
     else
         echo "  $DOMAIN — не привязан (код $CODE), добавьте вручную в панели Pages"
     fi
