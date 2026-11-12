@@ -256,3 +256,18 @@
       в заголовки товаров.
 - [ ] **Добавлять ключи в заголовки** по отчёту — это главный рычаг
       бесплатного SEO в «топ».
+
+---
+
+## Как дать токену права на DNS (инструкция)
+
+1. https://dash.cloudflare.com/profile/api-tokens → токен `kristinayars-deploy` → **Edit**
+2. Блок **Permissions** → **«+» / Add another permission**:
+   - строка 1: `Zone | DNS | Edit`
+   - строка 2: `Zone | DNS | Read`
+3. У каждой новой строки **Resources** → `Zone | Include | All zones`
+4. **Continue to summary** → **Update Token**
+
+Токен не пересоздаётся — новый присылать не нужно.
+Альтернатива без токена: в DNS зоны удалить A-записи `81.177.141.15`
+(`kristinayars.ru` и `www`) и добавить CNAME на `kristinayars.pages.dev` (Proxied).
