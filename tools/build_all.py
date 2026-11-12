@@ -18,12 +18,11 @@ ROOT = TOOLS.parent
 
 SITE_FILES = [
     "index.html", "404.html", "faq.html", "materials.html", "sizes.html",
-    "offer.html",
     "rss.xml", "robots.txt", "sitemap.xml", "site.webmanifest",
 ]
 # файлы подтверждения прав в вебмастерах (по коду из панели)
 VERIFY_FILES = sorted(ROOT.glob("google*.html"))
-SITE_DIRS = ["js", "css", "images", "product", "category", "blog"]
+SITE_DIRS = ["js", "css", "images", "product", "category", "blog", "offer"]
 
 
 def collect(out: Path):

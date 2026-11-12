@@ -36,7 +36,7 @@ def esc(s):
 
 
 def offer_page(s):
-    url = site("offer")
+    url = site("offer/")
     d = f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -234,16 +234,22 @@ REQS = """<p class="footer-req">Продавец: {name}, {status}, ИНН {inn}
 def patch_footers(s):
     """Добавляет строку с реквизитами в подвал всех страниц (без дублей)."""
     changed = []
-    for path in sorted(list(ROOT.glob("*.html")) + list(ROOT.glob("product/*.html")) +
+    for path in sorted(list(ROOT.glob("*.html")) + list(ROOT.glob("offer/*.html")) +
+                        list(ROOT.glob("product/*.html")) +
                         list(ROOT.glob("category/*.html")) + list(ROOT.glob("blog/*.html"))):
         rel = path.relative_to(ROOT)
         depth = len(rel.parts) - 1
         prefix = "../" * depth
         text = path.read_text(encoding="utf-8")
-        # убираем ранее вставленные строки (чтобы не копить дубли)
-        text = re.sub(r'\n\s*<p class="footer-req">.*?</p>', "", text, flags=re.S)
+        # убираем любые прежние строки с реквизитами (в т.ч. со старыми
+        # плейсхолдерами и с другим классом) — чтобы не копить дубли
+        def drop_req(m):
+            block = m.group(0)
+            return "" if "ИНН" in block else block
+
+        text = re.sub(r'\n\s*<p class="footer-(?:req|links)">.*?</p>', drop_req, text, flags=re.S)
         block = (f'    <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
-                 f'ИНН {esc(s["inn"])} · <a href="{prefix}offer">Публичная оферта</a> · '
+                 f'ИНН {esc(s["inn"])} · <a href="{prefix}offer/">Публичная оферта</a> · '
                  f'<a href="{prefix}#contacts">Контакты</a></p>\n')
         if '<p class="footer-links">' in text:
             text = text.replace('<p class="footer-links">', block + '<p class="footer-links">', 1)
@@ -256,8 +262,9 @@ def patch_footers(s):
 
 def main():
     s = seller()
-    (ROOT / "offer.html").write_text(offer_page(s), encoding="utf-8")
-    print("Оферта → offer.html")
+    (ROOT / "offer").mkdir(exist_ok=True)
+    (ROOT / "offer" / "index.html").write_text(offer_page(s), encoding="utf-8")
+    print("Оферта → offer/index.html")
     changed = patch_footers(s)
     print(f"Реквизиты добавлены в подвал: {len(changed)} страниц")
     print("⚠ Заполните ФИО и ИНН в data/seller.json и пересоберите сайт.")
