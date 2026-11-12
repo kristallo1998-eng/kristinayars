@@ -13,3 +13,4 @@ data/queries.csv
 .DS_Store
 Thumbs.db
 *.log
+dist/
