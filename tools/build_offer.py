@@ -232,43 +232,21 @@ REQS = """<p class="footer-req">Продавец: {name}, {status}, ИНН {inn}
 
 
 def patch_footers(s):
-    """Добавляет строку с реквизитами в подвал всех страниц."""
-    site_link = s["site"].replace("https://www.", "")
-    reqs = REQS.format(
-        name=esc(s["name"]),
-        status=esc(s["status"]),
-        inn=esc(s["inn"]),
-        link="offer",
-        site=site_link,
-    )
-    # относительный путь к оферте зависит от глубины страницы
-    targets = {
-        "index.html": "offer",
-        "offer.html": "offer",
-        "product": "../offer",
-        "category": "../offer",
-        "blog": "../offer",
-    }
+    """Добавляет строку с реквизитами в подвал всех страниц (без дублей)."""
     changed = []
-    for path in (
-        list(ROOT.glob("*.html"))
-        + list(ROOT.glob("product/*.html"))
-        + list(ROOT.glob("category/*.html"))
-        + list(ROOT.glob("blog/*.html"))
-    ):
+    for path in sorted(list(ROOT.glob("*.html")) + list(ROOT.glob("product/*.html")) +
+                        list(ROOT.glob("category/*.html")) + list(ROOT.glob("blog/*.html"))):
         rel = path.relative_to(ROOT)
         depth = len(rel.parts) - 1
         prefix = "../" * depth
         text = path.read_text(encoding="utf-8")
-        if "footer-req" in text:
-            continue
-        block = (
-            f'    <p class="footer-links">{esc(s["name"])}, {esc(s["status"])}, '
-            f'ИНН {esc(s["inn"])} · <a href="{prefix}offer">Публичная оферта</a> · '
-            f'<a href="{prefix}#contacts">Контакты</a></p>\n'
-        )
+        # убираем ранее вставленные строки (чтобы не копить дубли)
+        text = re.sub(r'\n\s*<p class="footer-req">.*?</p>', "", text, flags=re.S)
+        block = (f'    <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
+                 f'ИНН {esc(s["inn"])} · <a href="{prefix}offer">Публичная оферта</a> · '
+                 f'<a href="{prefix}#contacts">Контакты</a></p>\n')
         if '<p class="footer-links">' in text:
-            text = re.sub(r'(<p class="footer-links">)', block + r"\1", text, count=1)
+            text = text.replace('<p class="footer-links">', block + '<p class="footer-links">', 1)
         else:
             text = text.replace("  </footer>", block + "  </footer>", 1)
         path.write_text(text, encoding="utf-8")

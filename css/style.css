@@ -427,3 +427,8 @@ a.pcard-img { display: flex; }
 .post-card-t a { color: inherit; text-decoration: none; }
 .post-card-t a:hover { color: var(--beige); }
 .post-card-d { color: var(--muted); font-size: 14px; flex: 1; }
+
+/* РЕКВИЗИТЫ ПРОДАВЦА В ПОДВАЛЕ */
+.footer-req { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.footer-req a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.footer-req a:hover { color: var(--beige); }
