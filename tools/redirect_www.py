@@ -82,16 +82,9 @@ def main():
         sys.exit(1)
 
     for rs in rules["result"]:
-        for r in rs.get("rules", []):
-            if (
-                r.get("action_parameters", {})
-                .get("from", {})
-                .get("value", {})
-                .get("host")
-                == www
-            ):
-                print("Правило уже есть:", r.get("id"))
-                return
+        if rs.get("phase") == "http_request_dynamic_redirect":
+            print("Правило уже есть:", rs.get("name"), f"({rs.get('id')})")
+            return
 
     body = {
         "name": f"{www} → {main_domain} (301)",
