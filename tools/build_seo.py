@@ -40,6 +40,20 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def money(n):
+    """Цена с неразрывным пробелом: 13 300 ₽."""
+    return f"{int(n):,}".replace(",", "\u00a0") + " ₽"
+
+
+def plural(n, one, few, many):
+    """Согласование существительного с числом: 2 модели, 15 моделей."""
+    if n % 10 == 1 and n % 100 != 11:
+        return f"{n} {one}"
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return f"{n} {few}"
+    return f"{n} {many}"
+
+
 # ---------------------------------------------------------------- категории
 
 CAT_TEXT = {
@@ -71,8 +85,13 @@ def category_page(cat, products):
     title = f"{short} — купить в Санкт-Петербурге | {BRAND_NAME}"
     desc = (
         f"{title_label} от {BRAND_NAME}: {len(products)} моделей, цены от "
-        f"{min(prices):,} ₽. {lead}. Размеры 38–58, рост 152–190 см."
-    ).replace(",", " ")
+        f"{money(min(prices))}. {lead}. Размерный ряд 38–58, рост 152–190 см."
+    )
+    if len(desc) > 160:
+        cut = desc[:160]
+        if " " in cut:
+            cut = cut[: cut.rfind(" ")]
+        desc = cut.rstrip(" ,.;—-–")
     url = site(f"category/{cat}.html")
 
     cards = []
@@ -91,7 +110,7 @@ def category_page(cat, products):
             <div class="pcard-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
             <div class="pcard-name"><a href="../product/{p["id"]}.html">{esc(p["name"])}</a></div>
             <div class="pcard-bottom">
-              <span class="pcard-price">{p["price"]:,} ₽</span>
+              <span class="pcard-price">{money(p["price"])}</span>
             </div>
             <a class="pcard-more" href="../product/{p["id"]}.html">Подробнее →</a>
           </div>
@@ -201,10 +220,10 @@ def category_page(cat, products):
     </nav>
 
     <h1 class="pdp-name">{esc(title_label)}</h1>
-    <p class="about-text">{esc(lead.capitalize())}. {len(products)} моделей в наличии,
-      цены от {min(prices):,} ₽. Размерный ряд 38–58, рост 152–190 см.</p>
+    <p class="about-text">{esc(lead.capitalize())}. {plural(len(products), "модель", "модели", "моделей")}
+      в каталоге, цены от {money(min(prices))}. Размерный ряд 38–58, рост 152–190 см.</p>
     <p class="note">Индивидуальный пошив по вашим меркам — +2 000 ₽. Изготовление 2–3 дня,
-      доставка СДЭК / Почта России / Яндекс Доставка, самовывоз в Парголово.</p>
+      доставка СДЭК, Почта России или Яндекс Доставка, самовывоз в Парголово.</p>
 
     <div class="grid seo-grid">{"".join(cards)}</div>
 

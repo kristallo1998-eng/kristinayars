@@ -44,6 +44,11 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def money(n):
+    """Цена с неразрывным пробелом: 13 300 ₽."""
+    return f"{int(n):,}".replace(",", "\u00a0") + " ₽"
+
+
 def desc_html(desc):
     """Описание товара → HTML (как в модальном окне)."""
     lines = [l.strip() for l in (desc or "").split("\n") if l.strip()]
@@ -119,6 +124,33 @@ def _variant(p):
     return COLORS.get(p["colors"][0], {}).get("name", "").lower()
 
 
+def _fit(head, tail, limit):
+    """Строка head+tail не длиннее limit; head режем по границе слова."""
+    t = head + tail
+    if len(t) <= limit:
+        return t
+    room = limit - len(tail)
+    if room < 12:
+        return t[:limit]
+    cut = head[:room]
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    return cut.rstrip(" ,;—-–") + tail
+
+
+def _cut(name, limit):
+    """Обрезает название по границе слова, не оставляя «хвостов» из одного буквы."""
+    if len(name) <= limit:
+        return name
+    cut = name[:limit]
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    words = cut.split()
+    while len(words) > 1 and len(words[-1]) <= 2:
+        words.pop()
+    return " ".join(words).rstrip(" ,—-–")
+
+
 def product_meta(products):
     """Уникальные title и description для каждого товара.
 
@@ -126,43 +158,48 @@ def product_meta(products):
     дубли, поэтому добавляем цвет, цену и, если нужно, артикул.
     Длины: title 30–70 символов, description 70–160.
     """
-    SUFFIX = " — " + BRAND_NAME
+    SUFFIX = " | " + BRAND_NAME
     titles, descs, used_t, used_d = {}, {}, set(), set()
     for p in products:
         color = _variant(p)
         cat = CATS[p["cat"]]
         name = p["name"]
-        price = f"{p['price']:,}".replace(",", " ")
-        base = f"{name}, {color}" if color else name
+        price = money(p["price"])
+        short = name.split(" — ")[0]          # «Спортивный костюм с укороченным свитшотом»
+        if len(short) < 12:
+            short = name
 
-        # --- title
-        t = base + SUFFIX
-        if len(t) > 70:
-            t = base[: 70 - len(SUFFIX)].rstrip(" ,—-") + SUFFIX
-        if len(t) < 30:
-            t = f"{base} — купить в Санкт-Петербурге"
-        if t in used_t:
-            t = f"{base}, {price} ₽" + SUFFIX
-            if len(t) > 70:
-                t = base[: 70 - len(SUFFIX) - len(f", {price} ₽")].rstrip(" ,—-") + f", {price} ₽" + SUFFIX
-            if t in used_t:
-                art = f", арт. {p['id']}"
-                t = base[: 70 - len(SUFFIX) - len(art)].rstrip(" ,—-") + art + SUFFIX
+        # --- title: подбираем вариант, который уникален и укладывается в 70
+        variants = []
+        for base in (name, short):
+            variants.append(f"{base}, {color}{SUFFIX}" if color else f"{base}{SUFFIX}")
+            variants.append(f"{base}, {price}, {color}{SUFFIX}" if color
+                            else f"{base}, {price}{SUFFIX}")
+            variants.append(f"{base}, арт. {p['id']}, {color}{SUFFIX}" if color
+                            else f"{base}, арт. {p['id']}{SUFFIX}")
+        t = ""
+        for v in variants:
+            if 30 <= len(v) <= 70 and v not in used_t:
+                t = v
+                break
+        if not t:
+            for v in variants:
+                cut = _cut(v, 70)
+                if 30 <= len(cut) <= 70 and cut not in used_t:
+                    t = cut
+                    break
+        if not t:
+            t = _cut(f"{name}, арт. {p['id']}{SUFFIX}", 70)
         used_t.add(t)
 
         # --- description
-        tail = "Авторский пошив KRISTINAYARS в Санкт-Петербурге."
-        d = f"{base} — {price} ₽. {cat}. {tail}"
-        if len(d) > 160:
-            d = f"{base} — {price} ₽. {tail}"
-        if len(d) > 160:
-            d = f"{base} — {price} ₽. Авторский пошив KRISTINAYARS."
-        if len(d) > 160:
-            d = base[:150].rstrip(" ,—-") + f". {price} ₽."
+        head = f"{name}, {color} — {price}. {cat}." if color else f"{name} — {price}. {cat}."
+        tail_d = " Авторский пошив KRISTINAYARS в Санкт-Петербурге."
+        d = _fit(head, tail_d, 160)
+        if len(d) < 70:
+            d = f"{name} — {price}. {tail_d.strip()}"
         if d in used_d:
-            d = f"{base}, арт. {p['id']} — {price} ₽. {tail}"
-            if len(d) > 160:
-                d = f"{base}, арт. {p['id']} — {price} ₽. KRISTINAYARS."
+            d = _fit(f"{name}, {color}, арт. {p['id']}", f" — {price}.{tail_d}", 160)
         used_d.add(d)
 
         titles[p["id"]] = t
@@ -279,7 +316,7 @@ def product_page(p, title=None, meta_desc=None):
       <div class="pdp-info">
         <div class="pdp-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
         <h1 class="pdp-name">{esc(p["name"])}</h1>
-        <div class="pdp-price">{p["price"]:,} ₽</div>
+        <div class="pdp-price">{money(p["price"])}</div>
         {desc_html(p["desc"])}
         <div class="modal-specs">
           <div>Размеры: 38–58 · Рост: 152–190 см</div>

@@ -117,10 +117,40 @@ def classify(r, g, b):
     return "grey"  # зелёный, синий — в палитре нет
 
 
+def clean_name(name: str) -> str:
+    """Название товара из VK: дефис-разделитель → тире, лишние пробелы."""
+    n = re.sub(r"\s*-\s*", " — ", (name or "").strip())
+    return re.sub(r"\s{2,}", " ", n)
+
+
 def clean_desc(desc: str) -> str:
+    """Описание из VK → аккуратный текст: цены, единицы, тире, проценты."""
+    NBSP = "\u00a0"
+    RUBLE = "\u20bd"
+    PM = "\u00b1"
     d = (desc or "").strip()
     d = re.sub(r"^Информация о товаре\s*", "", d)
     d = re.sub(r"\n{3,}", "\n\n", d)
+
+    d = re.sub(r"(\d)\.(\d{3})\s*р\.", "\\1" + NBSP + "\\2 " + RUBLE, d)
+    d = re.sub(r"(\d)\.(\d{3})\s*р(?![а-яё])", "\\1" + NBSP + "\\2 " + RUBLE, d)
+    d = re.sub(r"\+\s*/\s*-", PM, d)
+    d = re.sub(r"\+\s*-\s*", PM + " ", d)
+    d = re.sub(r"(\d)\s*см\b", "\\1 см", d)
+    d = re.sub(r"(\d)\s*г/м2", "\\1 г/м\u00b2", d)
+    d = re.sub(r"м2\b", "м\u00b2", d)
+    d = re.sub(r"(\d+)\s*%\s*/\s*(\d+)\s*%", "\\1 % / \\2 %", d)
+    d = re.sub(r"([а-яё])\s*/\s*(\d+)\s*%", "\\1 / \\2 %", d)
+    d = re.sub(r"([а-яё])(\d+)\s*%", "\\1 / \\2 %", d)
+    d = re.sub(r"(\d)\s*%", "\\1 %", d)
+    d = re.sub(r"\s+%", " %", d)
+    d = re.sub(r"\s+([/%])", r" \1", d)
+    d = re.sub(r"([/%])\s+", r"\1 ", d)
+    # дефис с пробелами → тире (3-х и Санкт-Петербург не трогаем)
+    d = re.sub(r"\s+-\s+", " \u2014 ", d)
+    d = re.sub(r"\s+\u2013\s+", " \u2014 ", d)
+    d = re.sub(r"[ \t]{2,}", " ", d)
+    d = re.sub(r" +\n", "\n", d)
     return d.strip()
 
 
@@ -168,7 +198,7 @@ def build_products(items):
         products.append(
             {
                 "id": it["id"],
-                "name": it["title"],
+                "name": clean_name(it["title"]),
                 "price": it["price"],
                 "cat": cat_of(it["category_path"]),
                 "gender": gender,
