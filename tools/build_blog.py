@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""Блог со статьями, посадочные страницы и RSS.
+
+    python3 tools/build_blog.py
+
+На выходе:
+    blog/index.html      — список статей
+    blog/<slug>.html     — статья (разметка Article + FAQPage)
+    materials.html       — материалы (футер, хлопок, шерпа, шерсть)
+    sizes.html           — таблица размеров и мерки
+    rss.xml              — лента для Дзена и агрегаторов
+"""
+
+import html
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from build_data import CATS, ROOT  # noqa: E402
+from build_pages import esc, site  # noqa: E402
+
+BRAND_NAME = "KRISTINAYARS"
+NAV = """
+    <nav class="nav-links">
+      <a href="../index.html#catalog">Каталог</a>
+      <a href="../index.html#faq">Вопросы</a>
+      <a href="index.html">Блог</a>
+      <a href="../index.html#delivery">Доставка</a>
+      <a href="../index.html#about">О бренде</a>
+      <a href="../index.html#contacts">Контакты</a>
+    </nav>
+    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
+"""
+
+FOOTER = """
+  <footer class="footer">
+    <p>{brand} · EST 2018 · Санкт-Петербург</p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+    <p class="footer-links">
+      <a href="../index.html#catalog">Каталог</a> ·
+      <a href="index.html">Блог</a> ·
+      <a href="../faq.html">Вопросы и ответы</a> ·
+      <a href="../sitemap.xml">Карта сайта</a>
+    </p>
+  </footer>
+"""
+
+
+def page_title(h1):
+    """<title> не длиннее 70 символов: заголовок + бренд, режем по границе слова."""
+    suffix = " | " + BRAND_NAME
+    if len(h1) + len(suffix) <= 70:
+        return h1 + suffix
+    room = 70 - len(suffix)
+    cut = h1[:room]
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    # убираем «висячие» предлоги и союзы
+    stop = {"и", "с", "по", "для", "от", "о", "на", "в", "к", "как", "что",
+            "или", "а", "не", "у", "из", "до", "за", "кроме", "при"}
+    words = cut.split()
+    while len(words) > 2 and words[-1].lower().strip(",;:—") in stop:
+        words.pop()
+    return " ".join(words).rstrip(" ,;:-—") + suffix
+
+
+def body_html(blocks):
+    out = []
+    for b in blocks:
+        t = b.get("t")
+        if t == "h2":
+            out.append(f'<h2 class="post-h2">{esc(b["x"])}</h2>')
+        elif t == "h3":
+            out.append(f'<h3 class="post-h3">{esc(b["x"])}</h3>')
+        elif t == "p":
+            out.append(f'<p class="post-p">{esc(b["x"])}</p>')
+        elif t == "ul":
+            items = "".join(f"<li>{esc(i)}</li>" for i in b["x"])
+            out.append(f'<ul class="post-list">{items}</ul>')
+        elif t == "ol":
+            items = "".join(f"<li>{esc(i)}</li>" for i in b["x"])
+            out.append(f'<ol class="post-list">{items}</ol>')
+        elif t == "link":
+            out.append(
+                f'<p class="post-p"><a class="post-link" href="{esc(b["href"])}">{esc(b["x"])} →</a></p>'
+            )
+    return "\n        ".join(out)
+
+
+def article_jsonld(a, url):
+    graph = [
+        {
+            "@type": "Article",
+            "@id": url + "#article",
+            "headline": a["title"],
+            "description": a["description"],
+            "image": site(a.get("image", "images/cover.jpg")),
+            "datePublished": a["date"],
+            "dateModified": a.get("updated", a["date"]),
+            "author": {"@type": "Organization", "name": BRAND_NAME},
+            "publisher": {
+                "@type": "Organization",
+                "name": BRAND_NAME,
+                "logo": {"@type": "ImageObject", "url": site("images/favicon.png")},
+            },
+            "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+            "articleSection": ", ".join(a.get("tags", [])),
+            "inLanguage": "ru-RU",
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": site(""),
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Блог",
+                    "item": site("blog/"),
+                },
+                {"@type": "ListItem", "position": 3, "name": a["title"], "item": url},
+            ],
+        },
+    ]
+    if a.get("faq"):
+        graph.append(
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q["q"],
+                        "acceptedAnswer": {"@type": "Answer", "text": q["a"]},
+                    }
+                    for q in a["faq"]
+                ],
+            }
+        )
+    return json.dumps(
+        {"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False
+    )
+
+
+def article_page(a):
+    url = site(f"blog/{a['slug']}.html")
+    faq = ""
+    if a.get("faq"):
+        items = "".join(
+            f'<div class="faq-item"><h3 class="faq-q">{esc(q["q"])}</h3>'
+            f'<p class="faq-a">{esc(q["a"])}</p></div>'
+            for q in a["faq"]
+        )
+        faq = f'<div class="faq">{items}</div>'
+
+    tags = " · ".join(esc(t) for t in a.get("tags", []))
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{esc(page_title(a["title"]))}</title>
+  <meta name="description" content="{esc(a["description"])}">
+  <meta name="theme-color" content="#2E2D2B">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="{esc(url)}">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{BRAND_NAME}">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="{esc(a["title"])}">
+  <meta property="og:description" content="{esc(a["description"])}">
+  <meta property="og:url" content="{esc(url)}">
+  <meta property="og:image" content="{esc(site(a.get("image", "images/cover.jpg")))}">
+  <meta property="article:published_time" content="{a["date"]}">
+  <meta property="article:section" content="{esc(tags)}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(a["title"])}">
+  <meta name="twitter:description" content="{esc(a["description"])}">
+  <meta name="twitter:image" content="{esc(site(a.get("image", "images/cover.jpg")))}">
+
+  <link rel="icon" href="../images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
+  <link rel="stylesheet" href="../css/style.css?v=12">
+  <script type="application/ld+json">{article_jsonld(a, url)}</script>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    {NAV}
+  </header>
+
+  <main class="pdp-main post">
+    <nav class="crumbs">
+      <a href="../index.html">Главная</a>
+      <span>/</span>
+      <a href="index.html">Блог</a>
+      <span>/</span>
+      <span class="crumbs-now">{esc(a["title"])}</span>
+    </nav>
+
+    <article class="post-body">
+      <h1 class="pdp-name">{esc(a["title"])}</h1>
+      <p class="post-meta">{tags} · <time datetime="{a["date"]}">{a["date"]}</time></p>
+      {body_html(a["body"])}
+      {faq}
+      <p class="note"><a href="../index.html#catalog">Перейти в каталог →</a></p>
+    </article>
+  </main>
+
+{FOOTER.format(brand=BRAND_NAME)}
+
+  <script src="../js/brand.js?v=1"></script>
+  <script>
+    document.getElementById("burger").onclick = () =>
+      document.querySelector(".nav-links").classList.toggle("open");
+  </script>
+</body>
+</html>
+"""
+
+
+def blog_index(articles):
+    url = site("blog/")
+    items = []
+    for a in articles:
+        tags = ", ".join(a.get("tags", []))
+        items.append(f"""
+        <article class="post-card">
+          <h2 class="post-card-t"><a href="{a["slug"]}.html">{esc(a["title"])}</a></h2>
+          <p class="post-card-d">{esc(a["description"])}</p>
+          <p class="post-meta">{esc(tags)} · <time datetime="{a["date"]}">{a["date"]}</time></p>
+        </article>""")
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": f"Блог {BRAND_NAME}",
+        "url": url,
+        "description": "Статьи о размерах, материалах, уходе и индивидуальном пошиве.",
+        "blogPost": [
+            {
+                "@type": "BlogPosting",
+                "headline": a["title"],
+                "url": site(f"blog/{a['slug']}.html"),
+                "datePublished": a["date"],
+                "description": a["description"],
+            }
+            for a in articles
+        ],
+    }
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Блог о размерах, материалах и пошиве | {BRAND_NAME}</title>
+  <meta name="description" content="Статьи KRISTINAYARS: как выбрать размер, чем отличается футер 3-нитка, как ухаживать за одеждой и как проходит индивидуальный пошив по меркам.">
+  <meta name="theme-color" content="#2E2D2B">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{esc(url)}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{BRAND_NAME}">
+  <meta property="og:title" content="Блог KRISTINAYARS">
+  <meta property="og:description" content="Размеры, материалы, уход и индивидуальный пошив — простым языком.">
+  <meta property="og:url" content="{esc(url)}">
+  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
+  <link rel="stylesheet" href="../css/style.css?v=12">
+  <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    {NAV}
+  </header>
+
+  <main class="pdp-main post">
+    <nav class="crumbs">
+      <a href="../index.html">Главная</a>
+      <span>/</span>
+      <span class="crumbs-now">Блог</span>
+    </nav>
+
+    <h1 class="pdp-name">Блог</h1>
+    <p class="about-text">Размеры, материалы, уход за вещами и индивидуальный пошив — коротко и по делу.</p>
+    <div class="post-list-cards">{"".join(items)}</div>
+  </main>
+
+{FOOTER.format(brand=BRAND_NAME)}
+
+  <script src="../js/brand.js?v=1"></script>
+  <script>
+    document.getElementById("burger").onclick = () =>
+      document.querySelector(".nav-links").classList.toggle("open");
+  </script>
+</body>
+</html>
+"""
+
+
+MATERIALS = {
+    "title": "Материалы одежды KRISTINAYARS: футер, хлопок, шерпа и шерсть",
+    "description": "Разбираем материалы бренда: футер 3-нитка, хлопок, шерпа и шерсть — характеристики, с чем носить и как ухаживать.",
+    "blocks": [
+        ("h2", "Футер 3-нитка"),
+        (
+            "p",
+            "Основа спортивной линейки: 65% хлопок и 35% полиэстер, плотное переплетение в три нити. Держит форму, не скатывается, подходит для города, офиса и зала.",
+        ),
+        ("h2", "Хлопок"),
+        (
+            "p",
+            "Футболки выполнены из хлопка 95% с добавлением эластана — ткань дышит, но не растягивается. Наша классика для базового гардероба.",
+        ),
+        ("h2", "Шерпа и флис"),
+        (
+            "p",
+            "Верх демисезонной куртки — шерпа (100% полиэстер) с флисовой подкладкой и синтепоном. Держит тепло, не намокает и сохраняет форму.",
+        ),
+        ("h2", "Шерсть и шёлк"),
+        (
+            "p",
+            "Пальто, жакеты и брюки из шерсти и шерстяной смеси, подкладка — вискоза или шёлк. Такие вещи шьём по индивидуальным меркам.",
+        ),
+        ("link", ("Посмотреть коллекцию", "category/suits.html")),
+    ],
+}
+
+SIZES = {
+    "title": "Таблица размеров и мерки: как снять и подобрать",
+    "description": "Как правильно снять мерки, как пользоваться размерной сеткой KRISTINAYARS 38–58 и что делать, если вы между двумя размерами.",
+    "blocks": [
+        ("h2", "Мерки, которые нужны"),
+        (
+            "ul",
+            [
+                "Обхват груди — по самым выступающим точкам.",
+                "Обхват талии — по самому узкому месту.",
+                "Обхват бёдер — по самым выступающим точкам ягодиц.",
+            ],
+        ),
+        ("h2", "Рост и длина"),
+        (
+            "p",
+            "Рост указывает, какая длина изделия вам подойдёт: при росте ниже 164 см обычно подходит меньший размер, выше — больший. В карточке каждой модели указаны рост и размер модели на фото.",
+        ),
+        ("h2", "Если между двумя размерами"),
+        (
+            "p",
+            "Смотрите на посадку: у свитшота и худи важна грудь, у штанов — бёдра и длина. Сомневаетесь — напишите нам с ростом и привычным размером, подскажем.",
+        ),
+        ("h2", "Индивидуальный пошив"),
+        (
+            "p",
+            "Если ни один размер не подходит, мы сшьём вещь по вашим меркам: обхват груди, талии и бёдер плюс рост. Доплата — 2 000 ₽ к стоимости изделия.",
+        ),
+        ("link", "Все размеры в карточках товаров", "../index.html#catalog"),
+    ],
+}
+
+
+def landing_page(cfg, slug, extra_schema=None):
+    url = site(f"{slug}.html")
+    blocks = []
+    for item in cfg["blocks"]:
+        t, x = item[0], item[1]
+        if t == "h2":
+            blocks.append(f'<h2 class="post-h2">{esc(x)}</h2>')
+        elif t == "p":
+            blocks.append(f'<p class="post-p">{esc(x)}</p>')
+        elif t == "ul":
+            items = "".join(f"<li>{esc(i)}</li>" for i in x)
+            blocks.append(f'<ul class="post-list">{items}</ul>')
+        elif t == "link":
+            label, href = (x, item[2]) if len(item) > 2 else x
+            blocks.append(f'<p class="post-p"><a class="post-link" href="{esc(href)}">{esc(label)} →</a></p>')
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": cfg["title"],
+        "description": cfg["description"],
+        "url": url,
+        "inLanguage": "ru-RU",
+    }
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{esc(page_title(cfg["title"]))}</title>
+  <meta name="description" content="{esc(cfg["description"])}">
+  <meta name="theme-color" content="#2E2D2B">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{esc(url)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{BRAND_NAME}">
+  <meta property="og:title" content="{esc(cfg["title"])}">
+  <meta property="og:description" content="{esc(cfg["description"])}">
+  <meta property="og:url" content="{esc(url)}">
+  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css?v=12">
+  <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-logo" href="index.html">{BRAND_NAME}</a>
+    <nav class="nav-links">
+      <a href="index.html#catalog">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="blog/index.html">Блог</a>
+      <a href="index.html#about">О бренде</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
+  </header>
+
+  <main class="pdp-main post">
+    <nav class="crumbs">
+      <a href="index.html">Главная</a>
+      <span>/</span>
+      <span class="crumbs-now">{esc(cfg["title"].split(":")[0])}</span>
+    </nav>
+
+    <article class="post-body">
+      <h1 class="pdp-name">{esc(cfg["title"])}</h1>
+      {"".join(blocks)}
+      <p class="note"><a href="index.html#catalog">Перейти в каталог →</a></p>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+    <p class="footer-links">
+      <a href="index.html#catalog">Каталог</a> ·
+      <a href="blog/index.html">Блог</a> ·
+      <a href="faq.html">Вопросы и ответы</a> ·
+      <a href="sitemap.xml">Карта сайта</a>
+    </p>
+  </footer>
+
+  <script src="js/brand.js?v=1"></script>
+  <script>
+    document.getElementById("burger").onclick = () =>
+      document.querySelector(".nav-links").classList.toggle("open");
+  </script>
+</body>
+</html>
+"""
+
+
+def rss(articles):
+    now = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    items = []
+    for a in articles:
+        url = site(f"blog/{a['slug']}.html")
+        items.append(f"""    <item>
+      <title>{html.escape(a["title"])}</title>
+      <link>{url}</link>
+      <guid isPermaLink="true">{url}</guid>
+      <description>{html.escape(a["description"])}</description>
+      <pubDate>{a["date"]}</pubDate>
+      <category>{html.escape(a.get("tags", ["статья"])[0])}</category>
+    </item>""")
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>{BRAND_NAME} — блог</title>
+    <link>{site("blog/")}</link>
+    <description>Статьи о размерах, материалах, уходе и индивидуальном пошиве одежды.</description>
+    <language>ru</language>
+    <lastBuildDate>{now}</lastBuildDate>
+{chr(10).join(items)}
+  </channel>
+</rss>
+"""
+
+
+def main():
+    data = json.loads((ROOT / "data" / "articles.json").read_text(encoding="utf-8"))
+    articles = data["articles"]
+
+    blog_dir = ROOT / "blog"
+    blog_dir.mkdir(exist_ok=True)
+    for a in articles:
+        (blog_dir / f"{a['slug']}.html").write_text(article_page(a), encoding="utf-8")
+    (blog_dir / "index.html").write_text(blog_index(articles), encoding="utf-8")
+
+    (ROOT / "materials.html").write_text(
+        landing_page(MATERIALS, "materials"), encoding="utf-8"
+    )
+    (ROOT / "sizes.html").write_text(landing_page(SIZES, "sizes"), encoding="utf-8")
+
+    (ROOT / "rss.xml").write_text(rss(articles), encoding="utf-8")
+
+    print(f"Статей: {len(articles)} → {blog_dir}")
+    print("Посадочные страницы: materials.html, sizes.html")
+    print("RSS → rss.xml")
+
+
+if __name__ == "__main__":
+    main()

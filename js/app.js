@@ -46,15 +46,28 @@ const productUrl = p => `product/${p.id}.html`;
 
 /* ---------- каталог ---------- */
 
+// Современным браузерам — WebP, остальным — JPEG
+const webp = src => src.replace(/\.jpg$/, ".webp");
+
+// Меняем фото в галерее: обновляем и <source>, и <img>
+function setPhoto(img, src) {
+  const source = img.closest("picture")?.querySelector("source");
+  if (source) source.srcset = webp(src);
+  img.src = src;
+}
+
 function imgTag(p, cls) {
   // Фото берём из выгрузки VK; при отсутствии — цветная заглушка.
   const photos = p.photos || [];
   const src = photos[0] || `images/${p.id}.jpg`;
   return `<div class="${cls}" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
     <span class="ph-label">KRISTINAYARS</span>
-    <img src="${src}" alt="${p.name}" loading="lazy"
-         data-photos='${JSON.stringify(photos)}'
-         onerror="this.style.display='none'">
+    <picture>
+      <source srcset="${webp(src)}" type="image/webp">
+      <img src="${src}" alt="${p.name}" loading="lazy" decoding="async"
+           data-photos='${JSON.stringify(photos)}'
+           onerror="this.style.display='none'">
+    </picture>
     ${photos.length > 1 ? `<span class="pcard-badge">1/${photos.length}</span>` : ""}
   </div>`;
 }
@@ -102,7 +115,7 @@ function bindHoverGallery() {
     card.addEventListener("mouseenter", () => {
       timer = setInterval(() => {
         i = (i + 1) % photos.length;
-        img.src = photos[i];
+        setPhoto(img, photos[i]);
         if (badge) badge.textContent = `${i + 1}/${photos.length}`;
       }, 1200);
     });
@@ -110,7 +123,7 @@ function bindHoverGallery() {
       clearInterval(timer);
       timer = null;
       i = 0;
-      img.src = photos[0];
+      setPhoto(img, photos[0]);
       if (badge) badge.textContent = `1/${photos.length}`;
     });
   }
@@ -134,10 +147,14 @@ function openModal(id) {
       <div>
         <div class="modal-img" id="modal-img" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
           <span class="ph-label">KRISTINAYARS</span>
-          <img src="${photos[0] || ""}" alt="${p.name}" onerror="this.style.display='none'">
+          <picture>
+            <source srcset="${webp(photos[0] || "")}" type="image/webp">
+            <img src="${photos[0] || ""}" alt="${p.name}" decoding="async" onerror="this.style.display='none'">
+          </picture>
         </div>
         ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
-            `<img src="${src}" alt="" class="${i === 0 ? "active" : ""}" data-src="${src}">`).join("")}</div>` : ""}
+            `<picture><source srcset="${webp(src)}" type="image/webp">
+              <img src="${src}" alt="" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
         ${chart.length ? `
           <div class="chart-box">
             <button class="chart-tile" type="button" data-chart="${chart[0]}">
@@ -170,7 +187,7 @@ function openModal(id) {
   const main = $("modal-img").querySelector("img");
   for (const t of $("modal-body").querySelectorAll(".thumbs img")) {
     t.onclick = () => {
-      main.src = t.dataset.src;
+      setPhoto(main, t.dataset.src);
       for (const o of $("modal-body").querySelectorAll(".thumbs img")) o.classList.remove("active");
       t.classList.add("active");
     };

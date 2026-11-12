@@ -99,7 +99,8 @@ def category_page(cat, products):
         photo = p["photos"][0] if p["photos"] else ""
         ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
         img = (
-            f'<img src="../{photo}" alt="{esc(p["name"])} — {esc(title_label)}" loading="lazy">'
+            f'<picture><source srcset="../{photo.replace(".jpg", ".webp")}" type="image/webp">' +
+            f'<img src="../{photo}" alt="{esc(p["name"])} — {esc(title_label)}" loading="lazy" decoding="async"></picture>'
             if photo
             else ""
         )
@@ -204,6 +205,7 @@ def category_page(cat, products):
     <nav class="nav-links">
       <a href="../index.html#catalog">Каталог</a>
       <a href="../faq.html">Вопросы</a>
+      <a href="../blog/index.html">Блог</a>
       <a href="../index.html#delivery">Доставка</a>
       <a href="../index.html#returns">Возврат</a>
       <a href="../index.html#about">О бренде</a>
@@ -235,6 +237,12 @@ def category_page(cat, products):
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+    <p class="footer-links">
+      <a href="../index.html#catalog">Каталог</a> ·
+      <a href="../blog/index.html">Блог</a> ·
+      <a href="../faq.html">Вопросы и ответы</a> ·
+      <a href="../sitemap.xml">Карта сайта</a>
+    </p>
   </footer>
 
   <script src="../js/brand.js?v=1"></script>
@@ -417,6 +425,12 @@ def faq_page():
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
+    <p class="footer-links">
+      <a href="../index.html#catalog">Каталог</a> ·
+      <a href="../blog/index.html">Блог</a> ·
+      <a href="../faq.html">Вопросы и ответы</a> ·
+      <a href="../sitemap.xml">Карта сайта</a>
+    </p>
   </footer>
 
   <script src="js/brand.js?v=1"></script>
@@ -537,6 +551,14 @@ def main():
     for cat in by_cat:
         urls.append((site(f"category/{cat}.html"), now, "weekly", "0.9"))
     urls.append((site("faq.html"), now, "monthly", "0.7"))
+    urls.append((site("materials.html"), now, "monthly", "0.7"))
+    urls.append((site("sizes.html"), now, "monthly", "0.7"))
+    urls.append((site("blog/"), now, "weekly", "0.8"))
+    articles_file = ROOT / "data" / "articles.json"
+    if articles_file.exists():
+        arts = json.loads(articles_file.read_text(encoding="utf-8")).get("articles", [])
+        for a in arts:
+            urls.append((site(f"blog/{a['slug']}.html"), a.get("updated", a["date"]), "monthly", "0.7"))
     for p in products:
         urls.append((site(f"product/{p['id']}.html"), now, "monthly", "0.8"))
 

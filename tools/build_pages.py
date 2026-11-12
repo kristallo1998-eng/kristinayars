@@ -221,7 +221,8 @@ def product_page(p, title=None, meta_desc=None):
         thumbs = (
             '<div class="thumbs">'
             + "".join(
-                f'<img src="../{src}" alt="" data-src="../{src}" class="{"active" if i == 0 else ""}">'
+                f'<picture><source srcset="../{src.replace(".jpg", ".webp")}" type="image/webp">'
+                f'<img src="../{src}" alt="" data-src="../{src}" class="{"active" if i == 0 else ""}"></picture>'
                 for i, src in enumerate(photos)
             )
             + "</div>"
@@ -289,6 +290,7 @@ def product_page(p, title=None, meta_desc=None):
       <a href="../index.html#returns">Возврат</a>
       <a href="../index.html#bonus">Бонусы</a>
       <a href="../faq.html">Вопросы</a>
+      <a href="../blog/index.html">Блог</a>
       <a href="../index.html#about">О бренде</a>
       <a href="../index.html#contacts">Контакты</a>
     </nav>
@@ -307,7 +309,10 @@ def product_page(p, title=None, meta_desc=None):
     <div class="pdp-grid">
       <div class="pdp-media">
         <div class="pdp-img">
-          <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" onerror="this.style.display='none'">
+          <picture>
+            <source srcset="../{img.replace('.jpg', '.webp')}" type="image/webp">
+            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" decoding="async" onerror="this.style.display='none'">
+          </picture>
         </div>
         {thumbs}
         {chart}
@@ -338,7 +343,7 @@ def product_page(p, title=None, meta_desc=None):
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
-    <p class="footer-links">Категории: {cat_links} · <a href="../faq.html">Вопросы и ответы</a></p>
+    <p class="footer-links">Категории: {cat_links} · <a href="../blog/index.html">Блог</a> · <a href="../faq.html">Вопросы и ответы</a></p>
   </footer>
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>

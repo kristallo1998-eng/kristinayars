@@ -20,9 +20,13 @@ DESC_MIN, DESC_MAX = 70, 160
 
 
 def pages():
-    out = [ROOT / "index.html", ROOT / "faq.html", ROOT / "404.html"]
+    out = [
+        ROOT / "index.html", ROOT / "faq.html", ROOT / "404.html",
+        ROOT / "materials.html", ROOT / "sizes.html",
+    ]
     out += sorted((ROOT / "category").glob("*.html"))
     out += sorted((ROOT / "product").glob("*.html"))
+    out += sorted((ROOT / "blog").glob("*.html"))
     return [p for p in out if p.exists()]
 
 
