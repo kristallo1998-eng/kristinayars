@@ -271,3 +271,16 @@
 Токен не пересоздаётся — новый присылать не нужно.
 Альтернатива без токена: в DNS зоны удалить A-записи `81.177.141.15`
 (`kristinayars.ru` и `www`) и добавить CNAME на `kristinayars.pages.dev` (Proxied).
+
+---
+
+## Записи CAA — важно
+
+В зоне Cloudflare была CAA-запись, переехавшая с Jino:
+`CAA kristinayars.ru 0 issue "letsencrypt.org"`.
+
+Она разрешает выпуск сертификатов только от Let's Encrypt, а Cloudflare для
+`www` выпускает через Google Trust Services (`pki.goog`) → ошибка
+«CAA records block issuance» и сайт не поднимается.
+
+**Решение:** удалить CAA-запись из зоны Cloudflare (или разрешить `pki.goog`).
