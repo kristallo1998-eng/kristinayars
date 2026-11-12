@@ -64,10 +64,12 @@ def main():
     )
     www = "www." + main_domain
 
-    z = api("/zones?name=" + main_domain)
+    # зона в Cloudflare может называться без www
+    zone_name = main_domain[4:] if main_domain.startswith("www.") else main_domain
+    z = api("/zones?name=" + zone_name)
     zones = z.get("result") or []
     if not zones:
-        print("Зона не найдена:", z.get("errors"))
+        print("Зона не найдена:", zone_name, z.get("errors"))
         sys.exit(1)
     zid = zones[0]["id"]
 
