@@ -14,3 +14,4 @@ data/queries.csv
 Thumbs.db
 *.log
 dist/
+site/

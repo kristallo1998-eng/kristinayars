@@ -1,18 +1,58 @@
 #!/usr/bin/env python3
-"""Полная пересборка сайта: каталог → страницы товаров → sitemap и разметка.
+"""Полная пересборка сайта: каталог → страницы товаров → блог → sitemap.
 
-python3 tools/build_all.py
+    python3 tools/build_all.py            # пересобрать в корне проекта
+    python3 tools/build_all.py --out site # и собрать готовый сайт в site/
+                                          # (нужно для Cloudflare Pages / GitHub Pages)
 """
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
 
-for script in ("build_data.py", "build_pages.py", "build_blog.py", "build_seo.py"):
-    print(f"→ {script}")
-    r = subprocess.run([sys.executable, str(TOOLS / script)])
-    if r.returncode:
-        sys.exit(r.returncode)
-print("Готово.")
+SITE_FILES = [
+    "index.html", "404.html", "faq.html", "materials.html", "sizes.html",
+    "rss.xml", "robots.txt", "sitemap.xml", "site.webmanifest",
+]
+SITE_DIRS = ["js", "css", "images", "product", "category", "blog"]
+
+
+def collect(out: Path):
+    """Копирует собранный сайт в отдельный каталог — то, что отдаём хостингу."""
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for name in SITE_FILES:
+        src = ROOT / name
+        if src.exists():
+            shutil.copy2(src, out / name)
+    for name in SITE_DIRS:
+        src = ROOT / name
+        if src.exists():
+            shutil.copytree(src, out / name, ignore=shutil.ignore_patterns("__pycache__"))
+    print(f"Сайт собран в {out.relative_to(ROOT)}/")
+
+
+def main():
+    out = None
+    if "--out" in sys.argv:
+        i = sys.argv.index("--out")
+        if i + 1 < len(sys.argv):
+            out = ROOT / sys.argv[i + 1]
+
+    for script in ("build_data.py", "build_pages.py", "build_blog.py", "build_seo.py"):
+        print(f"→ {script}")
+        r = subprocess.run([sys.executable, str(TOOLS / script)])
+        if r.returncode:
+            sys.exit(r.returncode)
+    if out:
+        collect(out)
+    print("Готово.")
+
+
+if __name__ == "__main__":
+    main()
