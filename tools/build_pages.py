@@ -194,7 +194,7 @@ def product_page(p, title=None, meta_desc=None):
     if p["chart"]:
         chart = f"""
         <div class="chart-box">
-          <button class="chart-tile" type="button" data-chart="{p["chart"][0]}">
+          <button class="chart-tile" type="button" data-chart="../{p["chart"][0]}">
             <img src="../{p["chart"][0]}" alt="Таблица размеров">
             <span class="chart-hint">Таблица размеров — открыть полностью</span>
           </button>
