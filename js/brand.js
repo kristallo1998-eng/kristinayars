@@ -17,7 +17,7 @@ const BRAND = {
 };
 
 const SITE = {
-  url: "https://kristinayars.ru",
+  url: "https://www.kristinayars.ru",
   locale: "ru_RU",
   currency: "RUB",
   lang: "ru",

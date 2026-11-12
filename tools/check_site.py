@@ -14,6 +14,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,15 +24,40 @@ ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "Mozilla/5.0 (compatible; KRISTINAYARS-check/1.0)"}
 
 
-def fetch(url, timeout=30):
-    t0 = time.time()
-    req = urllib.request.Request(url, headers=UA)
+RESOLVER = "1.1.1.1"
+
+
+def resolve(host):
+    """Актуальный IP через внешний резолвер (локальный кэш DNS может быть устаревшим)."""
+    import subprocess as sp
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read().decode("utf-8", "replace")
-            return r.status, body, time.time() - t0, None
-    except urllib.error.HTTPError as e:
-        return e.code, "", time.time() - t0, str(e.reason)
+        r = sp.run(["dig", f"@{RESOLVER}", "+short", host, "A"],
+                   capture_output=True, text=True, timeout=20)
+        ips = [x for x in r.stdout.split() if x.count(".") == 3]
+        return ips[0] if ips else None
+    except Exception:
+        return None
+
+
+def fetch(url, timeout=30):
+    """Запрос через curl с принудительным IP — не зависит от локального DNS-кеша."""
+    import subprocess as sp
+    t0 = time.time()
+    host = urllib.parse.urlsplit(url).hostname
+    cmd = ["curl", "-s", "--max-time", str(timeout), "-A", UA["User-Agent"],
+           "-w", "\n%{http_code}", url]
+    ip = resolve(host) if host else None
+    if ip:
+        cmd = cmd[:1] + ["--resolve", f"{host}:443:{ip}"] + cmd[1:]
+    try:
+        r = sp.run(cmd, capture_output=True, text=True, timeout=timeout + 15)
+        out = r.stdout.rsplit("\n", 1)
+        if len(out) != 2:
+            return 0, "", time.time() - t0, "пустой ответ"
+        body, code = out[0], out[1].strip()
+        if code == "000":
+            return 0, body, time.time() - t0, "соединение не установлено"
+        return int(code), body, time.time() - t0, None
     except Exception as exc:
         return 0, "", time.time() - t0, str(exc)
 
