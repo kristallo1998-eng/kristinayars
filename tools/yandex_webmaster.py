@@ -20,8 +20,10 @@
 import csv
 import json
 import os
+import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
@@ -30,6 +32,12 @@ ROOT = Path(__file__).resolve().parent.parent
 TOKEN_FILE = ROOT / "tools" / ".ym-token"
 OUT = ROOT / "data" / "queries.csv"
 API = "https://api.webmaster.yandex.ru/v4"
+
+
+def site_url():
+    src = (ROOT / "js" / "brand.js").read_text(encoding="utf-8")
+    m = re.search(r'const SITE = \{.*?url:\s*"([^"]+)"', src, re.S)
+    return (m.group(1) if m else "https://kristinayars.ru").rstrip("/")
 
 
 def token():
@@ -99,7 +107,9 @@ def cmd_sitemap():
             f"в индексе: {s.get('sitemap_id', '')[:8]}…"
         )
     print("\nДобавляем sitemap.xml в отправку…")
-    r = api(f"/user/{uid}/sitemap/{ROOT.name}/add", method="POST")
+    sm_url = site_url()
+    enc = urllib.parse.quote(f"{sm_url}/sitemap.xml", safe="")
+    r = api(f"/user/{uid}/sitemap/{enc}/add", method="POST")
     print("Ответ:", r or "принято")
 
 
