@@ -64,30 +64,29 @@ def step_dns(zid):
         print("  ❌ нет доступа к DNS:", recs["errors"][0]["message"][:90])
         print("     нужно право: Zone → DNS → Edit")
         return False
+    want = {MAIN: PAGES, APEX: MAIN}
     for r in recs["result"]:
-        if r["name"] in (APEX, MAIN) and r["type"] in ("A", "AAAA"):
-            d = api(f"/zones/{zid}/dns_records/{r['id']}", method="DELETE")
+        if r["name"] in want and r["type"] in ("A", "AAAA"):
+            api(f"/zones/{zid}/dns_records/{r['id']}", method="DELETE")
             print(f"  удалено {r['type']} {r['name']} → {r['content'][:30]}")
     for r in recs["result"]:
-        if r["name"] in (APEX, MAIN) and r["type"] == "CNAME":
+        if r["name"] in want and r["type"] == "CNAME":
+            if r["content"] == want[r["name"]] and r.get("proxied"):
+                print(f"  CNAME {r['name']} → {r['content']} — уже верно")
+                continue
             api(f"/zones/{zid}/dns_records/{r['id']}", method="DELETE")
-            print(f"  удалён старый CNAME {r['name']}")
+            print(f"  удалён неверный CNAME {r['name']} → {r['content'][:30]}")
     for host, target in ((MAIN, PAGES), (APEX, MAIN)):
-        c = api(
-            f"/zones/{zid}/dns_records",
-            method="POST",
-            body={
-                "type": "CNAME",
-                "name": host,
-                "content": target,
-                "ttl": 1,
-                "proxied": True,
-            },
-        )
-        print(
-            f"  CNAME {host} → {target}: "
-            f"{'ок' if c.get('success') else c.get('errors')}"
-        )
+        if any(r["name"] == host and r["type"] == "CNAME"
+               and r["content"] == target and r.get("proxied")
+               for r in recs["result"]):
+            continue
+        c = api(f"/zones/{zid}/dns_records", method="POST", body={
+            "type": "CNAME", "name": host, "content": target,
+            "ttl": 1, "proxied": True})
+        print(f"  CNAME {host} → {target}: "
+              f"{'ок' if c.get('success') else c.get('errors')}")
+    return True
     return True
 
 
@@ -98,39 +97,29 @@ def step_redirect(zid):
         print("     нужно право: Zone → Transform Rules → Edit")
         return False
     for rs in rules["result"]:
-        for r in rs.get("rules", []):
-            if (
-                r.get("action_parameters", {})
-                .get("from", {})
-                .get("value", {})
-                .get("host")
-                == APEX
-            ):
-                print("  правило уже есть:", r.get("id"))
-                return True
+        if rs.get("phase") == "http_request_dynamic_redirect":
+            print("  правило уже есть:", rs.get("name"), f"({rs.get('id')})")
+            return True
     body = {
         "name": f"{APEX} → {MAIN} (301)",
         "kind": "zone",
         "phase": "http_request_dynamic_redirect",
-        "rules": [
-            {
-                "action": "redirect",
-                "action_parameters": {
-                    "from": {"value": {"host": APEX}},
-                    "to": {"value": {"host": MAIN, "status_code": 301}},
-                },
-                "expression": f'(http.host eq "{APEX}")',
-                "description": "Основной адрес — с www",
-            }
-        ],
+        "rules": [{
+            "action": "redirect",
+            "action_parameters": {
+                "from_value": {
+                    "target_url": {
+                        "expression": f'concat("https://{MAIN}", http.request.uri.path)'
+                    },
+                    "preserve_query_string": True,
+                    "status_code": 301,
+                }
+            },
+            "expression": f'(http.host eq "{APEX}")',
+            "description": "Основной адрес — с www",
+        }],
     }
-    r = api(
-        f"/zones/{zid}/rulesets/phases/http_request_dynamic_redirect/entrypoint",
-        method="POST",
-        body=body,
-    )
-    if not r.get("success"):
-        r = api(f"/zones/{zid}/rulesets", method="POST", body=body)
+    r = api(f"/zones/{zid}/rulesets", method="POST", body=body)
     if r.get("success"):
         print(f"  правило создано: {APEX} → {MAIN} (301)")
         return True

@@ -94,26 +94,25 @@ def main():
                 return
 
     body = {
-        "name": f"www → {main_domain} (301)",
+        "name": f"{www} → {main_domain} (301)",
         "kind": "zone",
         "phase": "http_request_dynamic_redirect",
-        "rules": [
-            {
-                "action": "redirect",
-                "action_parameters": {
-                    "from": {"value": {"host": www}},
-                    "to": {"value": {"host": main_domain, "status_code": 301}},
-                },
-                "expression": f'(http.host eq "{www}")',
-                "description": "Основной адрес сайта — без www",
-            }
-        ],
+        "rules": [{
+            "action": "redirect",
+            "action_parameters": {
+                "from_value": {
+                    "target_url": {
+                        "expression": f'concat("https://{main_domain}", http.request.uri.path)'
+                    },
+                    "preserve_query_string": True,
+                    "status_code": 301,
+                }
+            },
+            "expression": f'(http.host eq "{www}")',
+            "description": "Основной адрес — без www",
+        }],
     }
-    body["phase"] = "http_request_dynamic_redirect"
-    r = api(f"/zones/{zid}/rulesets/phases/http_request_dynamic_redirect/entrypoint",
-            method="POST", body=body)
-    if not r.get("success"):
-        r = api(f"/zones/{zid}/rulesets", method="POST", body=body)
+    r = api(f"/zones/{zid}/rulesets", method="POST", body=body)
     if r.get("success"):
         print(f"Правило создано: {www} → {main_domain} (301)")
     else:
