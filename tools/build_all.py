@@ -34,6 +34,11 @@ def collect(out: Path):
             shutil.copy2(src, out / name)
     for src in VERIFY_FILES:
         shutil.copy2(src, out / src.name)
+    # публичный ключ IndexNow (по нему поисковики проверяют права на отправку)
+    key = ROOT / "tools" / ".indexnow-key"
+    if key.exists():
+        shutil.copy2(key, out / f"{key.read_text(encoding='utf-8').strip()}.txt")
+        print(f"Ключ IndexNow в комплекте: {key.read_text(encoding='utf-8').strip()}.txt")
     for name in SITE_DIRS:
         src = ROOT / name
         if src.exists():
