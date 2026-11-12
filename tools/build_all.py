@@ -18,6 +18,8 @@ SITE_FILES = [
     "index.html", "404.html", "faq.html", "materials.html", "sizes.html",
     "rss.xml", "robots.txt", "sitemap.xml", "site.webmanifest",
 ]
+# файлы подтверждения прав в вебмастерах (по коду из панели)
+VERIFY_FILES = sorted(ROOT.glob("google*.html"))
 SITE_DIRS = ["js", "css", "images", "product", "category", "blog"]
 
 
@@ -30,6 +32,8 @@ def collect(out: Path):
         src = ROOT / name
         if src.exists():
             shutil.copy2(src, out / name)
+    for src in VERIFY_FILES:
+        shutil.copy2(src, out / src.name)
     for name in SITE_DIRS:
         src = ROOT / name
         if src.exists():
