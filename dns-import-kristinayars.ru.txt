@@ -1,0 +1,13 @@
+; KRISTINAYARS — записи DNS для импорта в Cloudflare
+; Файл: Cloudflare → зона kristinayars.ru → DNS → Records → Import
+; При импорте выберите «Replace / Заменить» — старые A- и CAA-записи будут удалены.
+;
+; Домен работает на Cloudflare Pages (проект kristinayars.pages.dev):
+;   kristinayars.ru      → CNAME → kristinayars.pages.dev
+;   www.kristinayars.ru  → CNAME → kristinayars.pages.dev
+;
+$ORIGIN kristinayars.ru.
+$TTL 300
+
+@    IN CNAME   kristinayars.pages.dev.
+www  IN CNAME   kristinayars.pages.dev.
