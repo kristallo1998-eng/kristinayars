@@ -246,6 +246,7 @@ def category_page(cat, products):
   </footer>
 
   <script src="../js/brand.js?v=1"></script>
+  <script src="../js/analytics.js?v=1"></script>
   <script>
     document.getElementById("burger").onclick = () =>
       document.querySelector(".nav-links").classList.toggle("open");
@@ -434,6 +435,7 @@ def faq_page():
   </footer>
 
   <script src="js/brand.js?v=1"></script>
+  <script src="js/analytics.js?v=1"></script>
   <script>
     document.getElementById("burger").onclick = () =>
       document.querySelector(".nav-links").classList.toggle("open");
@@ -486,6 +488,8 @@ def not_found_page():
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
   </footer>
+
+  <script src="js/analytics.js?v=1"></script>
 </body>
 </html>
 """

@@ -348,6 +348,7 @@ def product_page(p, title=None, meta_desc=None):
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
   <script src="../js/brand.js?v=1"></script>
+  <script src="../js/analytics.js?v=1"></script>
   <script src="../js/order.js?v=1"></script>
   <script src="../js/chart.js?v=1"></script>
   <script src="../js/product.js?v=1"></script>
