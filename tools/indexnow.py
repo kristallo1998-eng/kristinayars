@@ -70,12 +70,14 @@ def main():
         with urllib.request.urlopen(req, timeout=30) as r:
             print(f"Отправлено URL: {len(urls)}, ответ {r.status} {r.reason}")
     except urllib.error.HTTPError as e:
-        print(f"Ошибка {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
+        body = e.read().decode("utf-8", "replace")[:300]
+        print(f"Ошибка {e.code}: {body}")
         if e.code in (400, 403, 422):
-            print(
-                "Проверьте, что файл %s.txt доступен по адресу %s/%s.txt"
-                % (key, host, key)
-            )
+            print("Проверьте, что файл %s.txt доступен по адресу %s/%s.txt"
+                  % (key, host, key))
+            print("Частая причина: по http файл отдаёт 301 на https, а IndexNow")
+            print("не всегда следует за редиректом. На индексацию это не влияет —")
+            print("карта сайта всё равно отправляется через вебмастера.")
     except Exception as exc:
         print(f"Не удалось отправить: {exc}")
 
