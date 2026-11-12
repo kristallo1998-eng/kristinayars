@@ -18,6 +18,7 @@ ROOT = TOOLS.parent
 
 SITE_FILES = [
     "index.html", "404.html", "faq.html", "materials.html", "sizes.html",
+    "offer.html",
     "rss.xml", "robots.txt", "sitemap.xml", "site.webmanifest",
 ]
 # файлы подтверждения прав в вебмастерах (по коду из панели)
@@ -64,7 +65,7 @@ def main():
         if i + 1 < len(sys.argv):
             out = ROOT / sys.argv[i + 1]
 
-    for script in ("build_data.py", "build_pages.py", "build_blog.py", "build_seo.py"):
+    for script in ("build_data.py", "build_pages.py", "build_blog.py", "build_seo.py", "build_offer.py"):
         print(f"→ {script}")
         r = subprocess.run([sys.executable, str(TOOLS / script)])
         if r.returncode:

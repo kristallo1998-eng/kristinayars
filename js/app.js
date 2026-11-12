@@ -223,7 +223,8 @@ function renderStatic() {
         · <a href="${BRAND.market}" target="_blank" rel="noopener">маркет</a></span></li>
     <li>${icon("telegram")}<span>Telegram: <a href="${BRAND.tg}" target="_blank" rel="noopener">@kristinayars</a>
         · <a href="${BRAND.bot}" target="_blank" rel="noopener">бот заказов</a></span></li>
-    <li>${icon("pin")}<span>${BRAND.address}</span></li>`;
+    <li>${icon("pin")}<span>${BRAND.address}</span></li>
+    <li>${icon("mail")}<span><a href="/offer">Публичная оферта</a> — условия продажи, доставки и возврата</span></li>`;
 }
 
 /* ---------- SEO ---------- */
