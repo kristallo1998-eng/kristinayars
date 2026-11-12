@@ -462,10 +462,10 @@ def patch_index(cats):
     """Подставляет ссылки на категории в index.html (между маркерами)."""
     idx = ROOT / "index.html"
     s = idx.read_text(encoding="utf-8")
-    links = "\n        ".join(
+    links = " · ".join(
         f'<a href="category/{c}.html">{esc(CATS[c])}</a>' for c in cats
     )
-    block = f"<!--CATEGORIES-->\n        {links}\n        <!--/CATEGORIES-->"
+    block = f"<!--CATEGORIES-->{links}<!--/CATEGORIES-->"
     new, n = re.subn(r"<!--CATEGORIES-->.*?<!--/CATEGORIES-->", block, s, flags=re.S)
     if n:
         idx.write_text(new, encoding="utf-8")
