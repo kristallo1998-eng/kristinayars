@@ -82,16 +82,22 @@ def resolve_via_ns(host, ns):
 
 
 def site_status():
-    try:
-        req = urllib.request.Request(
-            "https://kristinayars.ru/", headers={"User-Agent": "check/1.0"}
-        )
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return r.status
-    except urllib.error.HTTPError as e:
-        return e.code
-    except Exception:
+    """Проверка через актуальный IP (локальный DNS-кеш может быть устаревшим)."""
+    import subprocess as sp
+    r = sp.run(["dig", "@1.1.1.1", "+short", "kristinayars.ru", "A"],
+               capture_output=True, text=True, timeout=20)
+    ips = [x for x in r.stdout.split() if x.count(".") == 3]
+    if not ips:
         return 0
+    for ip in ips[:2]:
+        c = sp.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                    "--resolve", f"kristinayars.ru:443:{ip}", "--max-time", "20",
+                    "https://kristinayars.ru/"],
+                   capture_output=True, text=True, timeout=40)
+        code = c.stdout.strip()
+        if code and code != "000":
+            return int(code)
+    return 0
 
 
 def reattach():
