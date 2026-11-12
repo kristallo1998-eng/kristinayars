@@ -25,12 +25,12 @@ from build_pages import esc, site  # noqa: E402
 BRAND_NAME = "KRISTINAYARS"
 NAV = """
     <nav class="nav-links">
-      <a href="../index.html#catalog">Каталог</a>
-      <a href="../index.html#faq">Вопросы</a>
-      <a href="index.html">Блог</a>
-      <a href="../index.html#delivery">Доставка</a>
-      <a href="../index.html#about">О бренде</a>
-      <a href="../index.html#contacts">Контакты</a>
+      <a href="../#catalog">Каталог</a>
+      <a href="../#faq">Вопросы</a>
+      <a href="/">Блог</a>
+      <a href="../#delivery">Доставка</a>
+      <a href="../#about">О бренде</a>
+      <a href="../#contacts">Контакты</a>
     </nav>
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
 """
@@ -42,9 +42,9 @@ FOOTER = """
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
     <p class="footer-links">
-      <a href="../index.html#catalog">Каталог</a> ·
-      <a href="index.html">Блог</a> ·
-      <a href="../faq.html">Вопросы и ответы</a> ·
+      <a href="../#catalog">Каталог</a> ·
+      <a href="/">Блог</a> ·
+      <a href="../faq">Вопросы и ответы</a> ·
       <a href="../sitemap.xml">Карта сайта</a>
     </p>
   </footer>
@@ -151,7 +151,7 @@ def article_jsonld(a, url):
 
 
 def article_page(a):
-    url = site(f"blog/{a['slug']}.html")
+    url = site(f"blog/{a['slug']}")
     faq = ""
     if a.get("faq"):
         items = "".join(
@@ -199,15 +199,15 @@ def article_page(a):
 <body>
 
   <header class="nav">
-    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="../">{BRAND_NAME}</a>
     {NAV}
   </header>
 
   <main class="pdp-main post">
     <nav class="crumbs">
-      <a href="../index.html">Главная</a>
+      <a href="../">Главная</a>
       <span>/</span>
-      <a href="index.html">Блог</a>
+      <a href="/">Блог</a>
       <span>/</span>
       <span class="crumbs-now">{esc(a["title"])}</span>
     </nav>
@@ -217,7 +217,7 @@ def article_page(a):
       <p class="post-meta">{tags} · <time datetime="{a["date"]}">{a["date"]}</time></p>
       {body_html(a["body"])}
       {faq}
-      <p class="note"><a href="../index.html#catalog">Перейти в каталог →</a></p>
+      <p class="note"><a href="../#catalog">Перейти в каталог →</a></p>
     </article>
   </main>
 
@@ -241,7 +241,7 @@ def blog_index(articles):
         tags = ", ".join(a.get("tags", []))
         items.append(f"""
         <article class="post-card">
-          <h2 class="post-card-t"><a href="{a["slug"]}.html">{esc(a["title"])}</a></h2>
+          <h2 class="post-card-t"><a href="{a["slug"]}">{esc(a["title"])}</a></h2>
           <p class="post-card-d">{esc(a["description"])}</p>
           <p class="post-meta">{esc(tags)} · <time datetime="{a["date"]}">{a["date"]}</time></p>
         </article>""")
@@ -255,7 +255,7 @@ def blog_index(articles):
             {
                 "@type": "BlogPosting",
                 "headline": a["title"],
-                "url": site(f"blog/{a['slug']}.html"),
+                "url": site(f"blog/{a['slug']}"),
                 "datePublished": a["date"],
                 "description": a["description"],
             }
@@ -292,13 +292,13 @@ def blog_index(articles):
 <body>
 
   <header class="nav">
-    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="../">{BRAND_NAME}</a>
     {NAV}
   </header>
 
   <main class="pdp-main post">
     <nav class="crumbs">
-      <a href="../index.html">Главная</a>
+      <a href="../">Главная</a>
       <span>/</span>
       <span class="crumbs-now">Блог</span>
     </nav>
@@ -345,7 +345,7 @@ MATERIALS = {
             "p",
             "Пальто, жакеты и брюки из шерсти и шерстяной смеси, подкладка — вискоза или шёлк. Такие вещи шьём по индивидуальным меркам.",
         ),
-        ("link", ("Посмотреть коллекцию", "category/suits.html")),
+        ("link", ("Посмотреть коллекцию", "/category/suits")),
     ],
 }
 
@@ -377,13 +377,13 @@ SIZES = {
             "p",
             "Если ни один размер не подходит, мы сшьём вещь по вашим меркам: обхват груди, талии и бёдер плюс рост. Доплата — 2 000 ₽ к стоимости изделия.",
         ),
-        ("link", "Все размеры в карточках товаров", "index.html#catalog"),
+        ("link", "Все размеры в карточках товаров", "/#catalog"),
     ],
 }
 
 
 def landing_page(cfg, slug, extra_schema=None):
-    url = site(f"{slug}.html")
+    url = site(slug)
     blocks = []
     for item in cfg["blocks"]:
         t, x = item[0], item[1]
@@ -432,20 +432,20 @@ def landing_page(cfg, slug, extra_schema=None):
 <body>
 
   <header class="nav">
-    <a class="nav-logo" href="index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="/">{BRAND_NAME}</a>
     <nav class="nav-links">
-      <a href="index.html#catalog">Каталог</a>
-      <a href="faq.html">Вопросы</a>
-      <a href="blog/index.html">Блог</a>
-      <a href="index.html#about">О бренде</a>
-      <a href="index.html#contacts">Контакты</a>
+      <a href="/#catalog">Каталог</a>
+      <a href="/faq">Вопросы</a>
+      <a href="/blog/">Блог</a>
+      <a href="/#about">О бренде</a>
+      <a href="/#contacts">Контакты</a>
     </nav>
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
   <main class="pdp-main post">
     <nav class="crumbs">
-      <a href="index.html">Главная</a>
+      <a href="/">Главная</a>
       <span>/</span>
       <span class="crumbs-now">{esc(cfg["title"].split(":")[0])}</span>
     </nav>
@@ -453,7 +453,7 @@ def landing_page(cfg, slug, extra_schema=None):
     <article class="post-body">
       <h1 class="pdp-name">{esc(cfg["title"])}</h1>
       {"".join(blocks)}
-      <p class="note"><a href="index.html#catalog">Перейти в каталог →</a></p>
+      <p class="note"><a href="/#catalog">Перейти в каталог →</a></p>
     </article>
   </main>
 
@@ -463,9 +463,9 @@ def landing_page(cfg, slug, extra_schema=None):
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
     <p class="footer-links">
-      <a href="index.html#catalog">Каталог</a> ·
-      <a href="blog/index.html">Блог</a> ·
-      <a href="faq.html">Вопросы и ответы</a> ·
+      <a href="/#catalog">Каталог</a> ·
+      <a href="/blog/">Блог</a> ·
+      <a href="/faq">Вопросы и ответы</a> ·
       <a href="sitemap.xml">Карта сайта</a>
     </p>
   </footer>
@@ -485,7 +485,7 @@ def rss(articles):
     now = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
     items = []
     for a in articles:
-        url = site(f"blog/{a['slug']}.html")
+        url = site(f"blog/{a['slug']}")
         items.append(f"""    <item>
       <title>{html.escape(a["title"])}</title>
       <link>{url}</link>

@@ -27,14 +27,14 @@ function orderMessage(p, opts = {}) {
   if (opts.height) lines.push(`Рост: ${opts.height} см`);
   if (opts.madeToMeat) lines.push(MADE_TO_MEAT);
   if (p.url) lines.push(`Карточка в VK: ${p.url}`);
-  lines.push(`Сайт: ${siteUrl("product/" + p.id + ".html")}`);
+  lines.push(`Сайт: ${siteUrl("product/" + p.id)}`);
   return lines.join("\n");
 }
 
 // Ссылки «написать» с уже подставленными параметрами заказа.
 function orderLinks(p, opts = {}) {
   const msg = orderMessage(p, opts);
-  const page = siteUrl("product/" + p.id + ".html");
+  const page = siteUrl("product/" + p.id);
   return {
     vk: "https://vk.com/write?msg=" + encodeURIComponent(msg),
     tg: "https://t.me/share/url?url=" + encodeURIComponent(page) +

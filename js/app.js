@@ -42,7 +42,7 @@ function filtered() {
   return list;
 }
 
-const productUrl = p => `product/${p.id}.html`;
+const productUrl = p => `product/${p.id}`;
 
 /* ---------- каталог ---------- */
 

@@ -208,7 +208,7 @@ def product_meta(products):
 
 
 def product_page(p, title=None, meta_desc=None):
-    page_url = site(f"product/{p['id']}.html")
+    page_url = site(f"product/{p['id']}")
     title = title or f"{p['name']} — {BRAND_NAME}"
     meta_desc = meta_desc or f"{p['name']} — {p['price']:,} ₽. {CATS[p['cat']]}."
     photos = p["photos"]
@@ -243,7 +243,7 @@ def product_page(p, title=None, meta_desc=None):
         vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener" href="{esc(p["url"])}">Карточка в VK</a>'
 
     cat_links = " · ".join(
-        f'<a href="../category/{c}.html">{esc(CATS[c])}</a>' for c in CATS
+        f'<a href="../category/{c}">{esc(CATS[c])}</a>' for c in CATS
     )
 
     return f"""<!DOCTYPE html>
@@ -282,26 +282,26 @@ def product_page(p, title=None, meta_desc=None):
 <body class="pdp">
 
   <header class="nav">
-    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="../">{BRAND_NAME}</a>
     <nav class="nav-links">
-      <a href="../index.html#catalog">Каталог</a>
-      <a href="../index.html#how">Как купить</a>
-      <a href="../index.html#delivery">Доставка</a>
-      <a href="../index.html#returns">Возврат</a>
-      <a href="../index.html#bonus">Бонусы</a>
-      <a href="../faq.html">Вопросы</a>
-      <a href="../blog/index.html">Блог</a>
-      <a href="../index.html#about">О бренде</a>
-      <a href="../index.html#contacts">Контакты</a>
+      <a href="../#catalog">Каталог</a>
+      <a href="../#how">Как купить</a>
+      <a href="../#delivery">Доставка</a>
+      <a href="../#returns">Возврат</a>
+      <a href="../#bonus">Бонусы</a>
+      <a href="../faq">Вопросы</a>
+      <a href="../blog/">Блог</a>
+      <a href="../#about">О бренде</a>
+      <a href="../#contacts">Контакты</a>
     </nav>
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
   <main class="pdp-main">
     <nav class="crumbs">
-      <a href="../index.html#catalog">Каталог</a>
+      <a href="../#catalog">Каталог</a>
       <span>/</span>
-      <a href="../index.html#catalog">{esc(CATS[p["cat"]])}</a>
+      <a href="../#catalog">{esc(CATS[p["cat"]])}</a>
       <span>/</span>
       <span class="crumbs-now">{esc(p["name"])}</span>
     </nav>
@@ -334,7 +334,7 @@ def product_page(p, title=None, meta_desc=None):
 
         <div class="modal-actions">
           {vk_card}
-          <a class="btn btn-outline" href="../index.html#catalog">Все товары</a>
+          <a class="btn btn-outline" href="../#catalog">Все товары</a>
         </div>
       </div>
     </div>
@@ -343,7 +343,7 @@ def product_page(p, title=None, meta_desc=None):
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
-    <p class="footer-links">Категории: {cat_links} · <a href="../blog/index.html">Блог</a> · <a href="../faq.html">Вопросы и ответы</a></p>
+    <p class="footer-links">Категории: {cat_links} · <a href="../blog/">Блог</a> · <a href="../faq">Вопросы и ответы</a></p>
   </footer>
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>

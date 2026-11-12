@@ -92,7 +92,7 @@ def category_page(cat, products):
         if " " in cut:
             cut = cut[: cut.rfind(" ")]
         desc = cut.rstrip(" ,.;—-–")
-    url = site(f"category/{cat}.html")
+    url = site(f"category/{cat}")
 
     cards = []
     for p in products:
@@ -106,19 +106,19 @@ def category_page(cat, products):
         )
         cards.append(f"""
         <article class="pcard">
-          <a class="pcard-img" href="../product/{p["id"]}.html" style="--ph:{ph}">{img}</a>
+          <a class="pcard-img" href="../product/{p["id"]}" style="--ph:{ph}">{img}</a>
           <div class="pcard-info">
             <div class="pcard-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
-            <div class="pcard-name"><a href="../product/{p["id"]}.html">{esc(p["name"])}</a></div>
+            <div class="pcard-name"><a href="../product/{p["id"]}">{esc(p["name"])}</a></div>
             <div class="pcard-bottom">
               <span class="pcard-price">{money(p["price"])}</span>
             </div>
-            <a class="pcard-more" href="../product/{p["id"]}.html">Подробнее →</a>
+            <a class="pcard-more" href="../product/{p["id"]}">Подробнее →</a>
           </div>
         </article>""")
 
     others = " · ".join(
-        f'<a href="{c}.html">{esc(CATS[c])}</a>' for c in CATS if c != cat
+        f'<a href="{c}">{esc(CATS[c])}</a>' for c in CATS if c != cat
     )
 
     schema = {
@@ -141,7 +141,7 @@ def category_page(cat, products):
                     {
                         "@type": "ListItem",
                         "position": i,
-                        "url": site(f"product/{p['id']}.html"),
+                        "url": site(f"product/{p['id']}"),
                         "name": p["name"],
                     }
                     for i, p in enumerate(products, 1)
@@ -201,22 +201,22 @@ def category_page(cat, products):
 <body>
 
   <header class="nav">
-    <a class="nav-logo" href="../index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="../">{BRAND_NAME}</a>
     <nav class="nav-links">
-      <a href="../index.html#catalog">Каталог</a>
-      <a href="../faq.html">Вопросы</a>
-      <a href="../blog/index.html">Блог</a>
-      <a href="../index.html#delivery">Доставка</a>
-      <a href="../index.html#returns">Возврат</a>
-      <a href="../index.html#about">О бренде</a>
-      <a href="../index.html#contacts">Контакты</a>
+      <a href="../#catalog">Каталог</a>
+      <a href="../faq">Вопросы</a>
+      <a href="../blog/">Блог</a>
+      <a href="../#delivery">Доставка</a>
+      <a href="../#returns">Возврат</a>
+      <a href="../#about">О бренде</a>
+      <a href="../#contacts">Контакты</a>
     </nav>
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
   <main class="pdp-main">
     <nav class="crumbs">
-      <a href="../index.html#catalog">Каталог</a>
+      <a href="../#catalog">Каталог</a>
       <span>/</span>
       <span class="crumbs-now">{esc(title_label)}</span>
     </nav>
@@ -238,9 +238,9 @@ def category_page(cat, products):
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
     <p class="footer-links">
-      <a href="../index.html#catalog">Каталог</a> ·
-      <a href="../blog/index.html">Блог</a> ·
-      <a href="../faq.html">Вопросы и ответы</a> ·
+      <a href="../#catalog">Каталог</a> ·
+      <a href="../blog/">Блог</a> ·
+      <a href="../faq">Вопросы и ответы</a> ·
       <a href="../sitemap.xml">Карта сайта</a>
     </p>
   </footer>
@@ -319,7 +319,7 @@ FAQ = [
 
 
 def faq_page():
-    url = site("faq.html")
+    url = site("faq")
     title = f"Вопросы и ответы — доставка, оплата, размеры | {BRAND_NAME}"
     desc = (
         "Ответы на частые вопросы о покупке одежды KRISTINAYARS: как купить, способы оплаты, "
@@ -397,20 +397,20 @@ def faq_page():
 <body>
 
   <header class="nav">
-    <a class="nav-logo" href="index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="/">{BRAND_NAME}</a>
     <nav class="nav-links">
-      <a href="index.html#catalog">Каталог</a>
-      <a href="index.html#how">Как купить</a>
-      <a href="index.html#delivery">Доставка</a>
-      <a href="index.html#about">О бренде</a>
-      <a href="index.html#contacts">Контакты</a>
+      <a href="/#catalog">Каталог</a>
+      <a href="/#how">Как купить</a>
+      <a href="/#delivery">Доставка</a>
+      <a href="/#about">О бренде</a>
+      <a href="/#contacts">Контакты</a>
     </nav>
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
   <main class="pdp-main">
     <nav class="crumbs">
-      <a href="index.html">Главная</a>
+      <a href="/">Главная</a>
       <span>/</span>
       <span class="crumbs-now">Вопросы и ответы</span>
     </nav>
@@ -427,9 +427,9 @@ def faq_page():
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a></p>
     <p class="footer-links">
-      <a href="index.html#catalog">Каталог</a> ·
-      <a href="blog/index.html">Блог</a> ·
-      <a href="faq.html">Вопросы и ответы</a> ·
+      <a href="/#catalog">Каталог</a> ·
+      <a href="/blog/">Блог</a> ·
+      <a href="/faq">Вопросы и ответы</a> ·
       <a href="sitemap.xml">Карта сайта</a>
     </p>
   </footer>
@@ -449,9 +449,9 @@ def faq_page():
 
 
 def not_found_page():
-    url = site("404.html")
+    url = site("404")
     title = f"Страница не найдена — {BRAND_NAME}"
-    cats = " · ".join(f'<a href="category/{c}.html">{esc(CATS[c])}</a>' for c in CATS)
+    cats = " · ".join(f'<a href="category/{c}">{esc(CATS[c])}</a>' for c in CATS)
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -466,11 +466,11 @@ def not_found_page():
 <body>
 
   <header class="nav">
-    <a class="nav-logo" href="index.html">{BRAND_NAME}</a>
+    <a class="nav-logo" href="/">{BRAND_NAME}</a>
     <nav class="nav-links">
-      <a href="index.html#catalog">Каталог</a>
-      <a href="faq.html">Вопросы</a>
-      <a href="index.html#contacts">Контакты</a>
+      <a href="/#catalog">Каталог</a>
+      <a href="/faq">Вопросы</a>
+      <a href="/#contacts">Контакты</a>
     </nav>
   </header>
 
@@ -480,7 +480,7 @@ def not_found_page():
       Загляните в каталог или напишите нам — поможем найти нужную модель.</p>
     <p class="note">Категории: {cats}</p>
     <div class="modal-actions">
-      <a class="btn" href="index.html#catalog">В каталог</a>
+      <a class="btn" href="/#catalog">В каталог</a>
       <a class="btn btn-outline" href="https://vk.com/kristinayars" target="_blank" rel="noopener">Написать в VK</a>
     </div>
   </main>
@@ -502,7 +502,7 @@ def patch_index(cats):
     """Подставляет ссылки на категории в index.html (между маркерами)."""
     idx = ROOT / "index.html"
     s = idx.read_text(encoding="utf-8")
-    links = " · ".join(f'<a href="category/{c}.html">{esc(CATS[c])}</a>' for c in cats)
+    links = " · ".join(f'<a href="category/{c}">{esc(CATS[c])}</a>' for c in cats)
     block = f"<!--CATEGORIES-->{links}<!--/CATEGORIES-->"
     new, n = re.subn(r"<!--CATEGORIES-->.*?<!--/CATEGORIES-->", block, s, flags=re.S)
     if n:
@@ -553,18 +553,18 @@ def main():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = [(site(""), now, "weekly", "1.0")]
     for cat in by_cat:
-        urls.append((site(f"category/{cat}.html"), now, "weekly", "0.9"))
-    urls.append((site("faq.html"), now, "monthly", "0.7"))
-    urls.append((site("materials.html"), now, "monthly", "0.7"))
-    urls.append((site("sizes.html"), now, "monthly", "0.7"))
+        urls.append((site(f"category/{cat}"), now, "weekly", "0.9"))
+    urls.append((site("faq"), now, "monthly", "0.7"))
+    urls.append((site("materials"), now, "monthly", "0.7"))
+    urls.append((site("sizes"), now, "monthly", "0.7"))
     urls.append((site("blog/"), now, "weekly", "0.8"))
     articles_file = ROOT / "data" / "articles.json"
     if articles_file.exists():
         arts = json.loads(articles_file.read_text(encoding="utf-8")).get("articles", [])
         for a in arts:
-            urls.append((site(f"blog/{a['slug']}.html"), a.get("updated", a["date"]), "monthly", "0.7"))
+            urls.append((site(f"blog/{a['slug']}"), a.get("updated", a["date"]), "monthly", "0.7"))
     for p in products:
-        urls.append((site(f"product/{p['id']}.html"), now, "monthly", "0.8"))
+        urls.append((site(f"product/{p['id']}"), now, "monthly", "0.8"))
 
     sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>',
