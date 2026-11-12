@@ -1,52 +1,138 @@
-// KRISTINAYARS — иконки в стиле iOS: скруглённый квадрат, градиент, блик, белый знак.
-// Инлайн-SVG, чтобы не зависеть от внешних файлов и эмодзи-шрифтов.
+// KRISTINAYARS — иконки контактов в стиле iOS 26/27 (Liquid Glass).
+// Значки взяты из открытых наборов:
+//   телефон, почта, адрес — Lucide (ISC)
+//   VK — Font Awesome Brands (CC BY 4.0)
+//   Telegram — Bootstrap Icons (MIT)
+// Плитка: градиент + стеклянный блик + светлая кромка.
 
-const ICON_GLYPHS = {
-  phone: `<path fill="#fff" d="M21.6 16.9v2.8a1.9 1.9 0 0 1-2.1 1.9 18.7 18.7 0 0 1-8.2-2.9 18.4 18.4 0 0 1-5.7-5.7 18.7 18.7 0 0 1-2.9-8.2 1.9 1.9 0 0 1 1.9-2h2.8a1.9 1.9 0 0 1 1.9 1.6c.1 1 .4 1.9.7 2.7a1.9 1.9 0 0 1-.4 2l-1.3 1.3a15.1 15.1 0 0 0 5.7 5.7l1.3-1.3a1.9 1.9 0 0 1 2-.4c.8.3 1.7.6 2.7.7a1.9 1.9 0 0 1 1.6 1.9z"/>`,
-
-  mail: `<g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3.4" y="5.6" width="17.2" height="12.8" rx="2.4"/>
-      <path d="M4.2 7.8 12 12.9l7.8-5.1"/>
-    </g>`,
-
-  vk: `<text x="12" y="17.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
-      font-size="12.5" font-weight="bold" letter-spacing="-0.6" fill="#fff">VK</text>`,
-
-  telegram: `<path fill="#fff" d="M21.4 4.6 3.1 11.5c-1 .4-1 1.7 0 2.1l4.6 1.4 1.8 5.4c.3.9 1.4 1.1 2 .4l2.4-2.5 4.6 3.3c.8.6 1.9.1 2.1-.9l3.1-14.6c.2-1-.8-1.8-1.3-1.5zM8.6 13.6l8.7-5.9c.4-.3.8-.1.5.2l-7.2 6.5-.3 3-1.7-3.8z"/>`,
-
-  pin: `<path fill="#fff" fill-rule="evenodd" d="M12 3.2a6.3 6.3 0 0 0-6.3 6.3c0 4.6 6.3 11.3 6.3 11.3s6.3-6.7 6.3-11.3A6.3 6.3 0 0 0 12 3.2zm0 8.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z"/>`,
-};
-
-// Цвета как у системных иконок iOS
-const ICON_COLORS = {
-  phone: ["#5ef07a", "#22a93c"],
-  mail: ["#4aa8ff", "#0a6df0"],
-  vk: ["#42a5ff", "#0072d6"],
-  telegram: ["#5ec8f5", "#1c93d6"],
-  pin: ["#6ee87f", "#1d9e46"],
-};
-
-// Собирает иконку: градиентная плитка + блик сверху + белый знак
-function iosIcon(name) {
-  const c = ICON_COLORS[name];
-  if (!c) return "";
-  return `<svg viewBox="0 0 24 24" aria-hidden="true">
+const ICON_SVG = {
+  phone: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <defs>
-      <linearGradient id="ig-${name}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/>
+      <linearGradient id="bg-phone" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#7ef29a"/><stop offset="0.5" stop-color="#2fc94f"/><stop offset="1" stop-color="#12a03c"/>
       </linearGradient>
-      <linearGradient id="is-${name}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".3"/>
-        <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <radialGradient id="hl-phone" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-phone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
       </linearGradient>
     </defs>
-    <rect width="24" height="24" rx="6" fill="url(#ig-${name})"/>
-    <rect width="24" height="24" rx="6" fill="url(#is-${name})"/>
-    ${ICON_GLYPHS[name]}
-  </svg>`;
-}
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-phone)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-phone)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-phone)" stroke-width="0.85"/>
+    <svg x="2.4" y="2.4" width="19.2" height="19.2" viewBox="0 0 24 24">
+      <g fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>
+      </g>
+    </svg>
+  </svg>`,
+  mail: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-mail" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#8ecbff"/><stop offset="0.5" stop-color="#3f9dff"/><stop offset="1" stop-color="#0a6df0"/>
+      </linearGradient>
+      <radialGradient id="hl-mail" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-mail" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-mail)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-mail)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-mail)" stroke-width="0.85"/>
+    <svg x="2.4" y="2.4" width="19.2" height="19.2" viewBox="0 0 24 24">
+      <g fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>
+        <rect x="2" y="4" width="20" height="16" rx="2.6"/>
+      </g>
+    </svg>
+  </svg>`,
+  vk: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-vk" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#63b5ff"/><stop offset="0.5" stop-color="#1489f5"/><stop offset="1" stop-color="#0064d2"/>
+      </linearGradient>
+      <radialGradient id="hl-vk" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-vk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-vk)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-vk)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-vk)" stroke-width="0.85"/>
+    <svg x="2.6" y="6.8" width="18.8" height="11.4" viewBox="75 168 300 187" preserveAspectRatio="xMidYMid meet">
+      <path fill="#fff" d="M75.6 168.267H126.747C128.427 253.76 166.133 289.973 196 297.44V168.267H244.16V242C273.653 238.827 304.64 205.227 315.093 168.267H363.253C359.313 187.435 351.46 205.583 340.186 221.579C328.913 237.574 314.461 251.071 297.733 261.227C316.41 270.499 332.907 283.63 346.132 299.751C359.357 315.873 369.01 334.618 374.453 354.747H321.44C316.555 337.262 306.614 321.61 292.865 309.754C279.117 297.899 262.173 290.368 244.16 288.107V354.747H238.373C136.267 354.747 78.0267 284.747 75.6 168.267Z"/>
+    </svg>
+  </svg>`,
+  telegram: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-telegram" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#7fd6fb"/><stop offset="0.5" stop-color="#29a9e8"/><stop offset="1" stop-color="#0d84cf"/>
+      </linearGradient>
+      <radialGradient id="hl-telegram" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-telegram" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-telegram)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-telegram)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-telegram)" stroke-width="0.85"/>
+    <svg x="2.2" y="6.3" width="19.6" height="11.6" viewBox="0 4.2 16 7.6" preserveAspectRatio="xMidYMid meet">
+      <path fill="#fff" d="M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.39.01.868-.32 3.269-2.206 3.374-2.23c.05-.012.12-.026.166.016s.042.12.037.141c-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8 8 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629q.14.092.27.187c.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.4 1.4 0 0 0-.013-.315.34.34 0 0 0-.114-.217.53.53 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09"/>
+    </svg>
+  </svg>`,
+  pin: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-pin" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#8bf5a2"/><stop offset="0.5" stop-color="#35d067"/><stop offset="1" stop-color="#16a344"/>
+      </linearGradient>
+      <radialGradient id="hl-pin" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-pin" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-pin)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-pin)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-pin)" stroke-width="0.85"/>
+    <svg x="2.4" y="2.4" width="19.2" height="19.2" viewBox="0 0 24 24">
+      <g fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+        <circle cx="12" cy="10" r="3"/>
+      </g>
+    </svg>
+  </svg>`,
+};
 
 // Иконка для блока контактов
 function icon(name) {
-  return `<span class="ios-icon">${iosIcon(name)}</span>`;
+  const svg = ICON_SVG[name];
+  return svg ? `<span class="ios-icon">${svg}</span>` : "";
 }
