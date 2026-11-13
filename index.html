@@ -35,7 +35,7 @@
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 
   <script type="application/ld+json">
   {
@@ -136,21 +136,8 @@
             </button>
             <input type="search" id="f-search" placeholder="Поиск по названию…" hidden>
           </div>
-          <label class="sel"><span>Категория</span>
+          <label class="sel sel-cats"><span>Категория</span>
             <select id="f-cats"></select>
-          </label>
-          <label class="sel"><span>Пол</span>
-            <select id="f-gender"></select>
-          </label>
-          <label class="sel"><span>Цвет</span>
-            <select id="f-colors"></select>
-          </label>
-          <label class="sel"><span>Сортировка</span>
-            <select id="f-sort">
-              <option value="default">По порядку</option>
-              <option value="price-asc">Сначала дешевле</option>
-              <option value="price-desc">Сначала дороже</option>
-            </select>
           </label>
           <button class="chip" id="f-reset" type="button">Сбросить</button>
           <label class="sel sel-view"><span>Вид</span>
@@ -166,6 +153,20 @@
                 <option value="list">Списком</option>
               </select>
             </span>
+          </label>
+          <span class="row-break" aria-hidden="true"></span>
+          <label class="sel sel-gender"><span>Пол</span>
+            <select id="f-gender"></select>
+          </label>
+          <label class="sel sel-colors"><span>Цвет</span>
+            <select id="f-colors"></select>
+          </label>
+          <label class="sel sel-sort"><span>Сортировка</span>
+            <select id="f-sort">
+              <option value="default">По порядку</option>
+              <option value="price-asc">Сначала дешевле</option>
+              <option value="price-desc">Сначала дороже</option>
+            </select>
           </label>
         </div>
       </div>
@@ -319,8 +320,8 @@
   <script src="js/chart.js?v=1"></script>
   <script src="js/data.js?v=10"></script>
   <script src="js/schema.js?v=1"></script>
-  <script src="js/app.js?v=16"></script>
-  <script src="js/view.js?v=1"></script>
+  <script src="js/app.js?v=17"></script>
+  <script src="js/view.js?v=2"></script>
   <script src="js/ui.js?v=2"></script>
 
   <!-- Аналитика: Яндекс.Метрика (вебвизор, карта кликов) -->

@@ -142,6 +142,15 @@ a { color: inherit; }
 .chip.active { background: var(--beige); color: var(--dark); border-color: var(--beige); font-weight: 600; }
 .chips-sm .chip { padding: 5px 12px; font-size: 13px; }
 .filters-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+/* порядок на широком экране: Поиск · Категория · Пол · Цвет · Сортировка · Сбросить · Вид */
+.filters-row #search-wrap { order: 1; }
+.filters-row .sel-cats { order: 2; }
+.filters-row .sel-gender { order: 3; }
+.filters-row .sel-colors { order: 4; }
+.filters-row .sel-sort { order: 5; }
+.filters-row #f-reset { order: 6; }
+.filters-row .sel-view { order: 7; }
+.row-break { display: none; }
 .sel { display: flex; flex-direction: column; gap: 5px; }
 .sel > span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .sel select {
@@ -176,6 +185,34 @@ a { color: inherit; }
   color: var(--beige);
 }
 .view-ico svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+
+/* на телефоне: строка 1 — Поиск · Категория · Сбросить · Вид,
+   строка 2 — Пол · Цвет · Сортировка */
+@media (max-width: 760px) {
+  .filters-row { gap: 7px; }
+  .filters-row #search-wrap { order: 1; flex: 0 0 34px; }
+  .filters-row .sel-cats { order: 2; flex: 1 1 60px; min-width: 0; }
+  .filters-row #f-reset { order: 3; flex: 0 0 auto; padding: 8px 10px; font-size: 12px; }
+  .filters-row .sel-view { order: 4; flex: 0 0 auto; }
+  .filters-row .row-break {
+    order: 5; display: block; flex: 0 0 100%; height: 0; margin: 0;
+  }
+  .filters-row .sel-gender { order: 6; flex: 1 1 66px; min-width: 0; }
+  .filters-row .sel-colors { order: 7; flex: 1 1 84px; min-width: 0; }
+  .filters-row .sel-sort { order: 8; flex: 1 1 96px; min-width: 0; }
+
+  .filters-row .sel > span { font-size: 9px; letter-spacing: .06em; }
+  .filters-row .sel select {
+    width: 100%; min-width: 0; padding: 8px 22px 8px 9px; font-size: 12px;
+    background-position: right 7px center; background-size: 10px 10px;
+  }
+  .filters-row .view-ctl { gap: 4px; }
+  .filters-row .view-ctl select { width: auto; min-width: 48px; padding-right: 20px; }
+  .filters-row .view-ico { width: 18px; height: 18px; flex: 0 0 18px; }
+  .filters-row .view-ico svg { width: 16px; height: 16px; }
+  .filters-row .search-toggle { width: 34px; height: 34px; flex: 0 0 34px; }
+  .filters-row .search-toggle svg { width: 15px; height: 15px; }
+}
 
 /* GRID */
 .grid {
