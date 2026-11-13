@@ -41,32 +41,43 @@
       if (e.key === "ArrowRight") show(idx + 1);
     });
 
-    // свайп по большому фото (мобильные)
+    // свайп по большому фото (мобильные, в т.ч. iOS Safari)
     if (box && photos.length > 1) {
-      let x0 = null, y0 = null, moved = false;
-      const start = (e) => {
-        const t = e.touches ? e.touches[0] : e;
-        x0 = t.clientX; y0 = t.clientY; moved = false;
+      let x0 = null, y0 = null, pid = null;
+      const isNav = (t) => t && t.closest && t.closest(".pdp-nav");
+
+      const start = (x, y, p, target) => {
+        if (isNav(target)) { x0 = null; return; }
+        x0 = x; y0 = y; pid = p;
       };
-      const move = (e) => {
-        if (x0 === null) return;
-        const t = e.touches ? e.touches[0] : e;
-        const dx = t.clientX - x0, dy = t.clientY - y0;
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) moved = true;
-      };
-      const end = (e) => {
-        if (x0 === null) return;
-        const t = (e.changedTouches && e.changedTouches[0]) || e;
-        const dx = t.clientX - x0, dy = t.clientY - y0;
-        if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+      const end = (x, y, p, target) => {
+        if (x0 === null || (pid !== null && p !== null && p !== pid)) return;
+        if (isNav(target)) { x0 = null; return; }
+        const dx = x - x0, dy = y - y0;
+        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
           show(idx + (dx < 0 ? 1 : -1));
         }
-        x0 = null; y0 = null; moved = false;
+        x0 = null; y0 = null; pid = null;
       };
-      box.addEventListener("touchstart", start, { passive: true });
-      box.addEventListener("touchmove", move, { passive: true });
-      box.addEventListener("touchend", end, { passive: true });
-      box.addEventListener("touchcancel", () => { x0 = null; y0 = null; }, { passive: true });
+
+      if (window.PointerEvent) {
+        box.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          start(e.clientX, e.clientY, e.pointerId, e.target);
+        });
+        box.addEventListener("pointerup", (e) => end(e.clientX, e.clientY, e.pointerId, e.target));
+        box.addEventListener("pointercancel", () => { x0 = null; pid = null; });
+      } else {
+        box.addEventListener("touchstart", (e) => {
+          const t = e.touches[0];
+          start(t.clientX, t.clientY, null, e.target);
+        }, { passive: true });
+        box.addEventListener("touchend", (e) => {
+          const t = e.changedTouches[0];
+          end(t.clientX, t.clientY, null, e.target);
+        }, { passive: true });
+        box.addEventListener("touchcancel", () => { x0 = null; }, { passive: true });
+      }
     }
 
     show(0);
