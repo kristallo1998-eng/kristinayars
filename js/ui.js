@@ -27,16 +27,11 @@
     }
   });
 
-  var ticking = false;
   function update() {
     btn.classList.toggle("is-visible", window.pageYOffset > 400);
-    ticking = false;
   }
-  window.addEventListener("scroll", function () {
-    if (!ticking) {
-      window.requestAnimationFrame(update);
-      ticking = true;
-    }
-  }, { passive: true });
+  // без requestAnimationFrame: обновление класса и так дешёвое,
+  // а в headless-режиме rAF может не сработать
+  window.addEventListener("scroll", update, { passive: true });
   update();
 })();

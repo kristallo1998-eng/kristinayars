@@ -216,7 +216,7 @@ def offer_page(s):
 
   <script src="js/brand.js?v=1"></script>
   <script src="js/analytics.js?v=1"></script>
-  <script src="js/ui.js?v=1"></script>
+  <script src="js/ui.js?v=2"></script>
   <script>
     document.getElementById("burger").onclick = () =>
       document.querySelector(".nav-links").classList.toggle("open");
