@@ -81,7 +81,7 @@ a { color: inherit; }
 @media (max-width: 760px) {
   .hero {
     width: 100%;
-    aspect-ratio: 390 / 640;
+    aspect-ratio: 343 / 610;
     height: auto;
     min-height: 0;
     max-height: none;
