@@ -13,7 +13,7 @@ const BRAND = {
   bot: "https://t.me/KRISTINAYARS_bot",
   market: "https://vk.com/market-174985872?screen=group",
   address: "г. Санкт-Петербург, пос. Парголово, ул. Тихоокеанская, д. 1 к. 2 (самовывоз)",
-  pinterest: "https://ru.pinterest.com/kristinayars/",
+  pinterest: "https://ru.pinterest.com/KRISTINAYARS1/",
 };
 
 const SITE = {

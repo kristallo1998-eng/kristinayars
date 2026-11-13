@@ -236,7 +236,7 @@ def category_page(cat, products):
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
-       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/kristinayars/" target="_blank" rel="noopener">Pinterest</a></p>
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
     <p class="footer-links">
       <a href="../#catalog">Каталог</a> ·
       <a href="../blog/">Блог</a> ·
@@ -425,7 +425,7 @@ def faq_page():
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
        <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
-       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/kristinayars/" target="_blank" rel="noopener">Pinterest</a></p>
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
     <p class="footer-links">
       <a href="/#catalog">Каталог</a> ·
       <a href="/blog/">Блог</a> ·
