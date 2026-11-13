@@ -38,10 +38,12 @@ KEYWORDS = {
 FIELDS = {
     "title": ("title", "название", "заголовок", "pin title"),
     "description": ("description", "описание", "desc"),
-    "board": ("board", "доска", "board name", "название доски"),
+    "board": ("pinterest board", "board", "доска", "board name", "название доски"),
     "link": ("link", "ссылка", "url", "destination", "ссылка на сайт"),
     "media": ("media url", "image url", "media", "image", "url медиа",
-              "ссылка на изображение", "изображение", "фото", "image link"),
+              "url-адрес медиафайла", "ссылка на медиафайл", "ссылка на изображение",
+              "изображение", "фото", "image link"),
+    "thumbnail": ("thumbnail", "миниатюра", "thumbnail url", "обложка"),
     "date": ("publish date", "дата публикации", "date", "publish"),
     "keywords": ("keywords", "ключевые слова", "tags", "теги"),
     "alt": ("alt text", "alt", "alt-текст", "описание изображения"),
@@ -100,6 +102,7 @@ def main():
                 "date": "",
                 "keywords": KEYWORDS.get(p["cat"], "одежда, ателье"),
                 "alt": f"{title} — {CATS[p['cat']]} KRISTINAYARS",
+                "thumbnail": "",
             }
             for key, idx in mapping.items():
                 row[idx] = values.get(key, "")

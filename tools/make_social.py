@@ -33,8 +33,9 @@ def main():
     OUT.mkdir(exist_ok=True)
 
     # ---------- Pinterest: по пин на каждую модель
-    # Формат как у шаблона массового импорта Pinterest (Create Pins).
-    # Медиа — прямая ссылка на JPG: Pinterest не всегда принимает WebP.
+    # Заголовки — ровно как требует Pinterest (см. справку):
+    # Title, Media URL, Pinterest board, Thumbnail, Description, Link,
+    # Publish date, Keywords.  Доски создаются автоматически при импорте.
     KEYWORDS = {
         "suits": "спортивный костюм, костюм из футера, одежда спортивная, комплект",
         "hoodies": "худи, свитшот, оверсайз, одежда из футера",
@@ -44,39 +45,39 @@ def main():
         "tees": "футболка, футболка хлопок, базовая одежда",
         "acc": "галстук, бабочка, аксессуары",
     }
-    with open(OUT / "pinterest-bulk.csv", "w", encoding="utf-8", newline="") as f:
+    with open(OUT / "pinterest-bulk.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["Title", "Description", "Board", "Link", "Media URL",
-                    "Publish Date", "Keywords"])
+        w.writerow(["Title", "Media URL", "Pinterest board", "Thumbnail",
+                    "Description", "Link", "Publish date", "Keywords"])
         for p in products:
             if not p["photos"]:
                 continue
             color = COLORS.get(p["colors"][0], {}).get("name", "").lower()
-            title = f"{p['name']}" + (f" — {color}" if color else "")
+            title = (f"{p['name']}" + (f" — {color}" if color else ""))[:100]
             desc = (f"{CATS[p['cat']]} из футера 3-нитки. {money(p['price'])}. "
                     f"Размеры 38–58, рост 152–190 см. Пошив по индивидуальным меркам. "
-                    f"Ателье в Санкт-Петербурге, доставка по России.")
+                    f"Ателье в Санкт-Петербурге, доставка по России.")[:500]
             w.writerow([
                 title,
-                desc,
-                "KRISTINAYARS — " + CATS[p["cat"]],
-                f"{SITE}/product/{p['id']}",
                 f"{SITE}/{p['photos'][0]}",
+                "KRISTINAYARS — " + CATS[p["cat"]],
+                "",
+                desc,
+                f"{SITE}/product/{p['id']}",
                 "",
                 KEYWORDS.get(p["cat"], "одежда, ателье"),
             ])
-
     print(f"Pinterest: {len(products)} пинов → listing/pinterest-bulk.csv")
     # версия с «;» — чтобы правильно открывалась в Excel (русская локаль)
     with open(OUT / "pinterest-bulk-excel.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Title", "Description", "Board", "Link", "Media URL",
-                    "Publish Date", "Keywords"])
-        with open(OUT / "pinterest-bulk.csv", encoding="utf-8") as src:
+        w.writerow(["Title", "Media URL", "Pinterest board", "Thumbnail",
+                    "Description", "Link", "Publish date", "Keywords"])
+        with open(OUT / "pinterest-bulk.csv", encoding="utf-8-sig") as src:
             for row in csv.DictReader(src):
-                w.writerow([row["Title"], row["Description"], row["Board"],
-                            row["Link"], row["Media URL"],
-                            row["Publish Date"], row["Keywords"]])
+                w.writerow([row[k] for k in ["Title", "Media URL", "Pinterest board",
+                                             "Thumbnail", "Description", "Link",
+                                             "Publish date", "Keywords"]])
 
     # ---------- Дзен: посты по темам блога
     articles = json.loads(
