@@ -66,6 +66,18 @@ def main():
                 KEYWORDS.get(p["cat"], "одежда, ателье"),
             ])
 
+    print(f"Pinterest: {len(products)} пинов → listing/pinterest-bulk.csv")
+    # версия с «;» — чтобы правильно открывалась в Excel (русская локаль)
+    with open(OUT / "pinterest-bulk-excel.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Title", "Description", "Board", "Link", "Media URL",
+                    "Publish Date", "Keywords"])
+        with open(OUT / "pinterest-bulk.csv", encoding="utf-8") as src:
+            for row in csv.DictReader(src):
+                w.writerow([row["Title"], row["Description"], row["Board"],
+                            row["Link"], row["Media URL"],
+                            row["Publish Date"], row["Keywords"]])
+
     # ---------- Дзен: посты по темам блога
     articles = json.loads(
         (ROOT / "data" / "articles.json").read_text(encoding="utf-8")
