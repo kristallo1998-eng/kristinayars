@@ -35,9 +35,14 @@ def resolve(host):
     if host in _IP_CACHE:
         return _IP_CACHE[host]
     import subprocess as sp
+
     try:
-        r = sp.run(["dig", f"@{RESOLVER}", "+short", host, "A"],
-                   capture_output=True, text=True, timeout=20)
+        r = sp.run(
+            ["dig", f"@{RESOLVER}", "+short", host, "A"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
         ips = [x for x in r.stdout.split() if x.count(".") == 3]
         _IP_CACHE[host] = ips[0] if ips else None
         return _IP_CACHE[host]
@@ -52,10 +57,20 @@ def fetch(url, timeout=30, chunk=16384):
     ответы примерно на 20 КБ — страница приходит «наполовину».
     """
     import subprocess as sp
+
     t0 = time.time()
     host = urllib.parse.urlsplit(url).hostname
-    cmd = ["curl", "-s", "--max-time", str(timeout), "-A", UA["User-Agent"],
-           "-w", "\n%{http_code}", url]
+    cmd = [
+        "curl",
+        "-s",
+        "--max-time",
+        str(timeout),
+        "-A",
+        UA["User-Agent"],
+        "-w",
+        "\n%{http_code}",
+        url,
+    ]
     ip = resolve(host) if host else None
     if ip:
         cmd = cmd[:1] + ["--resolve", f"{host}:443:{ip}"] + cmd[1:]
@@ -63,7 +78,10 @@ def fetch(url, timeout=30, chunk=16384):
         r = sp.run(cmd, capture_output=True, timeout=timeout + 15)
         raw = r.stdout
         cut = raw.rfind(b"\n")
-        body_b, code_s = (raw[:cut], raw[cut + 1:].strip().decode() if cut >= 0 else "000")
+        body_b, code_s = (
+            raw[:cut],
+            raw[cut + 1 :].strip().decode() if cut >= 0 else "000",
+        )
         if code_s == "000":
             return 0, "", time.time() - t0, "соединение не установлено"
         code = int(code_s)
@@ -72,7 +90,6 @@ def fetch(url, timeout=30, chunk=16384):
         return code, body_b.decode("utf-8", "replace"), time.time() - t0, None
     except Exception as exc:
         return 0, "", time.time() - t0, str(exc)
-
 
 
 def check_page(url):
@@ -94,7 +111,7 @@ def check_page(url):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("base", nargs="?", default="https://kristinayars.ru")
+    ap.add_argument("base", nargs="?", default="https://www.kristinayars.ru")
     ap.add_argument("--local", action="store_true", help="проверять локальную копию")
     args = ap.parse_args()
 
