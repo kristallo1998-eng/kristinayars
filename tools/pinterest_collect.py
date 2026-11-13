@@ -70,17 +70,22 @@ def main():
     if OUT.exists():
         data = json.loads(OUT.read_text(encoding="utf-8"))
 
-    for pid in ids:
+    import time
+    for n, pid in enumerate(ids, 1):
         url = f"https://ru.pinterest.com/pin/{pid}/"
         try:
             html = fetch(url)
+            time.sleep(0.7)   # не нагружаем Pinterest
         except Exception as exc:
             print(f"  !! {pid}: {exc}")
             continue
         prod = product_id_from_html(html)
         if prod:
-            data[prod] = url
-            print(f"  ✓ {url} → товар {prod}")
+            # берём самый свежий пин: у Pinterest ID растёт со временем
+            prev = data.get(prod)
+            if prev is None or int(PIN_RE.search(prev).group(1)) < int(pid):
+                data[prod] = url
+            print(f"  [{n}/{len(ids)}] ✓ {url} → товар {prod}", flush=True)
         else:
             print(
                 f"  ?? {url} — не нашёл ссылку на товар (пин может быть не опубликован)"
