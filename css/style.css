@@ -517,9 +517,10 @@ a.pcard-img { display: flex; }
   padding: 4px 11px; border-radius: 999px; backdrop-filter: blur(3px);
 }
 @media (max-width: 760px) {
-  .pdp-nav { width: 36px; height: 36px; }
-  .pdp-nav svg { width: 19px; height: 19px; }
+  .pdp-nav { width: 40px; height: 40px; }
+  .pdp-nav svg { width: 20px; height: 20px; pointer-events: none; }
 }
+.pdp-nav svg { pointer-events: none; }
 .pdp-cat { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .pdp-name { font-size: 28px; line-height: 1.25; margin: 8px 0 10px; color: var(--cream); }
 .pdp-price { font-size: 24px; font-weight: 700; color: var(--beige); margin-bottom: 16px; }

@@ -25,15 +25,15 @@
       idx = (n + photos.length) % photos.length;
       const src = photos[idx];
       // меняем и <source> (WebP), и <img> — иначе браузер оставит первое фото
-      if (source) source.srcset = src.replace(/\.jpg$/, ".webp");
+      if (source) source.srcset = src.replace(/\.jpg$/i, ".webp");
       main.src = src;
       thumbs.forEach((t, k) => t.classList.toggle("active", k === idx));
       if (counter) counter.textContent = `${idx + 1}/${photos.length}`;
     };
 
-    thumbs.forEach((t, k) => t.onclick = () => show(k));
-    if (prev) prev.onclick = () => show(idx - 1);
-    if (next) next.onclick = () => show(idx + 1);
+    thumbs.forEach((t, k) => t.addEventListener("click", () => show(k)));
+    if (prev) prev.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); show(idx - 1); });
+    if (next) next.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); show(idx + 1); });
 
     // клавиатура: стрелки влево/вправо
     document.addEventListener("keydown", e => {
@@ -43,19 +43,30 @@
 
     // свайп по большому фото (мобильные)
     if (box && photos.length > 1) {
-      let x0 = null, y0 = null;
-      box.addEventListener("touchstart", e => {
-        x0 = e.touches[0].clientX;
-        y0 = e.touches[0].clientY;
-      }, { passive: true });
-      box.addEventListener("touchend", e => {
+      let x0 = null, y0 = null, moved = false;
+      const start = (e) => {
+        const t = e.touches ? e.touches[0] : e;
+        x0 = t.clientX; y0 = t.clientY; moved = false;
+      };
+      const move = (e) => {
         if (x0 === null) return;
-        const dx = e.changedTouches[0].clientX - x0;
-        const dy = e.changedTouches[0].clientY - y0;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
-        x0 = null;
-        y0 = null;
-      }, { passive: true });
+        const t = e.touches ? e.touches[0] : e;
+        const dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) moved = true;
+      };
+      const end = (e) => {
+        if (x0 === null) return;
+        const t = (e.changedTouches && e.changedTouches[0]) || e;
+        const dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+          show(idx + (dx < 0 ? 1 : -1));
+        }
+        x0 = null; y0 = null; moved = false;
+      };
+      box.addEventListener("touchstart", start, { passive: true });
+      box.addEventListener("touchmove", move, { passive: true });
+      box.addEventListener("touchend", end, { passive: true });
+      box.addEventListener("touchcancel", () => { x0 = null; y0 = null; }, { passive: true });
     }
 
     show(0);
