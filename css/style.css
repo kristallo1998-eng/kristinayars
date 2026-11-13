@@ -432,3 +432,31 @@ a.pcard-img { display: flex; }
 .footer-req { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .footer-req a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .footer-req a:hover { color: var(--beige); }
+
+/* КНОПКА «НАВЕРХ» */
+.to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 46px;
+  height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--beige);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .2s, transform .2s, visibility .2s, background .15s;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  z-index: 90;
+}
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--olive); color: var(--cream); }
+.to-top:focus-visible { outline: 2px solid var(--beige); outline-offset: 3px; }
+.to-top svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  .to-top { right: 14px; bottom: 14px; width: 40px; height: 40px; }
+}
