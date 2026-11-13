@@ -162,6 +162,15 @@ function openModal(id) {
   const descHtml = (bullets ? `<ul class="desc-list">${bullets}</ul>` : "") +
                    (rest ? `<p class="modal-desc">${rest}</p>` : "");
 
+  const mNav = photos.length > 1 ? `
+          <button class="pdp-nav pdp-nav-prev" type="button" aria-label="Предыдущее фото">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="pdp-nav pdp-nav-next" type="button" aria-label="Следующее фото">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <span class="pdp-counter" id="m-counter">1/${photos.length}</span>` : "";
+
   $("modal-body").innerHTML = `
     <div class="modal-grid">
       <div>
@@ -171,6 +180,7 @@ function openModal(id) {
             <source srcset="${webp(photos[0] || "")}" type="image/webp">
             <img src="${photos[0] || ""}" alt="${p.name}" decoding="async" onerror="this.style.display='none'">
           </picture>
+          ${mNav}
         </div>
         ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
             `<picture><source srcset="${webp(src)}" type="image/webp">
@@ -205,38 +215,54 @@ function openModal(id) {
       </div>
     </div>`;
 
-  // галерея: клик по миниатюре и свайп меняют главное фото
+  // галерея: клик по миниатюре, стрелки и свайп/драг меняют главное фото
   const main = $("modal-img").querySelector("img");
   const mThumbs = Array.from($("modal-body").querySelectorAll(".thumbs img"));
+  const mCounter = $("m-counter");
+  const mPrev = $("modal-body").querySelector(".pdp-nav-prev");
+  const mNext = $("modal-body").querySelector(".pdp-nav-next");
   let mIdx = 0;
   const mShow = (n) => {
     if (!photos.length) return;
     mIdx = (n + photos.length) % photos.length;
     setPhoto(main, photos[mIdx]);
     mThumbs.forEach((o, k) => o.classList.toggle("active", k === mIdx));
+    if (mCounter) mCounter.textContent = `${mIdx + 1}/${photos.length}`;
   };
   mThumbs.forEach((t, k) => t.onclick = () => mShow(k));
+  if (mPrev) mPrev.onclick = (e) => { e.preventDefault(); e.stopPropagation(); mShow(mIdx - 1); };
+  if (mNext) mNext.onclick = (e) => { e.preventDefault(); e.stopPropagation(); mShow(mIdx + 1); };
 
   const mBox = $("modal-img");
   if (mBox && photos.length > 1) {
     let x0 = null, y0 = null, pid = null;
-    const start = (x, y, p) => { x0 = x; y0 = y; pid = p; };
-    const end = (x, y, p) => {
-      if (x0 === null || (pid !== null && p !== null && p !== pid)) return;
-      const dx = x - x0, dy = y - y0;
+    const isNav = (t) => t && t.closest && t.closest(".pdp-nav");
+    const start = (e) => {
+      if (isNav(e.target)) { x0 = null; return; }
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      x0 = e.clientX; y0 = e.clientY; pid = e.pointerId ?? null;
+      try { if (mBox.setPointerCapture && e.pointerId != null) mBox.setPointerCapture(e.pointerId); } catch (_) {}
+    };
+    const end = (e) => {
+      if (x0 === null) return;
+      if (pid != null && e.pointerId != null && e.pointerId !== pid) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
       if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) mShow(mIdx + (dx < 0 ? 1 : -1));
       x0 = null; y0 = null; pid = null;
     };
     if (window.PointerEvent) {
-      mBox.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        start(e.clientX, e.clientY, e.pointerId);
-      });
-      mBox.addEventListener("pointerup", (e) => end(e.clientX, e.clientY, e.pointerId));
+      mBox.addEventListener("pointerdown", start);
+      mBox.addEventListener("pointerup", end);
       mBox.addEventListener("pointercancel", () => { x0 = null; pid = null; });
     } else {
-      mBox.addEventListener("touchstart", (e) => { const t = e.touches[0]; start(t.clientX, t.clientY, null); }, { passive: true });
-      mBox.addEventListener("touchend", (e) => { const t = e.changedTouches[0]; end(t.clientX, t.clientY, null); }, { passive: true });
+      mBox.addEventListener("touchstart", (e) => { const t = e.touches[0]; if (!isNav(e.target)) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
+      mBox.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) mShow(mIdx + (dx < 0 ? 1 : -1));
+        x0 = null; y0 = null;
+      }, { passive: true });
       mBox.addEventListener("touchcancel", () => { x0 = null; }, { passive: true });
     }
   }
