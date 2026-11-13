@@ -77,13 +77,13 @@ a { color: inherit; }
 .btn-outline { background: rgba(255,250,244,.08); color: var(--cream); border: 1px solid rgba(255,250,244,.6); }
 .btn-outline:hover { background: rgba(255,250,244,.2); opacity: 1; }
 
-/* на узких экранах — портретная обложка во всю ширину экрана, без горизонтального переполнения */
+/* на узких экранах — портретная обложка целиком во всю ширину экрана, без обрезки и переполнения */
 @media (max-width: 760px) {
   .hero {
-    aspect-ratio: auto;
     width: 100%;
+    aspect-ratio: 390 / 640;
+    height: auto;
     min-height: 0;
-    height: min(78vh, 620px);
     max-height: none;
     padding: 0;
     background-image: image-set(
@@ -91,7 +91,8 @@ a { color: inherit; }
       url("../images/cover-mobile.jpg") type("image/jpeg")
     );
     background-position: center top;
-    background-size: cover;
+    background-size: contain;
+    background-repeat: no-repeat;
   }
 }
 @media (min-width: 1800px) {
