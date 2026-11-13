@@ -169,10 +169,13 @@ a { color: inherit; }
 .view-switch { display: flex; align-items: center; gap: 6px; }
 .view-label { color: var(--muted); font-size: 13px; margin-right: 2px; }
 .view-btn {
-  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--card); color: var(--cream); font-size: 13px; cursor: pointer;
+  width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--muted); cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
 }
-.view-btn:hover { border-color: var(--beige); }
+.view-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+.view-btn:hover { border-color: var(--beige); color: var(--cream); }
 .view-btn.active { background: var(--beige); color: var(--dark); border-color: var(--beige); }
 
 /* GRID */
