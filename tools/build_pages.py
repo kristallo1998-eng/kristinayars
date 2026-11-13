@@ -238,6 +238,10 @@ def product_page(p, title=None, meta_desc=None):
           </button>
         </div>"""
 
+    pin_card = ""
+    if p.get("pin"):
+        pin_card = (f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" '
+                    f'rel="noopener">Смотреть в Pinterest</a>')
     vk_card = ""
     if p["url"]:
         vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener" href="{esc(p["url"])}">Карточка в VK</a>'
@@ -334,6 +338,7 @@ def product_page(p, title=None, meta_desc=None):
 
         <div class="modal-actions">
           {vk_card}
+          {pin_card}
           <a class="btn btn-outline" href="../#catalog">Все товары</a>
         </div>
       </div>

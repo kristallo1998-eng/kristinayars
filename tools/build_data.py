@@ -179,8 +179,20 @@ def load_items():
     return items
 
 
+def pinterest_pins():
+    """Пины Pinterest по id товара (data/pinterest.json)."""
+    f = ROOT / "data" / "pinterest.json"
+    if not f.exists():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
 def build_products(items):
     """Список товаров в виде словарей (id, name, price, cat, colors, photos …)."""
+    pins = pinterest_pins()
     products = []
     for it in items:
         photos = it["photos"]
@@ -207,6 +219,7 @@ def build_products(items):
                 "photos": photos,
                 "chart": [table] if table else [],
                 "url": it.get("market_url", ""),
+                "pin": pins.get(str(it["id"]), ""),
             }
         )
     # Порядок категорий — как в выпадающем списке, внутри категории — как в VK-маркете

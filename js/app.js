@@ -178,6 +178,8 @@ function openModal(id) {
         <div class="modal-actions">
           <a class="btn btn-outline" target="_blank" rel="noopener"
              href="${p.url || "https://vk.com/market/product/"}">Карточка в VK</a>
+          ${p.pin ? `<a class="btn btn-outline" target="_blank" rel="noopener"
+             href="${p.pin}">Смотреть в Pinterest</a>` : ""}
           <a class="btn btn-outline" href="${productUrl(p)}">Страница товара</a>
         </div>
       </div>
