@@ -12,6 +12,7 @@
 
 import csv
 import json
+from collections import Counter
 import sys
 from pathlib import Path
 
@@ -49,11 +50,19 @@ def main():
         w = csv.writer(f)
         w.writerow(["Title", "Media URL", "Pinterest board", "Thumbnail",
                     "Description", "Link", "Publish date", "Keywords"])
+        # названия должны быть уникальны — Pinterest отклоняет дубли
+        used = Counter()
         for p in products:
             if not p["photos"]:
                 continue
             color = COLORS.get(p["colors"][0], {}).get("name", "").lower()
             title = (f"{p['name']}" + (f" — {color}" if color else ""))[:100]
+            used[title] += 1
+            if used[title] > 1:
+                title = f"{title}, {money(p['price'])}"[:100]
+                used[title] += 1
+            if used[title] > 1:
+                title = f"{title}, арт. {p['id']}"[:100]
             desc = (f"{CATS[p['cat']]} из футера 3-нитки. {money(p['price'])}. "
                     f"Размеры 38–58, рост 152–190 см. Пошив по индивидуальным меркам. "
                     f"Ателье в Санкт-Петербурге, доставка по России.")[:500]
