@@ -205,14 +205,40 @@ function openModal(id) {
       </div>
     </div>`;
 
-  // галерея: клик по миниатюре меняет главное фото
+  // галерея: клик по миниатюре и свайп меняют главное фото
   const main = $("modal-img").querySelector("img");
-  for (const t of $("modal-body").querySelectorAll(".thumbs img")) {
-    t.onclick = () => {
-      setPhoto(main, t.dataset.src);
-      for (const o of $("modal-body").querySelectorAll(".thumbs img")) o.classList.remove("active");
-      t.classList.add("active");
+  const mThumbs = Array.from($("modal-body").querySelectorAll(".thumbs img"));
+  let mIdx = 0;
+  const mShow = (n) => {
+    if (!photos.length) return;
+    mIdx = (n + photos.length) % photos.length;
+    setPhoto(main, photos[mIdx]);
+    mThumbs.forEach((o, k) => o.classList.toggle("active", k === mIdx));
+  };
+  mThumbs.forEach((t, k) => t.onclick = () => mShow(k));
+
+  const mBox = $("modal-img");
+  if (mBox && photos.length > 1) {
+    let x0 = null, y0 = null, pid = null;
+    const start = (x, y, p) => { x0 = x; y0 = y; pid = p; };
+    const end = (x, y, p) => {
+      if (x0 === null || (pid !== null && p !== null && p !== pid)) return;
+      const dx = x - x0, dy = y - y0;
+      if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) mShow(mIdx + (dx < 0 ? 1 : -1));
+      x0 = null; y0 = null; pid = null;
     };
+    if (window.PointerEvent) {
+      mBox.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        start(e.clientX, e.clientY, e.pointerId);
+      });
+      mBox.addEventListener("pointerup", (e) => end(e.clientX, e.clientY, e.pointerId));
+      mBox.addEventListener("pointercancel", () => { x0 = null; pid = null; });
+    } else {
+      mBox.addEventListener("touchstart", (e) => { const t = e.touches[0]; start(t.clientX, t.clientY, null); }, { passive: true });
+      mBox.addEventListener("touchend", (e) => { const t = e.changedTouches[0]; end(t.clientX, t.clientY, null); }, { passive: true });
+      mBox.addEventListener("touchcancel", () => { x0 = null; }, { passive: true });
+    }
   }
 
   // таблица размеров открывается отдельно поверх

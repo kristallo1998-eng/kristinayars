@@ -364,6 +364,7 @@ a { color: inherit; }
   position: relative;
   aspect-ratio: 3/4; border-radius: 10px; background: var(--ph, var(--olive));
   display: flex; align-items: center; justify-content: center; overflow: hidden;
+  touch-action: pan-y;
 }
 .modal-img picture { position: absolute; inset: 0; display: block; }
 .modal-img img { width: 100%; height: 100%; object-fit: cover; }
