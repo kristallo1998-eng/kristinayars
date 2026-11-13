@@ -99,8 +99,8 @@ def category_page(cat, products):
         photo = p["photos"][0] if p["photos"] else ""
         ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
         img = (
-            f'<picture><source srcset="../{photo.replace(".jpg", ".webp")}" type="image/webp">' +
-            f'<img src="../{photo}" alt="{esc(p["name"])} — {esc(title_label)}" loading="lazy" decoding="async"></picture>'
+            f'<picture><source srcset="../{photo.replace(".jpg", ".webp")}" type="image/webp">'
+            + f'<img src="../{photo}" alt="{esc(p["name"])} — {esc(title_label)}" loading="lazy" decoding="async"></picture>'
             if photo
             else ""
         )
@@ -117,9 +117,7 @@ def category_page(cat, products):
           </div>
         </article>""")
 
-    others = " · ".join(
-        f'<a href="{c}">{esc(CATS[c])}</a>' for c in CATS if c != cat
-    )
+    others = " · ".join(f'<a href="{c}">{esc(CATS[c])}</a>' for c in CATS if c != cat)
 
     schema = {
         "@context": "https://schema.org",
@@ -566,7 +564,14 @@ def main():
     if articles_file.exists():
         arts = json.loads(articles_file.read_text(encoding="utf-8")).get("articles", [])
         for a in arts:
-            urls.append((site(f"blog/{a['slug']}"), a.get("updated", a["date"]), "monthly", "0.7"))
+            urls.append(
+                (
+                    site(f"blog/{a['slug']}"),
+                    a.get("updated", a["date"]),
+                    "monthly",
+                    "0.7",
+                )
+            )
     for p in products:
         urls.append((site(f"product/{p['id']}"), now, "monthly", "0.8"))
 
@@ -597,6 +602,7 @@ def main():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /404.html\n"
+        "Disallow: /_bigprobe.txt\n"
         "Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid\n"
         f"Host: {SITE_URL.rstrip('/').replace('https://', '').replace('http://', '')}\n"
         f"Sitemap: {site('sitemap.xml')}\n",

@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /404.html
+Disallow: /_bigprobe.txt
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid
 Host: www.kristinayars.ru
 Sitemap: https://www.kristinayars.ru/sitemap.xml

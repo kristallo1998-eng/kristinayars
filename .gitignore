@@ -7,7 +7,10 @@ __pycache__/
 # Секреты и локальные данные
 tools/.ym-token
 tools/.indexnow-key
+tools/.cf-token
+tools/.gh-token
 data/queries.csv
+.gh-pages/
 
 # Прочее
 .DS_Store
