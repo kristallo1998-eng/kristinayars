@@ -165,7 +165,7 @@ def product_meta(products):
         cat = CATS[p["cat"]]
         name = p["name"]
         price = money(p["price"])
-        short = name.split(" — ")[0]          # «Спортивный костюм с укороченным свитшотом»
+        short = name.split(" — ")[0]  # «Спортивный костюм с укороченным свитшотом»
         if len(short) < 12:
             short = name
 
@@ -173,10 +173,16 @@ def product_meta(products):
         variants = []
         for base in (name, short):
             variants.append(f"{base}, {color}{SUFFIX}" if color else f"{base}{SUFFIX}")
-            variants.append(f"{base}, {price}, {color}{SUFFIX}" if color
-                            else f"{base}, {price}{SUFFIX}")
-            variants.append(f"{base}, арт. {p['id']}, {color}{SUFFIX}" if color
-                            else f"{base}, арт. {p['id']}{SUFFIX}")
+            variants.append(
+                f"{base}, {price}, {color}{SUFFIX}"
+                if color
+                else f"{base}, {price}{SUFFIX}"
+            )
+            variants.append(
+                f"{base}, арт. {p['id']}, {color}{SUFFIX}"
+                if color
+                else f"{base}, арт. {p['id']}{SUFFIX}"
+            )
         t = ""
         for v in variants:
             if 30 <= len(v) <= 70 and v not in used_t:
@@ -193,7 +199,11 @@ def product_meta(products):
         used_t.add(t)
 
         # --- description
-        head = f"{name}, {color} — {price}. {cat}." if color else f"{name} — {price}. {cat}."
+        head = (
+            f"{name}, {color} — {price}. {cat}."
+            if color
+            else f"{name} — {price}. {cat}."
+        )
         tail_d = " Авторский пошив KRISTINAYARS в Санкт-Петербурге."
         d = _fit(head, tail_d, 160)
         if len(d) < 70:
@@ -217,6 +227,8 @@ def product_page(p, title=None, meta_desc=None):
     color_names = ", ".join(COLORS[c]["name"] for c in p["colors"] if c in COLORS)
 
     thumbs = ""
+    nav = ""
+    counter = ""
     if len(photos) > 1:
         thumbs = (
             '<div class="thumbs">'
@@ -227,6 +239,14 @@ def product_page(p, title=None, meta_desc=None):
             )
             + "</div>"
         )
+        nav = """
+            <button class="pdp-nav pdp-nav-prev" type="button" aria-label="Предыдущее фото">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="pdp-nav pdp-nav-next" type="button" aria-label="Следующее фото">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>"""
+        counter = f'<span class="pdp-counter" id="pdp-counter">1/{len(photos)}</span>'
 
     chart = ""
     if p["chart"]:
@@ -240,8 +260,10 @@ def product_page(p, title=None, meta_desc=None):
 
     pin_card = ""
     if p.get("pin"):
-        pin_card = (f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" '
-                    f'rel="noopener">Смотреть в Pinterest</a>')
+        pin_card = (
+            f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" '
+            f'rel="noopener">Смотреть в Pinterest</a>'
+        )
     vk_card = ""
     if p["url"]:
         vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener" href="{esc(p["url"])}">Карточка в VK</a>'
@@ -280,7 +302,7 @@ def product_page(p, title=None, meta_desc=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=17">
+  <link rel="stylesheet" href="../css/style.css?v=18">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
 <body class="pdp">
@@ -312,11 +334,13 @@ def product_page(p, title=None, meta_desc=None):
 
     <div class="pdp-grid">
       <div class="pdp-media">
-        <div class="pdp-img">
+        <div class="pdp-img" id="pdp-img">
           <picture>
-            <source srcset="../{img.replace('.jpg', '.webp')}" type="image/webp">
+            <source srcset="../{img.replace(".jpg", ".webp")}" type="image/webp">
             <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" decoding="async" onerror="this.style.display='none'">
           </picture>
+          {nav}
+          {counter}
         </div>
         {thumbs}
         {chart}
@@ -356,7 +380,7 @@ def product_page(p, title=None, meta_desc=None):
   <script src="../js/analytics.js?v=1"></script>
   <script src="../js/order.js?v=1"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=1"></script>
+  <script src="../js/product.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
 </body>
 </html>

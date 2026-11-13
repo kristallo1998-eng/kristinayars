@@ -102,7 +102,7 @@ function render() {
   bindHoverGallery();
 }
 
-/* Прокрутка фото в карточке при наведении мыши */
+/* Прокрутка фото в карточке: наведение мыши (десктоп) и свайп (телефон) */
 function bindHoverGallery() {
   for (const card of $("grid").querySelectorAll(".pcard")) {
     const img = card.querySelector(".pcard-img img");
@@ -112,20 +112,40 @@ function bindHoverGallery() {
     if (!img || photos.length < 2) continue;
 
     let i = 0, timer = null;
+    const set = (n) => {
+      i = (n + photos.length) % photos.length;
+      setPhoto(img, photos[i]);
+      if (badge) badge.textContent = `${i + 1}/${photos.length}`;
+    };
+
     card.addEventListener("mouseenter", () => {
-      timer = setInterval(() => {
-        i = (i + 1) % photos.length;
-        setPhoto(img, photos[i]);
-        if (badge) badge.textContent = `${i + 1}/${photos.length}`;
-      }, 1200);
+      timer = setInterval(() => set(i + 1), 1200);
     });
     card.addEventListener("mouseleave", () => {
       clearInterval(timer);
       timer = null;
-      i = 0;
-      setPhoto(img, photos[0]);
-      if (badge) badge.textContent = `1/${photos.length}`;
+      set(0);
     });
+
+    // свайп по фото в карточке — листаем фото, не открывая окно
+    let x0 = null, y0 = null, swiped = false;
+    const im = card.querySelector(".pcard-img");
+    im.addEventListener("touchstart", e => {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; swiped = false;
+    }, { passive: true });
+    im.addEventListener("touchend", e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true;
+        set(dx < 0 ? i + 1 : i - 1);
+      }
+      x0 = null; y0 = null;
+    }, { passive: true });
+    card.addEventListener("click", e => {
+      if (swiped) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
   }
 }
 
