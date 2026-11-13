@@ -88,7 +88,7 @@ function render() {
           <span class="pcard-dots">${p.colors.map(c =>
             `<i style="background:${COLORS[c]?.hex || "#ddd"}"></i>`).join("")}</span>
         </div>
-        <a class="pcard-more" href="${productUrl(p)}">Страница товара ↗</a>
+        <a class="pcard-more" href="${productUrl(p)}">Страница товара \u2197\uFE0E</a>
       </div>
     </article>
   `).join("");
@@ -287,11 +287,21 @@ document.addEventListener("keydown", e => {
   closeModal();
 });
 
-$("burger").onclick = () => document.querySelector(".nav-links").classList.toggle("open");
-document.addEventListener("click", e => {
-  if (e.target.closest("#catalog a, #top")) return;
-  if (!e.target.closest(".nav")) document.querySelector(".nav-links").classList.remove("open");
+const navLinks = document.querySelector(".nav-links");
+const closeMenu = () => navLinks && navLinks.classList.remove("open");
+
+$("burger").onclick = (e) => {
+  e.stopPropagation();
+  navLinks.classList.toggle("open");
+};
+navLinks.addEventListener("click", e => {
+  if (e.target.closest("a")) closeMenu();
 });
+document.addEventListener("click", e => {
+  if (!navLinks.classList.contains("open")) return;
+  if (!e.target.closest(".nav")) closeMenu();
+});
+window.addEventListener("scroll", closeMenu, { passive: true });
 
 buildSelects();
 renderStatic();

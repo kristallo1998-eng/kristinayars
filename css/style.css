@@ -77,9 +77,22 @@ a { color: inherit; }
 .btn-outline { background: rgba(255,250,244,.08); color: var(--cream); border: 1px solid rgba(255,250,244,.6); }
 .btn-outline:hover { background: rgba(255,250,244,.2); opacity: 1; }
 
-/* на узких экранах обложка показывается целиком, без обрезки краёв */
+/* на узких экранах — портретная обложка во всю ширину экрана, без горизонтального переполнения */
 @media (max-width: 760px) {
-  .hero { min-height: 300px; padding: 24px 16px; }
+  .hero {
+    aspect-ratio: auto;
+    width: 100%;
+    min-height: 0;
+    height: min(78vh, 620px);
+    max-height: none;
+    padding: 0;
+    background-image: image-set(
+      url("../images/cover-mobile.webp") type("image/webp"),
+      url("../images/cover-mobile.jpg") type("image/jpeg")
+    );
+    background-position: center top;
+    background-size: cover;
+  }
 }
 @media (min-width: 1800px) {
   .hero { min-height: 520px; }
@@ -332,9 +345,15 @@ a { color: inherit; }
 .pcard-more {
   display: inline-block; margin-top: 10px;
   font-size: 13px; color: var(--beige); text-decoration: none;
+  -webkit-text-fill-color: var(--beige);
   border-bottom: 1px dashed rgba(216, 208, 189, .4);
+  -webkit-tap-highlight-color: transparent;
 }
-.pcard-more:hover { border-bottom-color: var(--beige); }
+.pcard-more:hover, .pcard-more:visited, .pcard-more:active {
+  color: var(--beige);
+  -webkit-text-fill-color: var(--beige);
+  border-bottom-color: var(--beige);
+}
 
 /* БЛОК ЗАКАЗА: РАЗМЕР, РОСТ, ИНДИВИДУАЛЬНЫЙ ПОШИВ */
 .order {
