@@ -201,15 +201,24 @@ a { color: inherit; }
 .grid.view-4 .pcard-cat, .grid.view-5 .pcard-cat, .grid.view-6 .pcard-cat { font-size: 10px; }
 .grid.view-5 .pcard-price, .grid.view-6 .pcard-price { font-size: 13px; }
 .grid.view-5 .pcard-more, .grid.view-6 .pcard-more { font-size: 11px; margin-top: 6px; }
-.grid.view-6 .pcard-name, .grid.view-6 .pcard-more { display: none; }
+.grid.view-6 .pcard-name { display: none; }
 
 @media (max-width: 760px) {
   .grid.view-list .pcard-img { width: 110px; min-width: 110px; }
-  /* на телефоне 3×3 и мельче показываем по 2 в ряд */
-  .grid.view-3, .grid.view-4, .grid.view-5, .grid.view-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  /* выбранный вид уважается и на телефоне: колонок столько, сколько выбрано */
+  .grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .grid.view-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .grid.view-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .grid.view-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
   .grid.view-3 .pcard-info, .grid.view-4 .pcard-info,
-  .grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 10px 10px 12px; }
-  .grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 13px; }
+  .grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 8px 8px 10px; }
+  .grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 12px; }
+  .grid.view-4 .pcard-name, .grid.view-5 .pcard-name, .grid.view-6 .pcard-name { display: none; }
+  .grid.view-4 .pcard-more, .grid.view-5 .pcard-more, .grid.view-6 .pcard-more { display: none; }
+  .grid.view-4 .pcard-price, .grid.view-5 .pcard-price, .grid.view-6 .pcard-price { font-size: 12px; }
+  .grid.view-4 .pcard-cat, .grid.view-5 .pcard-cat, .grid.view-6 .pcard-cat { font-size: 9px; }
+  .grid.view-5 .pcard-dots, .grid.view-6 .pcard-dots { display: none; }
+  .grid.view-3 .pcard-cat { font-size: 10px; }
 }
 @media (max-width: 420px) {
   .grid.view-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

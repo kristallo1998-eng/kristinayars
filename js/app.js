@@ -303,49 +303,6 @@ document.addEventListener("click", e => {
 });
 window.addEventListener("scroll", closeMenu, { passive: true });
 
-const VIEWS = ["1", "2", "3", "4", "5", "6", "list"];
-
-/* Иконка текущего вида: сетка плиток или список */
-function viewIcon(view) {
-  if (view === "list") {
-    return `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="3" rx="1.5"/>
-      <rect x="3" y="10.5" width="18" height="3" rx="1.5"/>
-      <rect x="3" y="16" width="18" height="3" rx="1.5"/>
-    </svg>`;
-  }
-  const n = Math.min(parseInt(view, 10) || 2, 6);
-  const cols = n <= 2 ? n : n;
-  const rows = n;
-  const gap = 1.6;
-  const cell = (24 - gap * (cols + 1)) / cols;
-  let rects = "";
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      rects += `<rect x="${(gap + c * (cell + gap)).toFixed(2)}" y="${(gap + r * (cell + gap)).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" rx="1"/>`;
-    }
-  }
-  return `<svg viewBox="0 0 24 24" aria-hidden="true">${rects}</svg>`;
-}
-
-function applyView(view) {
-  const grid = $("grid");
-  if (!grid) return;
-  grid.classList.remove("view-1", "view-2", "view-3", "view-4", "view-5", "view-6", "view-list");
-  grid.classList.add(view === "list" ? "view-list" : "view-" + view);
-  const sel = $("f-view");
-  if (sel) sel.value = view;
-  const ico = $("view-ico");
-  if (ico) ico.innerHTML = viewIcon(view);
-  try { localStorage.setItem("catalogView", view); } catch (e) {}
-}
-
-let savedView = "2";
-try { savedView = localStorage.getItem("catalogView") || "2"; } catch (e) {}
-if (!VIEWS.includes(savedView)) savedView = "2";
-const viewSel = $("f-view");
-if (viewSel) viewSel.onchange = e => applyView(e.target.value);
-applyView(savedView);
 
 buildSelects();
 renderStatic();
