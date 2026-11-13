@@ -35,7 +35,7 @@
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=15">
 
   <script type="application/ld+json">
   {
@@ -152,25 +152,25 @@
               <option value="price-desc">Сначала дороже</option>
             </select>
           </label>
+          <label class="sel sel-view"><span>Вид</span>
+            <span class="view-ctl">
+              <span class="view-ico" id="view-ico" aria-hidden="true"></span>
+              <select id="f-view" aria-label="Вид каталога">
+                <option value="1">Плитка 1×1</option>
+                <option value="2">Плитка 2×2</option>
+                <option value="3">Плитка 3×3</option>
+                <option value="4">Плитка 4×4</option>
+                <option value="5">Плитка 5×5</option>
+                <option value="6">Плитка 6×6</option>
+                <option value="list">Списком</option>
+              </select>
+            </span>
+          </label>
           <button class="chip" id="f-reset" type="button">Сбросить</button>
         </div>
       </div>
 
-      <div class="catalog-bar">
-        <p class="count" id="count"></p>
-        <div class="view-switch" id="view-switch" aria-label="Вид каталога">
-          <span class="view-label">Вид:</span>
-          <button type="button" class="view-btn" data-view="1" title="Плитка 1×1" aria-label="Плитка 1×1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
-          </button>
-          <button type="button" class="view-btn" data-view="2" title="Плитка 2×2" aria-label="Плитка 2×2">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
-          </button>
-          <button type="button" class="view-btn" data-view="list" title="Списком" aria-label="Списком">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="3" rx="1.5"/><rect x="4" y="10.5" width="16" height="3" rx="1.5"/><rect x="4" y="16" width="16" height="3" rx="1.5"/></svg>
-          </button>
-        </div>
-      </div>
+      <p class="count" id="count"></p>
       <div class="grid" id="grid"></div>
       <p class="empty" id="empty" hidden>Ничего не найдено — попробуйте сбросить фильтры.</p>
     </section>
@@ -319,7 +319,7 @@
   <script src="js/chart.js?v=1"></script>
   <script src="js/data.js?v=10"></script>
   <script src="js/schema.js?v=1"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/app.js?v=15"></script>
   <script src="js/ui.js?v=2"></script>
 
   <!-- Аналитика: Яндекс.Метрика (вебвизор, карта кликов) -->

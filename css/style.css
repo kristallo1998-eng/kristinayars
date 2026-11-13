@@ -134,24 +134,24 @@ a { color: inherit; }
 .search-wrap.open .search-toggle { background: var(--beige); color: var(--dark); border-color: var(--beige); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip {
-  padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
   background: var(--card); color: var(--ink); cursor: pointer; font-size: 14px;
   transition: background .15s, color .15s;
 }
 .chip:hover { border-color: var(--beige); }
 .chip.active { background: var(--beige); color: var(--dark); border-color: var(--beige); font-weight: 600; }
 .chips-sm .chip { padding: 5px 12px; font-size: 13px; }
-.filters-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.filters-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .sel { display: flex; flex-direction: column; gap: 5px; }
 .sel > span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .sel select {
-  padding: 9px 36px 9px 16px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 30px 8px 14px; border: 1px solid var(--line); border-radius: 999px;
   background-color: var(--card);
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D8D0BD' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center;
   -webkit-appearance: none; appearance: none;
   color: var(--cream); font-size: 14px; font-family: inherit; cursor: pointer;
-  min-width: 138px;
+  min-width: 120px;
 }
 .sel select:hover, .sel select:focus { border-color: var(--beige); outline: none; }
 .sel select option { background: var(--card); color: var(--cream); }
@@ -162,21 +162,20 @@ a { color: inherit; }
   margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.25);
 }
 
-.count { color: var(--muted); font-size: 14px; margin: 0; }
+.count { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
 .empty { color: var(--muted); text-align: center; padding: 40px 0; }
 
 .catalog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-.view-switch { display: flex; align-items: center; gap: 6px; }
-.view-label { color: var(--muted); font-size: 13px; margin-right: 2px; }
-.view-btn {
-  width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--line); border-radius: 8px;
-  background: var(--card); color: var(--muted); cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s;
+/* ВИД КАТАЛОГА — выпадающий список в строке фильтров */
+.sel-view { flex: 0 0 auto; }
+.view-ctl { display: flex; align-items: center; gap: 6px; }
+.view-ctl select { min-width: 118px; }
+.view-ico {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--beige);
 }
-.view-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
-.view-btn:hover { border-color: var(--beige); color: var(--cream); }
-.view-btn.active { background: var(--beige); color: var(--dark); border-color: var(--beige); }
+.view-ico svg { width: 20px; height: 20px; fill: currentColor; display: block; }
 
 /* GRID */
 .grid {
@@ -185,12 +184,32 @@ a { color: inherit; }
 }
 .grid.view-1 { grid-template-columns: 1fr; }
 .grid.view-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.view-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid.view-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.grid.view-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .grid.view-list { grid-template-columns: 1fr; gap: 12px; }
 .grid.view-list .pcard { flex-direction: row; align-items: stretch; }
 .grid.view-list .pcard-img { width: 140px; min-width: 140px; aspect-ratio: 3/4; }
 .grid.view-list .pcard-info { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 14px 16px; }
+
+/* Компактные плитки: 3×3 и мельче */
+.grid.view-3 .pcard-info, .grid.view-4 .pcard-info,
+.grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 10px 12px 12px; }
+.grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 14px; }
+.grid.view-5 .pcard-name, .grid.view-6 .pcard-name { font-size: 12px; }
+.grid.view-4 .pcard-cat, .grid.view-5 .pcard-cat, .grid.view-6 .pcard-cat { font-size: 10px; }
+.grid.view-5 .pcard-price, .grid.view-6 .pcard-price { font-size: 13px; }
+.grid.view-5 .pcard-more, .grid.view-6 .pcard-more { font-size: 11px; margin-top: 6px; }
+.grid.view-6 .pcard-name, .grid.view-6 .pcard-more { display: none; }
+
 @media (max-width: 760px) {
   .grid.view-list .pcard-img { width: 110px; min-width: 110px; }
+  /* на телефоне 3×3 и мельче показываем по 2 в ряд */
+  .grid.view-3, .grid.view-4, .grid.view-5, .grid.view-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid.view-3 .pcard-info, .grid.view-4 .pcard-info,
+  .grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 10px 10px 12px; }
+  .grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 13px; }
 }
 @media (max-width: 420px) {
   .grid.view-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
