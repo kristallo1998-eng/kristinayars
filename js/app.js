@@ -303,6 +303,28 @@ document.addEventListener("click", e => {
 });
 window.addEventListener("scroll", closeMenu, { passive: true });
 
+function applyView(view) {
+  const grid = $("grid");
+  if (!grid) return;
+  grid.classList.remove("view-1", "view-2", "view-list");
+  if (view === "1") grid.classList.add("view-1");
+  else if (view === "2") grid.classList.add("view-2");
+  else if (view === "list") grid.classList.add("view-list");
+  document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  try { localStorage.setItem("catalogView", view); } catch (e) {}
+}
+const viewSwitch = $("view-switch");
+if (viewSwitch) {
+  viewSwitch.addEventListener("click", e => {
+    const btn = e.target.closest(".view-btn");
+    if (btn) applyView(btn.dataset.view);
+  });
+}
+let savedView = "2";
+try { savedView = localStorage.getItem("catalogView") || "2"; } catch (e) {}
+if (!["1","2","list"].includes(savedView)) savedView = "2";
+applyView(savedView);
+
 buildSelects();
 renderStatic();
 render();

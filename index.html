@@ -156,7 +156,15 @@
         </div>
       </div>
 
-      <p class="count" id="count"></p>
+      <div class="catalog-bar">
+        <p class="count" id="count"></p>
+        <div class="view-switch" id="view-switch" aria-label="Вид каталога">
+          <span class="view-label">Вид:</span>
+          <button type="button" class="view-btn" data-view="1" title="Плитка 1×1">1×1</button>
+          <button type="button" class="view-btn" data-view="2" title="Плитка 2×2">2×2</button>
+          <button type="button" class="view-btn" data-view="list" title="Списком">Список</button>
+        </div>
+      </div>
       <div class="grid" id="grid"></div>
       <p class="empty" id="empty" hidden>Ничего не найдено — попробуйте сбросить фильтры.</p>
     </section>
