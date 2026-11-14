@@ -193,7 +193,7 @@ def category_page(cat, products):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -390,7 +390,7 @@ def faq_page():
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -448,49 +448,135 @@ def faq_page():
 # ---------------------------------------------------------------- 404
 
 
-def not_found_page():
+def not_found_page(products):
     url = site("404")
     title = f"Страница не найдена — {BRAND_NAME}"
-    cats = " · ".join(f'<a href="category/{c}">{esc(CATS[c])}</a>' for c in CATS)
+    cats = " · ".join(f'<a href="/category/{c}">{esc(CATS[c])}</a>' for c in CATS)
+
+    cat_cards = "".join(
+        f'<a class="nf-cat" href="/category/{c}">'
+        f'<span class="nf-cat-name">{esc(CATS[c])}</span>'
+        f'<span class="nf-cat-count">{plural(sum(1 for p in products if p["cat"] == c), "модель", "модели", "моделей")}</span>'
+        f"</a>"
+        for c in CATS
+    )
+
+    top = sorted(products, key=lambda p: p["price"], reverse=True)[:4]
+    prod_cards = ""
+    for p in top:
+        photo = p["photos"][0] if p["photos"] else ""
+        ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
+        img = (
+            f'<picture><source srcset="/{photo.replace(".jpg", ".webp")}" type="image/webp">'
+            + f'<img src="/{photo}" alt="{esc(p["name"])}" loading="lazy" decoding="async"></picture>'
+            if photo
+            else ""
+        )
+        prod_cards += f"""
+        <article class="pcard">
+          <a class="pcard-img" href="/product/{p["id"]}" style="--ph:{ph}">{img}</a>
+          <div class="pcard-info">
+            <div class="pcard-cat">{esc(CATS[p["cat"]])}</div>
+            <div class="pcard-name"><a href="/product/{p["id"]}">{esc(p["name"])}</a></div>
+            <div class="pcard-bottom">
+              <span class="pcard-price">{money(p["price"])}</span>
+            </div>
+            <a class="pcard-more" href="/product/{p["id"]}">Подробнее →</a>
+          </div>
+        </article>"""
+
+    nav = [
+        ("Каталог", "/#catalog"),
+        ("Как купить", "/#how"),
+        ("Доставка", "/#delivery"),
+        ("Возврат", "/#returns"),
+        ("Бонусы", "/#bonus"),
+        ("Вопросы", "/#faq"),
+        ("Блог", "/blog/"),
+        ("Уход", "/#care"),
+        ("О бренде", "/#about"),
+        ("Контакты", "/#contacts"),
+    ]
+    nav_html = "\n      ".join(f'<a href="{h}">{t}</a>' for t, h in nav)
+
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{esc(title)}</title>
+  <meta name="description" content="Страница не найдена. Загляните в каталог KRISTINAYARS — спортивные костюмы, худи, верхняя одежда и классика, или напишите нам.">
   <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#2E2D2B">
   <link rel="canonical" href="{esc(url)}">
-  <link rel="icon" href="images/favicon.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{BRAND_NAME}">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:url" content="{esc(url)}">
+  <link rel="icon" href="/images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/css/style.css?v=24">
 </head>
 <body>
 
   <header class="nav">
     <a class="nav-logo" href="/">{BRAND_NAME}</a>
     <nav class="nav-links">
-      <a href="/#catalog">Каталог</a>
-      <a href="/faq">Вопросы</a>
-      <a href="/#contacts">Контакты</a>
+      {nav_html}
     </nav>
+    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
   <main class="pdp-main">
-    <h1 class="pdp-name">Страница не найдена</h1>
-    <p class="about-text">Такой страницы нет — возможно, ссылка устарела.
-      Загляните в каталог или напишите нам — поможем найти нужную модель.</p>
-    <p class="note">Категории: {cats}</p>
-    <div class="modal-actions">
-      <a class="btn" href="/#catalog">В каталог</a>
-      <a class="btn btn-outline" href="https://vk.com/kristinayars" target="_blank" rel="noopener">Написать в VK</a>
-    </div>
+    <section class="nf-hero">
+      <div class="nf-code">4<span>0</span>4</div>
+      <h1 class="pdp-name">Страница не найдена</h1>
+      <p class="about-text">Такой страницы нет — возможно, ссылка устарела или в адресе опечатка.
+        Поищите нужную модель в каталоге или напишите нам — поможем подобрать.</p>
+      <form class="nf-search" action="/" method="get" role="search">
+        <input type="search" name="q" placeholder="Поиск по каталогу…" aria-label="Поиск по каталогу">
+        <button class="btn" type="submit">Найти</button>
+      </form>
+      <div class="modal-actions">
+        <a class="btn" href="/#catalog">В каталог</a>
+        <a class="btn btn-outline" href="https://vk.com/kristinayars" target="_blank" rel="noopener">Написать в VK</a>
+      </div>
+    </section>
+
+    <section class="nf-block">
+      <h2 class="post-h2">Популярные категории</h2>
+      <div class="nf-cats">{cat_cards}</div>
+    </section>
+
+    <section class="nf-block">
+      <h2 class="post-h2">Популярные товары</h2>
+      <div class="grid">{prod_cards}</div>
+    </section>
+
+    <p class="note">Не нашли нужное? Напишите в <a href="https://vk.com/kristinayars">VK</a>
+      или <a href="https://t.me/kristinayars">Telegram</a> — подберём модель и расскажем о наличии.
+      Все категории: {cats}</p>
   </main>
 
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> ·
+       <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
+    <p class="footer-links">
+      <a href="/#catalog">Каталог</a> ·
+      <a href="/blog/">Блог</a> ·
+      <a href="/faq">Вопросы и ответы</a> ·
+      <a href="/sitemap.xml">Карта сайта</a>
+    </p>
   </footer>
 
-  <script src="js/analytics.js?v=1"></script>
-  <script src="js/ui.js?v=2"></script>
+  <script src="/js/analytics.js?v=1"></script>
+  <script src="/js/ui.js?v=2"></script>
+  <script src="/js/nav.js?v=1"></script>
 </body>
 </html>
 """
@@ -524,7 +610,7 @@ def main():
         (cat_dir / f"{cat}.html").write_text(category_page(cat, ps), encoding="utf-8")
 
     (ROOT / "faq.html").write_text(faq_page(), encoding="utf-8")
-    (ROOT / "404.html").write_text(not_found_page(), encoding="utf-8")
+    (ROOT / "404.html").write_text(not_found_page(products), encoding="utf-8")
     patched = patch_index(list(by_cat))
 
     manifest = {

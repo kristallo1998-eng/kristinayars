@@ -336,6 +336,18 @@ $("f-search-btn").onclick = () => {
   i.hidden = !open;
   if (open) i.focus();
 };
+
+// Пришли по ссылке «Найти» со страницы 404: /?q=текст — подставляем в поиск
+(function () {
+  const q = new URLSearchParams(location.search).get("q");
+  if (!q) return;
+  const input = $("f-search");
+  state.q = q.trim().toLowerCase();
+  input.value = q;
+  $("search-wrap").classList.add("open");
+  input.hidden = false;
+  render();
+})();
 $("f-search").onkeydown = e => {
   if (e.key === "Escape") { $("f-search-btn").click(); $("f-search").value = ""; state.q = ""; render(); }
 };

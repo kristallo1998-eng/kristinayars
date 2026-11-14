@@ -43,6 +43,18 @@ mkdir -p "$BUILD"
 cp -a "$ROOT/site/." "$BUILD/"
 touch "$BUILD/.nojekyll"
 
+# 404.html ссылается на ассеты от корня («/css/…», «/js/…») — на зеркале
+# проекта путь начинается с имени репозитория, поэтому подставляем его.
+python3 - "$BUILD/404.html" "${REPO##*/}" <<'PY'
+import re, sys
+path, repo = sys.argv[1], sys.argv[2]
+p = f"/{repo}/"
+s = open(path, encoding="utf-8").read()
+s = s.replace('href="/', f'href="{p}').replace('src="/', f'src="{p}').replace('action="/', f'action="{p}')
+open(path, "w", encoding="utf-8").write(s)
+print(f"404.html адаптирован под {p}")
+PY
+
 echo "==> Коммит"
 cd "$BUILD"
 git init -q
