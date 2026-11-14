@@ -32,31 +32,32 @@ PT_W, PT_H = 1000, 1500
 PT_DIR = ROOT / "images" / "pt"
 
 # Google Product Category — вершина «Одежда и аксессуары» (ID 1604).
-# Product Type — точная подкатегория нашей витрины.
+# Product Type — короткая подкатегория нашей витрины.
 GPC = "Apparel & Accessories"
 PRODUCT_TYPE = {
-    "suits": "Apparel & Accessories > Clothing > Outfit Sets",
-    "hoodies": "Apparel & Accessories > Clothing > Hoodies & Sweatshirts",
-    "pants": "Apparel & Accessories > Clothing > Pants",
-    "outer": "Apparel & Accessories > Clothing > Outerwear",
-    "classic": "Apparel & Accessories > Clothing",
-    "tees": "Apparel & Accessories > Clothing > Tops & T-Shirts",
-    "acc": "Apparel & Accessories > Accessories",
+    "suits": "Outfit Sets",
+    "hoodies": "Hoodies & Sweatshirts",
+    "pants": "Pants",
+    "outer": "Outerwear",
+    "classic": "Clothing",
+    "tees": "Tops & T-Shirts",
+    "acc": "Accessories",
 }
 
+# Заголовки столбцов — ровно как требует Pinterest (латиница, snake_case).
 COLUMNS = [
-    "Item ID",
-    "Title",
-    "Description",
-    "Link",
-    "Image Link",
-    "Additional Image Link",
-    "Availability",
-    "Price",
-    "Brand",
-    "Google Product Category",
-    "Condition",
-    "Product Type",
+    "id",
+    "title",
+    "description",
+    "link",
+    "image_link",
+    "additional_image_link",
+    "availability",
+    "price",
+    "brand",
+    "google_product_category",
+    "condition",
+    "product_type",
 ]
 
 
@@ -134,18 +135,18 @@ def main():
         extra = ",".join(f"{SITE_URL}/images/pt/{m.name}" for m in made[1:])
         rows.append(
             {
-                "Item ID": str(p["id"]),
-                "Title": p["name"][:150],
-                "Description": clean_description(p["desc"], p["name"]),
-                "Link": url,
-                "Image Link": main_img,
-                "Additional Image Link": extra,
-                "Availability": "in stock",
-                "Price": f"{int(p['price'])}.00 RUB",
-                "Brand": BRAND,
-                "Google Product Category": GPC,
-                "Condition": "new",
-                "Product Type": PRODUCT_TYPE.get(p["cat"], "Apparel & Accessories"),
+                "id": str(p["id"]),
+                "title": p["name"][:150],
+                "description": clean_description(p["desc"], p["name"]),
+                "link": url,
+                "image_link": main_img,
+                "additional_image_link": extra,
+                "availability": "in stock",
+                "price": f"{int(p['price'])}.00",
+                "brand": BRAND,
+                "google_product_category": GPC,
+                "condition": "new",
+                "product_type": PRODUCT_TYPE.get(p["cat"], "Clothing"),
             }
         )
 
