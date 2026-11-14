@@ -560,6 +560,48 @@ a.pcard-img { display: flex; }
 .post-link { color: var(--beige); text-decoration: none; border-bottom: 1px solid rgba(216,208,189,.4); }
 .post-link:hover { border-bottom-color: var(--beige); }
 .post-meta { color: var(--muted); font-size: 13px; margin: 6px 0 22px; }
+
+/* ПУБЛИЧНАЯ ОФЕРТА */
+.offer-sum {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px; margin: 24px 0 32px;
+}
+.offer-sum .card h3 { color: var(--beige); }
+.offer-toc {
+  margin: 0 0 34px; padding: 18px 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.offer-toc h2 {
+  font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--beige); margin-bottom: 12px;
+}
+.offer-toc ol {
+  margin: 0; padding-left: 20px;
+  columns: 2; column-gap: 28px;
+  color: var(--muted); font-size: 15px;
+}
+.offer-toc li { margin-bottom: 6px; break-inside: avoid; }
+.offer-toc a { color: var(--muted); text-decoration: none; }
+.offer-toc a:hover { color: var(--beige); text-decoration: underline; }
+.offer-sec { scroll-margin-top: 76px; }
+.offer-req {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); overflow: hidden;
+}
+.offer-req > div {
+  display: flex; gap: 16px; padding: 11px 20px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 15px;
+}
+.offer-req > div:last-child { border-bottom: none; }
+.offer-req span { flex: 0 0 130px; color: var(--muted); }
+.offer-req b { color: var(--cream); font-weight: 400; }
+.offer-req a { color: var(--beige); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .offer-toc ol { columns: 1; }
+  .offer-req > div { flex-direction: column; gap: 2px; padding: 10px 16px; }
+  .offer-req span { flex: none; font-size: 13px; }
+}
 .post-list-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 24px; }
 .post-card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);

@@ -302,7 +302,7 @@ def product_page(p, title=None, meta_desc=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=22">
+  <link rel="stylesheet" href="../css/style.css?v=23">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
 <body class="pdp">
