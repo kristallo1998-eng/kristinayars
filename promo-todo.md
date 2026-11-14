@@ -322,3 +322,26 @@ Cloudflare — так себя ведёт привязка домена к Pages
 сами переключаются на https. Проверено: https-версия отдаёт 200, боты
 Google и Яндекса получают 200.
 
+
+---
+
+## Каталог товаров в Pinterest (розничная витрина)
+
+Готов товарный фид для «Источники данных» в Pinterest Business:
+
+- **Фид (CSV):** `https://www.kristinayars.ru/pinterest-catalog.csv`
+  (зеркало без VPN: `https://kristallo1998-eng.github.io/kristinayars/pinterest-catalog.csv`)
+- **Фид (TSV):** `https://www.kristinayars.ru/pinterest-catalog.tsv`
+- **Фото для витрины:** `https://www.kristinayars.ru/images/pt/<id>_1.jpg`
+  (58 товаров × 2:3, 1000×1500, JPEG — генерируются скриптом
+  `tools/build_pinterest_feed.py`, в сборку сайта включены автоматически)
+
+Колонки: Item ID, Title, Description, Link, Image Link, Additional Image Link,
+Availability, Price, Brand, Google Product Category, Condition, Product Type.
+Цена — в рублях (`13300.00 RUB`), ссылка на товар — на страницу товара,
+фото — публичные по https, домен `www.kristinayars.ru` в Pinterest подтверждён.
+
+Порядок работы в Pinterest Business: «Каталоги» → «Источники данных» →
+«предоставление URL-адреса» → вставить ссылку на CSV → «Начать».
+Альтернатива — «Загрузка вручную»: скачать CSV с сайта и загрузить файл.
+После добавления: «Каталоги» → «Товары» (проверка), «Диагностика» (ошибки).

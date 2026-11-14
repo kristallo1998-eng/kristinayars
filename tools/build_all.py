@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Полная пересборка сайта: каталог → страницы товаров → блог → sitemap.
 
-    python3 tools/build_all.py            # пересобрать в корне проекта
-    python3 tools/build_all.py --out site # и собрать готовый сайт в site/
-                                          # (нужно для Cloudflare Pages / GitHub Pages)
+python3 tools/build_all.py            # пересобрать в корне проекта
+python3 tools/build_all.py --out site # и собрать готовый сайт в site/
+                                      # (нужно для Cloudflare Pages / GitHub Pages)
 """
 
 import re
@@ -17,8 +17,17 @@ TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 
 SITE_FILES = [
-    "index.html", "404.html", "faq.html", "materials.html", "sizes.html",
-    "rss.xml", "robots.txt", "sitemap.xml", "site.webmanifest",
+    "index.html",
+    "404.html",
+    "faq.html",
+    "materials.html",
+    "sizes.html",
+    "rss.xml",
+    "robots.txt",
+    "sitemap.xml",
+    "site.webmanifest",
+    "pinterest-catalog.csv",
+    "pinterest-catalog.tsv",
 ]
 # файлы подтверждения прав в вебмастерах (по коду из панели)
 VERIFY_FILES = sorted(ROOT.glob("google*.html"))
@@ -40,11 +49,15 @@ def collect(out: Path):
     key = ROOT / "tools" / ".indexnow-key"
     if key.exists():
         shutil.copy2(key, out / f"{key.read_text(encoding='utf-8').strip()}.txt")
-        print(f"Ключ IndexNow в комплекте: {key.read_text(encoding='utf-8').strip()}.txt")
+        print(
+            f"Ключ IndexNow в комплекте: {key.read_text(encoding='utf-8').strip()}.txt"
+        )
     for name in SITE_DIRS:
         src = ROOT / name
         if src.exists():
-            shutil.copytree(src, out / name, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(
+                src, out / name, ignore=shutil.ignore_patterns("__pycache__")
+            )
     # метка сборки: меняет хэш HTML, поэтому при каждом деплое файлы
     # загружаются заново (Cloudflare Pages пропускает неизменившиеся файлы,
     # а прерванная загрузка оставляет обрезанный файл)
@@ -64,7 +77,14 @@ def main():
         if i + 1 < len(sys.argv):
             out = ROOT / sys.argv[i + 1]
 
-    for script in ("build_data.py", "build_pages.py", "build_blog.py", "build_seo.py", "build_offer.py"):
+    for script in (
+        "build_data.py",
+        "build_pages.py",
+        "build_pinterest_feed.py",
+        "build_blog.py",
+        "build_seo.py",
+        "build_offer.py",
+    ):
         print(f"→ {script}")
         r = subprocess.run([sys.executable, str(TOOLS / script)])
         if r.returncode:
