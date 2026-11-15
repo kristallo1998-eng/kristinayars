@@ -561,13 +561,18 @@ a.pcard-img { display: flex; }
 .post-link:hover { border-bottom-color: var(--beige); }
 .post-meta { color: var(--muted); font-size: 13px; margin: 6px 0 22px; }
 
-/* ПОХОЖИЕ МОДЕЛИ И ПОДЕЛИТЬСЯ */
-.pdp-share {
-  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;
+/* ПОХОЖИЕ МОДЕЛИ И КНОПКИ НА СТРАНИЦЕ ТОВАРА */
+.pdp-cta { margin-top: 20px; }
+.pdp-cta-row {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px; margin-bottom: 10px;
 }
-.pdp-share .btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 18px; font-size: 14px; font-weight: 500;
+.pdp-cta-row:last-child { margin-bottom: 0; }
+.pdp-cta-item { grid-column: span var(--span, 2); display: flex; }
+.pdp-cta-item .btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; min-height: 46px; padding: 12px 14px;
+  font-size: 14px; font-weight: 600; text-align: center; line-height: 1.25;
 }
 .pdp-related { margin-top: 46px; }
 .pdp-related .post-h2 { margin-bottom: 18px; }
@@ -579,8 +584,12 @@ a.pcard-img { display: flex; }
 }
 .pdp-related-more a:hover { border-bottom-color: var(--beige); }
 @media (max-width: 760px) {
+  .pdp-cta-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pdp-cta-item { grid-column: span 1; }
+  .pdp-cta-item.cta-wide { grid-column: span 2; }
+  .pdp-cta-row.cta-row-full .pdp-cta-item { grid-column: span 2; }
+  .pdp-cta-item .btn { font-size: 13px; padding: 11px 10px; min-height: 44px; }
   .pdp-related .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .pdp-share .btn { padding: 9px 14px; font-size: 13px; }
 }
 
 /* ПУБЛИЧНАЯ ОФЕРТА */

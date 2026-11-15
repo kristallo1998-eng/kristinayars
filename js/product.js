@@ -98,6 +98,7 @@
   // Поделиться: на телефоне — системное меню, на компьютере — копия ссылки
   const shareBtn = document.getElementById("pdp-share-btn");
   if (shareBtn) {
+    const label = shareBtn.querySelector(".cta-label");
     shareBtn.addEventListener("click", async () => {
       const url = location.href;
       const data = { title: document.title, url };
@@ -105,17 +106,28 @@
         try { await navigator.share(data); ymGoal("share"); }
         catch (e) { /* пользователь закрыл меню */ }
       } else {
+        let copied = false;
         try {
           await navigator.clipboard.writeText(url);
-          shareBtn.textContent = "Ссылка скопирована";
-          setTimeout(() => { shareBtn.innerHTML = shareBtn.dataset.label || "Поделиться"; }, 2200);
+          copied = true;
         } catch (e) {
-          window.prompt("Скопируйте ссылку:", url);
+          // запасной вариант для браузеров без доступа к буферу обмена
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+          ta.remove();
+        }
+        if (copied && label) {
+          label.textContent = "Ссылка скопирована";
+          setTimeout(() => { label.textContent = "Поделиться"; }, 2200);
         }
         ymGoal("share");
       }
     });
-    shareBtn.dataset.label = shareBtn.textContent.trim();
   }
 
   // Сохранить в Pinterest

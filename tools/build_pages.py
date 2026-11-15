@@ -246,8 +246,34 @@ def related_cards(related):
     return "".join(cards)
 
 
-def share_row(p, page_url):
-    """Кнопки «Поделиться» и «Сохранить в Pinterest»."""
+SHARE_SVG = (
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>'
+    '<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'
+)
+
+PIN_SVG = (
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">'
+    '<path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162'
+    "-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781"
+    "c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992"
+    "-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869"
+    "-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345"
+    "-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646"
+    "0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462"
+    "-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146"
+    "1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987"
+    'C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>'
+)
+
+
+def cta_block(p, page_url):
+    """Блок кнопок на странице товара: два ряда, кнопки выровнены по ширине.
+
+    Ряд 1: Все товары · Карточка в VK · Поделиться
+    Ряд 2: Смотреть в Pinterest · Сохранить в Pinterest
+    """
     img = p["photos"][0] if p["photos"] else ""
     media = site(img) if img else site("images/cover.jpg")
     pin_url = (
@@ -258,16 +284,49 @@ def share_row(p, page_url):
         + "&description="
         + _q(p["name"])
     )
+
+    top = ['<a class="btn" href="../#catalog">Все товары</a>']
+    if p["url"]:
+        top.append(
+            f'<a class="btn btn-outline" target="_blank" rel="noopener" '
+            f'href="{esc(p["url"])}">Карточка в VK</a>'
+        )
+    top.append(
+        '<button class="btn btn-outline" type="button" id="pdp-share-btn">'
+        + SHARE_SVG
+        + '<span class="cta-label">Поделиться</span></button>'
+    )
+
+    bottom = []
+    if p.get("pin"):
+        bottom.append(
+            f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" rel="noopener">'
+            "Смотреть в Pinterest</a>"
+        )
+    bottom.append(
+        f'<a class="btn btn-outline" id="pdp-pin-save" href="{pin_url}" target="_blank" '
+        'rel="noopener">' + PIN_SVG + " Сохранить в Pinterest</a>"
+    )
+
+    # ширина в сетке из 6 колонок: 3 кнопки → по 2, 2 кнопки → по 3
+    top_span = 6 // len(top)
+    bottom_span = 6 // len(bottom)
+
+    def item(html, span, wide=False):
+        cls = " cta-wide" if wide else ""
+        return f'<div class="pdp-cta-item{cls}" style="--span:{span}">{html}</div>'
+
+    # на телефоне (2 колонки) кнопка «Поделиться» занимает всю строку
+    top_html = "".join(
+        item(h, top_span, wide=(i == len(top) - 1 and len(top) == 3))
+        for i, h in enumerate(top)
+    )
+    bottom_html = "".join(item(h, bottom_span, wide=(len(bottom) == 1)) for h in bottom)
+
     return f"""
-        <div class="pdp-share">
-          <button class="btn btn-outline" type="button" id="pdp-share-btn">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-            Поделиться
-          </button>
-          <a class="btn btn-outline" id="pdp-pin-save" href="{pin_url}" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>
-            Сохранить в Pinterest
-          </a>
+        <div class="pdp-cta">
+          <div class="pdp-cta-row">{top_html}</div>
+          <div class="pdp-cta-row cta-row-full">{bottom_html}</div>
         </div>"""
 
 
@@ -377,7 +436,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=25">
+  <link rel="stylesheet" href="../css/style.css?v=27">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
@@ -436,12 +495,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
 
         <div id="pdp-order"></div>
 
-        <div class="modal-actions">
-          {vk_card}
-          {pin_card}
-          <a class="btn btn-outline" href="../#catalog">Все товары</a>
-        </div>
-        {share_row(p, page_url)}
+        {cta_block(p, page_url)}
       </div>
     </div>
 
@@ -459,7 +513,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/analytics.js?v=2"></script>
   <script src="../js/order.js?v=2"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=5"></script>
+  <script src="../js/product.js?v=7"></script>
   <script src="../js/ui.js?v=2"></script>
 </body>
 </html>
