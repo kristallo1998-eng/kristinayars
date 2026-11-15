@@ -266,6 +266,8 @@ def main():
         lines.append(f"    chart: {json.dumps(p['chart'])},")
         if p["desc"]:
             lines.append(f'    desc: "{esc(p["desc"])}",')
+        if p.get("pin"):
+            lines.append(f'    pin: "{esc(p["pin"])}",')
         lines.append(f'    url: "{esc(p["url"])}" }},')
     lines.append("];")
     lines.append("")

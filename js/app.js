@@ -150,6 +150,62 @@ function bindHoverGallery() {
   }
 }
 
+/* ---------- описание по разделам (Детали / Состав ткани / О модели) ---------- */
+
+const DESC_LABELS = ["Детали", "Состав ткани", "О модели"];
+
+function descSections(desc) {
+  const out = [];
+  let title = null, items = [];
+  (desc || "").split("\n").forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    if (line.startsWith("•")) {
+      items.push(line.replace(/^•\s*/, ""));
+    } else if (DESC_LABELS.includes(line)) {
+      if (title !== null || items.length) out.push({ title, items });
+      title = line; items = [];
+    } else {
+      items.push(line);
+    }
+  });
+  if (title !== null || items.length) out.push({ title, items });
+  return out;
+}
+
+/* Логотип Pinterest: красный круг с белой «P» */
+const PIN_LOGO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+  '<circle cx="12" cy="12" r="12" fill="#E60023"/>' +
+  '<path fill="#fff" d="M9.3 19.9c.2-1 .4-2 .6-2.9l1.2-5.2H9.2c-.3 0-.5-.2-.4-.5l.6-2.7h1.7' +
+  'c-.1-2.2 1.2-4 3.6-4 1.2 0 2.1.4 2.6 1.1.4.6.4 1.4.3 2.2l-.6 2.7c-.2.9.2 1.3 1 1.3' +
+  '1.2 0 2.1-1.3 2.1-3.2 0-2.7-1.9-4.6-4.8-4.6-3.3 0-5.2 2.4-5.2 4.9 0 1 .4 1.9.8 2.4' +
+  '.1.2.1.3 0 .5l-.3 1.3c-.1.3-.3.4-.6.2-1.2-.6-1.9-2.2-1.9-3.6C4.6 11.4 6.8 8 12.1 8' +
+  'c4.4 0 7.2 3 7.2 6.4 0 4.4-2.5 7.6-6.1 7.6-1.2 0-2.3-.6-2.7-1.4l-.8 2.9' +
+  'c-.3 1.1-.9 2.3-1.4 3.4z"/></svg>';
+
+/* Похожие модели для мини-окна: 5 карточек в один ряд */
+function relatedBlock(p) {
+  const rel = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 5);
+  if (!rel.length) return "";
+  const cards = rel.map(x => {
+    const photo = (x.photos || [])[0] || "";
+    const ph = COLORS[x.colors[0]]?.hex || "#ddd";
+    const img = photo
+      ? `<picture><source srcset="${webp(photo)}" type="image/webp">
+         <img src="${photo}" alt="${x.name}" loading="lazy" decoding="async"></picture>`
+      : "";
+    return `<a class="modal-rel-card" href="product/${x.id}">
+        <span class="modal-rel-img" style="--ph:${ph}">${img}</span>
+        <span class="modal-rel-name">${x.name}</span>
+        <span class="modal-rel-price">${fmtPrice(x.price)}</span>
+      </a>`;
+  }).join("");
+  return `<div class="modal-rel">
+      <h4 class="pdp-desc-h">Похожие модели</h4>
+      <div class="modal-rel-row">${cards}</div>
+    </div>`;
+}
+
 /* ---------- модальное окно ---------- */
 
 function openModal(id) {
@@ -157,11 +213,17 @@ function openModal(id) {
   if (!p) return;
   const photos = p.photos || [];
   const chart = p.chart || [];
-  const lines = (p.desc || "").split("\n").map(l => l.trim()).filter(Boolean);
-  const bullets = lines.filter(l => l.startsWith("•")).map(l => `<li>${l.replace(/^•\s*/, "")}</li>`).join("");
-  const rest = lines.filter(l => !l.startsWith("•")).map(l => `<b>${l}</b>`).join("<br>");
-  const descHtml = (bullets ? `<ul class="desc-list">${bullets}</ul>` : "") +
-                   (rest ? `<p class="modal-desc">${rest}</p>` : "");
+  const sections = descSections(p.desc || "");
+  const descNav = sections.some(s => s.title)
+    ? `<div class="pdp-desc-nav">${sections.map((s, i) => s.title
+        ? `<a href="#md${i}" data-md="${i}">${s.title}</a>` : "").join("")}</div>`
+    : "";
+  const descHtml = sections.map((s, i) => {
+    const h = s.title ? `<h4 class="pdp-desc-h" id="md${i}">${s.title}</h4>` : "";
+    const ul = s.items.length
+      ? `<ul class="desc-list">${s.items.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
+    return h + ul;
+  }).join("");
 
   const mNav = photos.length > 1 ? `
           <button class="pdp-nav pdp-nav-prev" type="button" aria-label="Предыдущее фото">
@@ -198,6 +260,7 @@ function openModal(id) {
         <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>
         <div class="modal-name">${p.name}</div>
         <div class="modal-price">${fmtPrice(p.price)}</div>
+        ${descNav}
         ${descHtml}
         <div class="modal-specs">
           <div>Размеры: 38–58 · Рост: 152–190 см</div>
@@ -210,9 +273,10 @@ function openModal(id) {
           <a class="btn btn-outline" target="_blank" rel="noopener"
              href="${p.url || "https://vk.com/market/product/"}">Карточка в VK</a>
           ${p.pin ? `<a class="btn btn-outline" target="_blank" rel="noopener"
-             href="${p.pin}">Смотреть в Pinterest</a>` : ""}
+             href="${p.pin}">${PIN_LOGO} Смотреть в Pinterest</a>` : ""}
           <a class="btn btn-outline" href="${productUrl(p)}">Страница товара</a>
         </div>
+        ${relatedBlock(p)}
       </div>
     </div>`;
 
@@ -231,6 +295,15 @@ function openModal(id) {
     if (mCounter) mCounter.textContent = `${mIdx + 1}/${photos.length}`;
   };
   mThumbs.forEach((t, k) => t.onclick = () => mShow(k));
+
+  // якорная строка описания: прокручиваем мини-окно к нужному разделу
+  $("modal-body").querySelectorAll(".pdp-desc-nav a").forEach(a => {
+    a.onclick = (e) => {
+      e.preventDefault();
+      const t = $("modal-body").querySelector(a.getAttribute("href"));
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
   if (mPrev) mPrev.onclick = (e) => { e.preventDefault(); e.stopPropagation(); mShow(mIdx - 1); };
   if (mNext) mNext.onclick = (e) => { e.preventDefault(); e.stopPropagation(); mShow(mIdx + 1); };
 
