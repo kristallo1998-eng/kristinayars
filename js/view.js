@@ -85,7 +85,7 @@
     var sel = document.getElementById("f-view");
     if (!sel) return;
     buildViewSelect();
-    sel.onchange = function () { applyView(this.value); };
+    sel.onchange = function () { applyView(this.value); ymGoal("catalog_view"); };
     sel.oninput = function () { applyView(this.value); };
     var onChange = function () { buildViewSelect(); };
     if (mq.addEventListener) mq.addEventListener("change", onChange);

@@ -29,3 +29,7 @@ function siteUrl(path = "") {
   if (!path) return base + "/";
   return base + "/" + String(path).replace(/^\/+/, "");
 }
+
+// Цель в Яндекс.Метрике. Реальная отправка — в js/analytics.js (подключается
+// позже), а эта заглушка нужна, чтобы страница не ломалась без метрики.
+window.ymGoal = window.ymGoal || function () {};

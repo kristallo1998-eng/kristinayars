@@ -182,7 +182,9 @@ def category_page(cat, products):
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:url" content="{esc(url)}">
-  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+  <meta property="og:image" content="{esc(site("images/og.jpg"))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
@@ -193,7 +195,7 @@ def category_page(cat, products):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/style.css?v=25">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -243,8 +245,8 @@ def category_page(cat, products):
     </p>
   </footer>
 
-  <script src="../js/brand.js?v=1"></script>
-  <script src="../js/analytics.js?v=1"></script>
+  <script src="../js/brand.js?v=2"></script>
+  <script src="../js/analytics.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
   <script>
     document.getElementById("burger").onclick = () =>
@@ -379,7 +381,9 @@ def faq_page():
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:url" content="{esc(url)}">
-  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+  <meta property="og:image" content="{esc(site("images/og.jpg"))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
@@ -390,7 +394,7 @@ def faq_page():
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -433,8 +437,8 @@ def faq_page():
     </p>
   </footer>
 
-  <script src="js/brand.js?v=1"></script>
-  <script src="js/analytics.js?v=1"></script>
+  <script src="js/brand.js?v=2"></script>
+  <script src="js/analytics.js?v=2"></script>
   <script src="js/ui.js?v=2"></script>
   <script>
     document.getElementById("burger").onclick = () =>
@@ -517,7 +521,7 @@ def not_found_page(products):
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=24">
+  <link rel="stylesheet" href="/css/style.css?v=25">
 </head>
 <body>
 
@@ -574,9 +578,10 @@ def not_found_page(products):
     </p>
   </footer>
 
-  <script src="/js/analytics.js?v=1"></script>
+  <script src="/js/analytics.js?v=2"></script>
   <script src="/js/ui.js?v=2"></script>
   <script src="/js/nav.js?v=1"></script>
+  <script>ymGoal("404_view");</script>
 </body>
 </html>
 """

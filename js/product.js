@@ -5,6 +5,7 @@
   const raw = document.getElementById("product-data");
   if (!raw) return;
   const p = JSON.parse(raw.textContent);
+  ymGoal("product_view");
 
   /* ---------- галерея фото ---------- */
   const main = document.getElementById("pdp-main");
@@ -93,6 +94,33 @@
   // Таблица размеров
   const tile = document.querySelector(".chart-tile");
   if (tile) tile.onclick = () => openChart(tile.dataset.chart);
+
+  // Поделиться: на телефоне — системное меню, на компьютере — копия ссылки
+  const shareBtn = document.getElementById("pdp-share-btn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const url = location.href;
+      const data = { title: document.title, url };
+      if (navigator.share) {
+        try { await navigator.share(data); ymGoal("share"); }
+        catch (e) { /* пользователь закрыл меню */ }
+      } else {
+        try {
+          await navigator.clipboard.writeText(url);
+          shareBtn.textContent = "Ссылка скопирована";
+          setTimeout(() => { shareBtn.innerHTML = shareBtn.dataset.label || "Поделиться"; }, 2200);
+        } catch (e) {
+          window.prompt("Скопируйте ссылку:", url);
+        }
+        ymGoal("share");
+      }
+    });
+    shareBtn.dataset.label = shareBtn.textContent.trim();
+  }
+
+  // Сохранить в Pinterest
+  const pinSave = document.getElementById("pdp-pin-save");
+  if (pinSave) pinSave.addEventListener("click", () => ymGoal("pinterest_save"));
 
   // Мобильное меню
   const burger = document.getElementById("burger");

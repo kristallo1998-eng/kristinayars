@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build_data import CATS, COLORS, ROOT, build_products, load_items  # noqa: E402
+from build_data import CATS, COLORS, ROOT, build_products, image_size, load_items  # noqa: E402
 
 
 def read_site_url():
@@ -217,7 +217,67 @@ def product_meta(products):
     return titles, descs
 
 
-def product_page(p, title=None, meta_desc=None):
+def related_cards(related):
+    """Карточки похожих товаров (та же категория) для страницы товара."""
+    cards = []
+    for p in related:
+        photo = p["photos"][0] if p["photos"] else ""
+        w, h = image_size(photo) if photo else (533, 640)
+        ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
+        img = (
+            f'<picture><source srcset="../{photo.replace(".jpg", ".webp")}" type="image/webp">'
+            + f'<img src="../{photo}" alt="{esc(p["name"])}" width="{w}" height="{h}" '
+            'loading="lazy" decoding="async"></picture>'
+            if photo
+            else ""
+        )
+        cards.append(f"""
+        <article class="pcard">
+          <a class="pcard-img" href="../product/{p["id"]}" style="--ph:{ph}">{img}</a>
+          <div class="pcard-info">
+            <div class="pcard-cat">{esc(CATS[p["cat"]])}</div>
+            <div class="pcard-name"><a href="../product/{p["id"]}">{esc(p["name"])}</a></div>
+            <div class="pcard-bottom">
+              <span class="pcard-price">{money(p["price"])}</span>
+            </div>
+            <a class="pcard-more" href="../product/{p["id"]}">Подробнее →</a>
+          </div>
+        </article>""")
+    return "".join(cards)
+
+
+def share_row(p, page_url):
+    """Кнопки «Поделиться» и «Сохранить в Pinterest»."""
+    img = p["photos"][0] if p["photos"] else ""
+    media = site(img) if img else site("images/cover.jpg")
+    pin_url = (
+        "https://www.pinterest.com/pin/create/button/?url="
+        + _q(page_url)
+        + "&media="
+        + _q(media)
+        + "&description="
+        + _q(p["name"])
+    )
+    return f"""
+        <div class="pdp-share">
+          <button class="btn btn-outline" type="button" id="pdp-share-btn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            Поделиться
+          </button>
+          <a class="btn btn-outline" id="pdp-pin-save" href="{pin_url}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>
+            Сохранить в Pinterest
+          </a>
+        </div>"""
+
+
+def _q(s):
+    from urllib.parse import quote
+
+    return quote(str(s), safe="")
+
+
+def product_page(p, title=None, meta_desc=None, related=None):
     page_url = site(f"product/{p['id']}")
     title = title or f"{p['name']} — {BRAND_NAME}"
     meta_desc = meta_desc or f"{p['name']} — {p['price']:,} ₽. {CATS[p['cat']]}."
@@ -229,12 +289,14 @@ def product_page(p, title=None, meta_desc=None):
     thumbs = ""
     nav = ""
     counter = ""
+    pw, ph = image_size(img) if img else (533, 640)
     if len(photos) > 1:
         thumbs = (
             '<div class="thumbs">'
             + "".join(
                 f'<picture><source srcset="../{src.replace(".jpg", ".webp")}" type="image/webp">'
-                f'<img src="../{src}" alt="" data-src="../{src}" class="{"active" if i == 0 else ""}"></picture>'
+                f'<img src="../{src}" alt="" width="{image_size(src)[0]}" height="{image_size(src)[1]}" '
+                f'data-src="../{src}" class="{"active" if i == 0 else ""}"></picture>'
                 for i, src in enumerate(photos)
             )
             + "</div>"
@@ -272,6 +334,17 @@ def product_page(p, title=None, meta_desc=None):
         f'<a href="../category/{c}">{esc(CATS[c])}</a>' for c in CATS
     )
 
+    related_block = ""
+    if related:
+        related_block = f"""
+    <section class="pdp-related">
+      <h2 class="post-h2">Похожие модели</h2>
+      <div class="grid">{related_cards(related)}</div>
+      <p class="pdp-related-more">
+        <a href="../category/{p["cat"]}">Все модели: {esc(CATS[p["cat"]])} →</a>
+      </p>
+    </section>"""
+
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -290,6 +363,8 @@ def product_page(p, title=None, meta_desc=None):
   <meta property="og:description" content="{esc(meta_desc)}">
   <meta property="og:url" content="{esc(page_url)}">
   <meta property="og:image" content="{esc(og_image)}">
+  <meta property="og:image:width" content="{pw if img else 1200}">
+  <meta property="og:image:height" content="{ph if img else 630}">
   <meta property="og:image:alt" content="{esc(p["name"])}">
   <meta property="product:price:amount" content="{p["price"]}">
   <meta property="product:price:currency" content="RUB">
@@ -302,7 +377,8 @@ def product_page(p, title=None, meta_desc=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/style.css?v=25">
+  <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
 <body class="pdp">
@@ -337,7 +413,7 @@ def product_page(p, title=None, meta_desc=None):
         <div class="pdp-img" id="pdp-img">
           <picture>
             <source srcset="../{img.replace(".jpg", ".webp")}" type="image/webp">
-            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" decoding="async" onerror="this.style.display='none'">
+            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" width="{pw}" height="{ph}" decoding="async" onerror="this.style.display='none'">
           </picture>
           {nav}
           {counter}
@@ -365,8 +441,11 @@ def product_page(p, title=None, meta_desc=None):
           {pin_card}
           <a class="btn btn-outline" href="../#catalog">Все товары</a>
         </div>
+        {share_row(p, page_url)}
       </div>
     </div>
+
+    {related_block}
   </main>
 
   <footer class="footer">
@@ -376,11 +455,11 @@ def product_page(p, title=None, meta_desc=None):
   </footer>
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
-  <script src="../js/brand.js?v=1"></script>
-  <script src="../js/analytics.js?v=1"></script>
-  <script src="../js/order.js?v=1"></script>
+  <script src="../js/brand.js?v=2"></script>
+  <script src="../js/analytics.js?v=2"></script>
+  <script src="../js/order.js?v=2"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=4"></script>
+  <script src="../js/product.js?v=5"></script>
   <script src="../js/ui.js?v=2"></script>
 </body>
 </html>
@@ -394,9 +473,24 @@ def main():
     out_dir.mkdir(exist_ok=True)
 
     titles, descs = product_meta(products)
+    # похожие товары — соседние модели той же категории
+    by_cat = {}
     for p in products:
+        by_cat.setdefault(p["cat"], []).append(p)
+    for p in products:
+        siblings = [q for q in by_cat.get(p["cat"], []) if q["id"] != p["id"]]
+        # сначала соседние по каталогу, потом — остальные по той же категории
+        idx = (
+            [q["id"] for q in siblings].index(p["id"])
+            if p["id"] in [q["id"] for q in siblings]
+            else 0
+        )
+        rel = siblings[max(0, idx - 2) : max(0, idx - 2) + 6]
+        if len(rel) < 4:
+            extra = [q for q in siblings if q not in rel]
+            rel = rel + extra[: 6 - len(rel)]
         (out_dir / f"{p['id']}.html").write_text(
-            product_page(p, titles[p["id"]], descs[p["id"]]), encoding="utf-8"
+            product_page(p, titles[p["id"]], descs[p["id"]], rel[:6]), encoding="utf-8"
         )
 
     # схема каталога для главной страницы

@@ -10,11 +10,26 @@ import colorsys
 import json
 import re
 import statistics
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Типовой размер фото товара (для width/height — чтобы не было «прыжков» вёрстки)
+PHOTO_W, PHOTO_H = 533, 640
+
+
+@lru_cache(maxsize=None)
+def image_size(rel_path):
+    """Размеры файла изображения — для атрибутов width/height."""
+    try:
+        with Image.open(ROOT / rel_path) as im:
+            return im.size
+    except Exception:
+        return (PHOTO_W, PHOTO_H)
+
 
 CATS = {
     "suits": "Спортивные костюмы",

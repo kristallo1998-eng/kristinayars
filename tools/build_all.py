@@ -48,10 +48,10 @@ def collect(out: Path):
     # публичный ключ IndexNow (по нему поисковики проверяют права на отправку)
     key = ROOT / "tools" / ".indexnow-key"
     if key.exists():
-        shutil.copy2(key, out / f"{key.read_text(encoding='utf-8').strip()}.txt")
-        print(
-            f"Ключ IndexNow в комплекте: {key.read_text(encoding='utf-8').strip()}.txt"
-        )
+        # по спецификации IndexNow в файле должен быть только ключ — без перевода строки
+        key_text = key.read_text(encoding="utf-8").strip()
+        (out / f"{key_text}.txt").write_text(key_text, encoding="utf-8")
+        print(f"Ключ IndexNow в комплекте: {key_text}.txt")
     for name in SITE_DIRS:
         src = ROOT / name
         if src.exists():
@@ -81,6 +81,7 @@ def main():
         "build_data.py",
         "build_pages.py",
         "build_pinterest_feed.py",
+        "build_og.py",
         "build_blog.py",
         "build_seo.py",
         "build_offer.py",

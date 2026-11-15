@@ -96,6 +96,7 @@ function render() {
   for (const el of $("grid").querySelectorAll(".pcard"))
     el.onclick = e => {
       if (e.target.closest("a")) return;   // ссылки внутри карточки не открывают модалку
+      ymGoal("quicklook");
       openModal(+el.dataset.id);
     };
 
@@ -328,7 +329,7 @@ function injectSchema() {
 
 /* ---------- init ---------- */
 
-$("f-search").oninput = e => { state.q = e.target.value.trim().toLowerCase(); render(); };
+$("f-search").oninput = e => { state.q = e.target.value.trim().toLowerCase(); render(); ymGoal("search"); };
 $("f-search-btn").onclick = () => {
   const w = $("search-wrap"), i = $("f-search");
   const open = !w.classList.contains("open");

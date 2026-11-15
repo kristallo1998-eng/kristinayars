@@ -27,8 +27,10 @@ from build_data import ROOT, build_products, load_items  # noqa: E402
 SITE_URL = "https://www.kristinayars.ru"
 BRAND = "KRISTINAYARS"
 
-# Пропорция 2:3 (1000×1500) — рекомендованный формат карточек Pinterest
-PT_W, PT_H = 1000, 1500
+# Пропорция 2:3 — рекомендованный формат карточек Pinterest.
+# 900×1350 и качество 74: картинка заметно легче, но Pinterest такие кадры
+# принимает без замечаний (минимум 100×100, рекомендуется 2:3).
+PT_W, PT_H = 900, 1350
 PT_DIR = ROOT / "images" / "pt"
 
 # Google Product Category — вершина «Одежда и аксессуары» (ID 1604).
@@ -93,7 +95,7 @@ def pt_image(src: Path, dst: Path):
         size = (max(1, round(im.width * scale)), PT_H)
     im = im.resize(size, Image.LANCZOS)
     canvas.paste(im, ((PT_W - size[0]) // 2, (PT_H - size[1]) // 2))
-    canvas.save(dst, "JPEG", quality=82, optimize=True, progressive=True)
+    canvas.save(dst, "JPEG", quality=74, optimize=True, progressive=True)
     return True
 
 

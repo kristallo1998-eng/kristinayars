@@ -17,6 +17,9 @@ function saveOrderPrefs(prefs) {
   try { localStorage.setItem(ORDER_KEY, JSON.stringify(prefs)); } catch { }
 }
 
+// Метки источника: видно в Метрике, откуда пришла заявка.
+const UTM = "?utm_source=site&utm_medium=order&utm_campaign=order";
+
 // Текст заказа для мессенджера.
 function orderMessage(p, opts = {}) {
   const lines = [
@@ -27,14 +30,14 @@ function orderMessage(p, opts = {}) {
   if (opts.height) lines.push(`Рост: ${opts.height} см`);
   if (opts.madeToMeat) lines.push(MADE_TO_MEAT);
   if (p.url) lines.push(`Карточка в VK: ${p.url}`);
-  lines.push(`Сайт: ${siteUrl("product/" + p.id)}`);
+  lines.push(`Сайт: ${siteUrl("product/" + p.id)}${UTM}`);
   return lines.join("\n");
 }
 
 // Ссылки «написать» с уже подставленными параметрами заказа.
 function orderLinks(p, opts = {}) {
   const msg = orderMessage(p, opts);
-  const page = siteUrl("product/" + p.id);
+  const page = siteUrl("product/" + p.id) + UTM;
   return {
     vk: "https://vk.com/write?msg=" + encodeURIComponent(msg),
     tg: "https://t.me/share/url?url=" + encodeURIComponent(page) +
@@ -95,8 +98,10 @@ function mountOrder(root, p) {
     tg.href = links.tg;
   };
 
-  sizeSel.onchange = sync;
-  heightSel.onchange = sync;
-  mtChk.onchange = sync;
+  sizeSel.onchange = () => { sync(); ymGoal("order_size"); };
+  heightSel.onchange = () => { sync(); ymGoal("order_height"); };
+  mtChk.onchange = () => { sync(); ymGoal("order_custom"); };
+  vk.addEventListener("click", () => ymGoal("order_vk"));
+  tg.addEventListener("click", () => ymGoal("order_tg"));
   sync();
 }

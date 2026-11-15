@@ -179,7 +179,9 @@ def article_page(a):
   <meta property="og:title" content="{esc(a["title"])}">
   <meta property="og:description" content="{esc(a["description"])}">
   <meta property="og:url" content="{esc(url)}">
-  <meta property="og:image" content="{esc(site(a.get("image", "images/cover.jpg")))}">
+  <meta property="og:image" content="{esc(site(a.get("image", "images/og.jpg")))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="{a["date"]}">
   <meta property="article:section" content="{esc(tags)}">
 
@@ -193,7 +195,7 @@ def article_page(a):
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
-  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/style.css?v=25">
   <script type="application/ld+json">{article_jsonld(a, url)}</script>
 </head>
 <body>
@@ -223,8 +225,8 @@ def article_page(a):
 
 {FOOTER.format(brand=BRAND_NAME)}
 
-  <script src="../js/brand.js?v=1"></script>
-  <script src="../js/analytics.js?v=1"></script>
+  <script src="../js/brand.js?v=2"></script>
+  <script src="../js/analytics.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
   <script>
     document.getElementById("burger").onclick = () =>
@@ -279,7 +281,9 @@ def blog_index(articles):
   <meta property="og:title" content="Блог KRISTINAYARS">
   <meta property="og:description" content="Размеры, материалы, уход и индивидуальный пошив — простым языком.">
   <meta property="og:url" content="{esc(url)}">
-  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+  <meta property="og:image" content="{esc(site("images/og.jpg"))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../images/favicon.ico" sizes="any">
@@ -287,7 +291,7 @@ def blog_index(articles):
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
-  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/style.css?v=25">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -311,8 +315,8 @@ def blog_index(articles):
 
 {FOOTER.format(brand=BRAND_NAME)}
 
-  <script src="../js/brand.js?v=1"></script>
-  <script src="../js/analytics.js?v=1"></script>
+  <script src="../js/brand.js?v=2"></script>
+  <script src="../js/analytics.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
   <script>
     document.getElementById("burger").onclick = () =>
@@ -422,13 +426,15 @@ def landing_page(cfg, slug, extra_schema=None):
   <meta property="og:title" content="{esc(cfg["title"])}">
   <meta property="og:description" content="{esc(cfg["description"])}">
   <meta property="og:url" content="{esc(url)}">
-  <meta property="og:image" content="{esc(site("images/cover.jpg"))}">
+  <meta property="og:image" content="{esc(site("images/og.jpg"))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -472,8 +478,8 @@ def landing_page(cfg, slug, extra_schema=None):
     </p>
   </footer>
 
-  <script src="js/brand.js?v=1"></script>
-  <script src="js/analytics.js?v=1"></script>
+  <script src="js/brand.js?v=2"></script>
+  <script src="js/analytics.js?v=2"></script>
   <script src="js/ui.js?v=2"></script>
   <script>
     document.getElementById("burger").onclick = () =>
