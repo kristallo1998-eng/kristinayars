@@ -360,6 +360,8 @@ a { color: inherit; }
 }
 .modal-x:hover { color: var(--beige); }
 .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+/* колонки не должны раздуваться от содержимого (ряд похожих моделей) */
+.modal-grid > * { min-width: 0; }
 .modal-img {
   position: relative;
   aspect-ratio: 3/4; border-radius: 10px; background: var(--ph, var(--olive));
@@ -603,6 +605,9 @@ a.pcard-img { display: flex; }
   color: var(--cream); font-size: 15px; margin: 20px 0 8px;
   letter-spacing: .01em; scroll-margin-top: 84px;
 }
+/* группы пунктов описания (Детали / Состав ткани / О модели) */
+.desc-list.desc-group { scroll-margin-top: 84px; }
+.desc-list.desc-group + .desc-list.desc-group { margin-top: 14px; }
 
 /* ПОХОЖИЕ МОДЕЛИ В МИНИ-ОКНЕ */
 .modal-rel { margin-top: 26px; }

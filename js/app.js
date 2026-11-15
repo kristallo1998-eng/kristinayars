@@ -218,12 +218,9 @@ function openModal(id) {
     ? `<div class="pdp-desc-nav">${sections.map((s, i) => s.title
         ? `<a href="#md${i}" data-md="${i}">${s.title}</a>` : "").join("")}</div>`
     : "";
-  const descHtml = sections.map((s, i) => {
-    const h = s.title ? `<h4 class="pdp-desc-h" id="md${i}">${s.title}</h4>` : "";
-    const ul = s.items.length
-      ? `<ul class="desc-list">${s.items.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
-    return h + ul;
-  }).join("");
+  const descHtml = sections.map((s, i) => s.items.length
+    ? `<ul class="desc-list desc-group" id="md${i}">${s.items.map(x => `<li>${x}</li>`).join("")}</ul>`
+    : "").join("");
 
   const mNav = photos.length > 1 ? `
           <button class="pdp-nav pdp-nav-prev" type="button" aria-label="Предыдущее фото">

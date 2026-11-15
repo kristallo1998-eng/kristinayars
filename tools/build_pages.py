@@ -77,17 +77,16 @@ def desc_sections(desc):
 
 
 def desc_html(desc):
-    """Описание с подзаголовками-якорями (Детали, Состав ткани, О модели)."""
+    """Описание: пункты по группам. Подзаголовки вынесены под цену (см. desc_nav)."""
     parts = []
     for i, (title, items) in enumerate(desc_sections(desc), start=1):
-        if title:
-            parts.append(f'<h3 class="pdp-desc-h" id="d{i}">{esc(title)}</h3>')
-        if items:
-            parts.append(
-                '<ul class="desc-list">'
-                + "".join(f"<li>{esc(x)}</li>" for x in items)
-                + "</ul>"
-            )
+        if not items:
+            continue
+        parts.append(
+            f'<ul class="desc-list desc-group" id="d{i}">'
+            + "".join(f"<li>{esc(x)}</li>" for x in items)
+            + "</ul>"
+        )
     return "".join(parts)
 
 
@@ -479,7 +478,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=29">
+  <link rel="stylesheet" href="../css/style.css?v=30">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
