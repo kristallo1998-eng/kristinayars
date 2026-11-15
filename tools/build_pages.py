@@ -49,25 +49,69 @@ def money(n):
     return f"{int(n):,}".replace(",", "\u00a0") + " ₽"
 
 
-def desc_html(desc):
-    """Описание товара → HTML (как в модальном окне)."""
-    lines = [l.strip() for l in (desc or "").split("\n") if l.strip()]
-    if not lines:
-        return ""
-    parts = [
-        (
-            f"<li>{esc(l.lstrip(BULLET).strip())}</li>"
-            if l.startswith(BULLET)
-            else f"<b>{esc(l)}</b>"
-        )
-        for l in lines
-    ]
-    bullets = "".join(p for p in parts if p.startswith("<li>"))
-    rest = "<br>".join(p for p in parts if not p.startswith("<li>"))
-    out = f'<ul class="desc-list">{bullets}</ul>' if bullets else ""
-    if rest:
-        out += f'<p class="modal-desc">{rest}</p>'
+DESC_LABELS = ("Детали", "Состав ткани", "О модели")
+
+
+def desc_sections(desc):
+    """Описание из VK → [(подзаголовок, [пункты])].
+
+    Подзаголовки: Детали, Состав ткани, О модели.
+    """
+    out = []
+    title, items = None, []
+    for raw in (desc or "").split("\n"):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith(BULLET):
+            items.append(line.lstrip(BULLET).strip())
+        elif line in DESC_LABELS:
+            if title is not None or items:
+                out.append((title, items))
+            title, items = line, []
+        else:
+            items.append(line)
+    if title is not None or items:
+        out.append((title, items))
     return out
+
+
+def desc_html(desc):
+    """Описание с подзаголовками-якорями (Детали, Состав ткани, О модели)."""
+    parts = []
+    for i, (title, items) in enumerate(desc_sections(desc), start=1):
+        if title:
+            parts.append(f'<h3 class="pdp-desc-h" id="d{i}">{esc(title)}</h3>')
+        if items:
+            parts.append(
+                '<ul class="desc-list">'
+                + "".join(f"<li>{esc(x)}</li>" for x in items)
+                + "</ul>"
+            )
+    return "".join(parts)
+
+
+def desc_nav(desc):
+    """Строка-якорь под ценой: Детали · Состав ткани · О модели."""
+    links = [
+        f'<a href="#d{i}">{esc(title)}</a>'
+        for i, (title, _items) in enumerate(desc_sections(desc), start=1)
+        if title
+    ]
+    if not links:
+        return ""
+    return '<div class="pdp-desc-nav">' + "".join(links) + "</div>"
+
+
+def schema_desc(p):
+    """Описание для JSON-LD: пункты описания, а не служебный подзаголовок."""
+    parts = []
+    for _title, items in desc_sections(p.get("desc", "")):
+        parts.extend(items)
+    text = " · ".join(parts)
+    if not text:
+        text = p.get("name", "")
+    return text.strip()
 
 
 def product_jsonld(p, page_url):
@@ -77,7 +121,7 @@ def product_jsonld(p, page_url):
             "@type": "Product",
             "@id": page_url + "#product",
             "name": p["name"],
-            "description": (p["desc"].split("\n")[0] if p["desc"] else p["name"])[:300],
+            "description": (schema_desc(p) or p["name"])[:300],
             "image": images,
             "sku": str(p["id"]),
             "category": CATS[p["cat"]],
@@ -254,17 +298,15 @@ SHARE_SVG = (
 )
 
 PIN_SVG = (
-    '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">'
-    '<path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162'
-    "-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781"
-    "c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992"
-    "-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869"
-    "-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345"
-    "-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646"
-    "0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462"
-    "-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146"
-    "1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987"
-    'C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>'
+    # официальный знак Pinterest: красный круг с белой «P»
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+    '<circle cx="12" cy="12" r="12" fill="#E60023"/>'
+    '<path fill="#fff" d="M9.3 19.9c.2-1 .4-2 .6-2.9l1.2-5.2H9.2c-.3 0-.5-.2-.4-.5l.6-2.7h1.7'
+    "c-.1-2.2 1.2-4 3.6-4 1.2 0 2.1.4 2.6 1.1.4.6.4 1.4.3 2.2l-.6 2.7c-.2.9.2 1.3 1 1.3"
+    "1.2 0 2.1-1.3 2.1-3.2 0-2.7-1.9-4.6-4.8-4.6-3.3 0-5.2 2.4-5.2 4.9 0 1 .4 1.9.8 2.4"
+    ".1.2.1.3 0 .5l-.3 1.3c-.1.3-.3.4-.6.2-1.2-.6-1.9-2.2-1.9-3.6C4.6 11.4 6.8 8 12.1 8"
+    "c4.4 0 7.2 3 7.2 6.4 0 4.4-2.5 7.6-6.1 7.6-1.2 0-2.3-.6-2.7-1.4l-.8 2.9"
+    'c-.3 1.1-.9 2.3-1.4 3.4z"/></svg>'
 )
 
 
@@ -301,7 +343,8 @@ def cta_block(p, page_url):
     if p.get("pin"):
         bottom.append(
             f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" rel="noopener">'
-            "Смотреть в Pinterest</a>"
+            + PIN_SVG
+            + " Смотреть в Pinterest</a>"
         )
     bottom.append(
         f'<a class="btn btn-outline" id="pdp-pin-save" href="{pin_url}" target="_blank" '
@@ -436,7 +479,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=27">
+  <link rel="stylesheet" href="../css/style.css?v=28">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
@@ -485,6 +528,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="pdp-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
         <h1 class="pdp-name">{esc(p["name"])}</h1>
         <div class="pdp-price">{money(p["price"])}</div>
+        {desc_nav(p["desc"])}
         {desc_html(p["desc"])}
         <div class="modal-specs">
           <div>Размеры: 38–58 · Рост: 152–190 см</div>
@@ -542,9 +586,9 @@ def main():
         rel = siblings[max(0, idx - 2) : max(0, idx - 2) + 6]
         if len(rel) < 4:
             extra = [q for q in siblings if q not in rel]
-            rel = rel + extra[: 6 - len(rel)]
+            rel = rel + extra[: 5 - len(rel)]
         (out_dir / f"{p['id']}.html").write_text(
-            product_page(p, titles[p["id"]], descs[p["id"]], rel[:6]), encoding="utf-8"
+            product_page(p, titles[p["id"]], descs[p["id"]], rel[:5]), encoding="utf-8"
         )
 
     # схема каталога для главной страницы

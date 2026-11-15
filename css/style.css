@@ -576,20 +576,47 @@ a.pcard-img { display: flex; }
 }
 .pdp-related { margin-top: 46px; }
 .pdp-related .post-h2 { margin-bottom: 18px; }
-.pdp-related .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+/* пять похожих моделей — в один ряд, без переносов */
+.pdp-related .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .pdp-related-more { margin-top: 16px; }
 .pdp-related-more a {
   color: var(--beige); text-decoration: none;
   border-bottom: 1px solid rgba(216,208,189,.4);
 }
 .pdp-related-more a:hover { border-bottom-color: var(--beige); }
+
+/* Подзаголовки описания — строка-якорь под ценой */
+.pdp-desc-nav {
+  display: flex; gap: 8px; margin: 12px 0 4px;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.pdp-desc-nav::-webkit-scrollbar { display: none; }
+.pdp-desc-nav a {
+  flex: 0 0 auto; white-space: nowrap;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--beige);
+  font-size: 13px; text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.pdp-desc-nav a:hover { border-color: var(--beige); background: rgba(255,250,244,.06); }
+.pdp-desc-h {
+  color: var(--cream); font-size: 15px; margin: 20px 0 8px;
+  letter-spacing: .01em; scroll-margin-top: 84px;
+}
 @media (max-width: 760px) {
   .pdp-cta-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .pdp-cta-item { grid-column: span 1; }
   .pdp-cta-item.cta-wide { grid-column: span 2; }
   .pdp-cta-row.cta-row-full .pdp-cta-item { grid-column: span 2; }
   .pdp-cta-item .btn { font-size: 13px; padding: 11px 10px; min-height: 44px; }
-  .pdp-related .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pdp-related .grid {
+    grid-template-columns: none; grid-auto-flow: column;
+    grid-auto-columns: 148px; gap: 10px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    padding-bottom: 6px; scrollbar-width: none;
+  }
+  .pdp-related .grid::-webkit-scrollbar { display: none; }
+  .pdp-related .pcard { scroll-snap-align: start; }
 }
 
 /* ПУБЛИЧНАЯ ОФЕРТА */
