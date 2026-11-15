@@ -113,23 +113,43 @@ def garment_color(path: Path):
 
 
 def classify(r, g, b):
-    """RGB → цвет из палитры бренда."""
+    """RGB → цвет из палитры бренда.
+
+    Логика: сначала отсекаем совсем тёмные вещи (чёрный с любым оттенком),
+    затем почти нейтральные тона (белый / серый), и только потом работаем
+    с выраженным цветом (красный, розовый, коричневый, бежевый).
+    """
     h, s, _ = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
     lum = 0.299 * r + 0.587 * g + 0.114 * b
     hd = h * 360
-    if s < 0.12:  # почти нейтральный
-        if lum < 65:
-            return "black"
-        if lum > 178:
+
+    # совсем тёмное — чёрный, даже если есть лёгкий оттенок (синий/фиолетовый)
+    if lum < 62:
+        return "black"
+    if s < 0.09:  # почти нейтральный: белый или серый
+        if lum > 172:
             return "white"
+        if lum < 100:
+            return "black"  # тёмный нейтральный — это чёрный
         return "grey"
-    if hd < 15 or hd >= 345:
+    if hd >= 344 or hd < 12:
         return "red"
-    if hd >= 330:
+    if hd >= 320:
         return "pink"
     if hd < 75:  # тёплые: коричневый / бежевый
-        return "brown" if lum < 145 else "beige"
+        return "brown" if lum < 150 else "beige"
     return "grey"  # зелёный, синий — в палитре нет
+
+
+# Точечные правки: цвета, которые нельзя верно определить по фото
+# (съёмка в тени, цветной принт, светлая ткань на сером фоне).
+COLOR_OVERRIDES = {
+    3971866: "black",  # чёрные брюки из шерсти (съёмка в тени даёт оливковый)
+    14473342: "white",  # белые спортивные штаны палаццо
+    14473707: "white",  # светлые спортивные штаны палаццо
+    14473472: "brown",  # коричневые спортивные штаны (съёмка в тени)
+    4100446: "grey",  # серая юбка
+}
 
 
 def clean_name(name: str) -> str:
@@ -217,6 +237,7 @@ def build_products(items):
         if photos:
             r, g, b = garment_color(ROOT / photos[0])
             color = classify(r, g, b)
+        color = COLOR_OVERRIDES.get(it["id"], color)
         gender = gender_of(it["category_path"], it["title"])
         # Таблица размеров: единые файлы по полу (женская/мужская) вместо обрезанных кадров VK
         table = None

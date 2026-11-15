@@ -27,7 +27,9 @@ function fillSelect(el, items, value) {
 function buildSelects() {
   fillSelect($("f-cats"), [["all", "Все категории"], ...Object.entries(CATS)], state.cat);
   fillSelect($("f-gender"), [["all", "Любой"], ["f", "Женское"], ["m", "Мужское"], ["u", "Унисекс"]], state.gender);
-  fillSelect($("f-colors"), [["", "Любой цвет"], ...Object.entries(COLORS).map(([k, c]) => [k, c.name])], state.color);
+  // в фильтре — только цвета, которые реально есть в каталоге
+  const used = Object.keys(COLORS).filter(k => PRODUCTS.some(p => p.colors.includes(k)));
+  fillSelect($("f-colors"), [["", "Любой цвет"], ...used.map(k => [k, COLORS[k].name])], state.color);
 }
 
 function filtered() {
