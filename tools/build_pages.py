@@ -130,7 +130,7 @@ def product_jsonld(p, page_url):
                 "url": page_url,
                 "price": str(p["price"]),
                 "priceCurrency": "RUB",
-                "availability": "https://schema.org/InStock",
+                "availability": "https://schema.org/PreOrder",
                 "seller": {"@type": "Organization", "name": BRAND_NAME},
             },
         },
@@ -598,7 +598,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
         {desc_html(p["desc"])}
         <div class="modal-specs">
           <div>Размеры: 38–58 · Рост: 152–190 см</div>
-          <div>Изготовление: 2–3 дня</div>
+          <div>Под заказ · изготовление: 2–3 дня</div>
           <div>Индивидуальный пошив: +2 000 ₽</div>
           {f"<div>Цвет: {esc(color_names)}</div>" if color_names else ""}
         </div>
@@ -623,7 +623,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/analytics.js?v=2"></script>
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=6"></script>
-  <script src="../js/order.js?v=7"></script>
+  <script src="../js/order.js?v=8"></script>
   <script src="../js/chart.js?v=1"></script>
   <script src="../js/product.js?v=9"></script>
   <script src="../js/ui.js?v=2"></script>

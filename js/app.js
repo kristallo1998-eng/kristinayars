@@ -272,7 +272,7 @@ function openModal(id) {
           <div class="vA-specs">
             <span>Размеры: 38–58</span>
             <span>Рост: 152–190 см</span>
-            <span>Изготовление: 2–3 дня</span>
+            <span>Под заказ · 2–3 дня</span>
             <span>Индивидуальный пошив: +2 000 ₽</span>
             <span>Цвет: ${p.colors.map(c => COLORS[c]?.name).join(", ")}</span>
           </div>
