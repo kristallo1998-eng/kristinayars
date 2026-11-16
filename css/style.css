@@ -994,3 +994,12 @@ a.pcard-img { display: flex; }
 @media (max-width: 760px) {
   .op-contacts .order-row { flex-direction: column; }
 }
+
+/* Короткие подписи кнопок VK/Telegram на телефоне + в один ряд */
+.lbl-short { display: none; }
+@media (max-width: 760px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+  .order-actions { flex-wrap: nowrap; }
+  .order-actions .btn { flex: 1 1 0; padding: 11px 8px; font-size: 14px; }
+}

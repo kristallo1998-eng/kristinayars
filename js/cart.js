@@ -182,8 +182,9 @@ function cartButton() {
   btn.type = "button";
   btn.setAttribute("aria-label", "Корзина");
   btn.innerHTML =
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>' +
+    '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 4h2l2.4 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.7L21 8H6"/>' +
+    '<circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg>' +
     '<span class="cart-count" id="cart-count">0</span>';
   btn.addEventListener("click", () => {
     cartOpen();
