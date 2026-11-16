@@ -4,6 +4,15 @@
 const CART_KEY = "ky_cart";
 const CART_URL = "order/"; // относительный путь к странице оплаты
 
+function cartBase() {
+  try {
+    const seg = location.pathname.replace(/^\/+/, "").split("/");
+    const first = seg[0] || "";
+    const subdirs = ["order", "product", "category", "blog", "privacy", "personal-data", "offer"];
+    return subdirs.indexOf(first) >= 0 ? "../" : "";
+  } catch (e) { return ""; }
+}
+
 function cartLoad() {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -128,7 +137,7 @@ function cartShell() {
         <div class="cart-foot">
           <div class="cart-total">Итого: <b class="cart-total-sum">0 ₽</b></div>
           <div class="cart-actions">
-            <a class="btn cart-go" href="${CART_URL}">Оформить и оплатить</a>
+            <a class="btn cart-go cart-go-link" href="${CART_URL}">Оформить и оплатить</a>
             <a class="btn btn-outline cart-tg" target="_blank" rel="noopener">Заказ в Telegram</a>
           </div>
           <p class="order-hint">Оплата — по QR через СБП или переводом на счёт. Реквизиты и QR — на странице оплаты.</p>
@@ -215,6 +224,7 @@ function cartPaint() {
         const p = PRODUCTS.find((y) => y.id === x.id);
         if (!p) return "";
         const photo = (p.photos || [])[0] || "";
+        const base = cartBase();
         const sum = (p.price + (x.custom ? 2000 : 0)) * (x.qty || 1);
         const sizes = [];
         for (let s = 38; s <= 58; s += 2)
@@ -228,11 +238,11 @@ function cartPaint() {
           );
         return `
       <div class="cart-item">
-        <a class="cart-item-img" href="product/${p.id}">
-          ${photo ? `<picture><source srcset="${photo.replace(".jpg", ".webp")}" type="image/webp"><img src="${photo}" alt="${p.name}" loading="lazy"></picture>` : ""}
+        <a class="cart-item-img" href="${base}product/${p.id}">
+          ${photo ? `<picture><source srcset="${base + photo.replace(".jpg", ".webp")}" type="image/webp"><img src="${base + photo}" alt="${p.name}" loading="lazy"></picture>` : ""}
         </a>
         <div class="cart-item-info">
-          <a class="cart-item-name" href="product/${p.id}">${p.name}</a>
+          <a class="cart-item-name" href="${base}product/${p.id}">${p.name}</a>
           <div class="cart-item-opts">
             <label class="sel"><span>Размер</span>
               <select data-cart-field="size" data-cart-index="${i}">
@@ -267,6 +277,8 @@ function cartPaint() {
   if (total) total.textContent = cartMoney(cartTotal());
   const tg = box.querySelector(".cart-tg");
   if (tg) tg.href = items.length ? cartTelegramLink() : "#";
+  const go = box.querySelector(".cart-go-link");
+  if (go) go.href = cartBase() + "order/";
 }
 
 function cartOpen() {

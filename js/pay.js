@@ -116,13 +116,16 @@
         <div class="cart-item-side">
           <div class="cart-item-price">${money(sum)}</div>
         </div>`;
+    const base = "../";
+    const img = photo ? (base + photo) : "";
+    const imgWebp = photo ? (base + photo.replace(".jpg", ".webp")) : "";
     return `
     <div class="cart-item">
-      <a class="cart-item-img" href="product/${p.id}">
-        ${photo ? `<picture><source srcset="${photo.replace(".jpg", ".webp")}" type="image/webp"><img src="${photo}" alt="${p.name}" loading="lazy"></picture>` : ""}
+      <a class="cart-item-img" href="${base}product/${p.id}">
+        ${img ? `<picture><source srcset="${imgWebp}" type="image/webp"><img src="${img}" alt="${p.name}" loading="lazy"></picture>` : ""}
       </a>
       <div class="cart-item-info">
-        <a class="cart-item-name" href="product/${p.id}">${p.name}</a>
+        <a class="cart-item-name" href="${base}product/${p.id}">${p.name}</a>
         ${controls}
       </div>
     </div>`;

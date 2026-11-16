@@ -191,8 +191,8 @@ def order_page(s):
   </footer>
 
   <script src="../js/data.js?v=13"></script>
-  <script src="../js/cart.js?v=4"></script>
-  <script src="../js/pay.js?v=3"></script>
+  <script src="../js/cart.js?v=5"></script>
+  <script src="../js/pay.js?v=4"></script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
