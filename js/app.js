@@ -194,7 +194,7 @@ function relatedBlock(p) {
     const ph = COLORS[x.colors[0]]?.hex || "#ddd";
     const img = photo
       ? `<picture><source srcset="${webp(photo)}" type="image/webp">
-         <img src="${photo}" alt="${x.name}" loading="lazy" decoding="async"></picture>`
+         <img src="${photo}" alt="${x.name}" decoding="async"></picture>`
       : "";
     return `<a class="modal-rel-card" href="product/${x.id}">
         <span class="modal-rel-img" style="--ph:${ph}">${img}</span>
@@ -250,9 +250,12 @@ function openModal(id) {
                 <img src="${src}" alt="" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
           ${chart.length ? `
             <div class="chart-box">
-              <button class="chart-tile" type="button" data-chart="${chart[0]}">
-                <img src="${chart[0]}" alt="Таблица размеров">
-                <span class="chart-hint">Таблица размеров — открыть полностью</span>
+              <button class="chart-link" type="button" data-chart="${chart[0]}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>
+                </svg>
+                Таблица размеров — открыть полностью
               </button>
             </div>` : ""}
         </div>
@@ -346,7 +349,7 @@ function openModal(id) {
   }
 
   // таблица размеров открывается отдельно поверх
-  const tile = $("modal-body").querySelector(".chart-tile");
+  const tile = $("modal-body").querySelector(".chart-tile, .chart-link");
   if (tile) {
     tile.onclick = () => openChart(tile.dataset.chart);
   }

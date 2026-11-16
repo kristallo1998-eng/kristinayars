@@ -363,9 +363,17 @@ a { color: inherit; }
 .vA-top { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: start; }
 .vA-top > * { min-width: 0; }
 .vA-photo .modal-img { aspect-ratio: 3/4; max-height: 560px; }
-/* таблица размеров в мини-окне — компактной плиткой под фото */
-.vA-photo .chart-tile img { max-height: 140px; object-fit: cover; object-position: top; }
+/* таблица размеров в мини-окне — компактной кнопкой под фото */
 .vA-photo .chart-box { margin-top: 12px; }
+.chart-link {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: rgba(255,250,244,.05); border: 1px solid var(--line);
+  color: var(--cream); border-radius: 10px; padding: 10px 12px;
+  font-size: 13px; cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.chart-link:hover { border-color: var(--beige); background: rgba(255,250,244,.09); }
+.chart-link svg { flex: 0 0 auto; opacity: .8; }
 .vA-info .modal-name { font-size: 23px; line-height: 1.22; margin: 6px 0 6px; }
 .vA-price { font-size: 24px; font-weight: 700; color: var(--beige); margin-bottom: 14px; }
 /* описание в две колонки — меньше пустого места */
@@ -470,7 +478,16 @@ a { color: inherit; }
   .vA-bar .order-actions { grid-column: 1 / -1; }
   .vA-bar .order-actions .btn { flex: 1; }
   .vA-bar .modal-actions .btn { flex: 1 1 46%; }
-  .modal-rel-row { grid-template-columns: repeat(2, 1fr); }
+  /* похожие модели на телефоне — карусель, чтобы окно не вытягивалось */
+  .modal-rel-row {
+    display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px;
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .modal-rel-row::-webkit-scrollbar { display: none; }
+  .modal-rel-card {
+    flex: 0 0 148px; width: 148px; scroll-snap-align: start;
+  }
 }
 
 /* ССЫЛКА НА СТРАНИЦУ ТОВАРА В КАРТОЧКЕ */
