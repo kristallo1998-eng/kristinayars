@@ -195,7 +195,7 @@ def category_page(cat, products):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=33">
+  <link rel="stylesheet" href="../css/style.css?v=34">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -394,7 +394,7 @@ def faq_page():
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/style.css?v=34">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -521,7 +521,7 @@ def not_found_page(products):
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=33">
+  <link rel="stylesheet" href="/css/style.css?v=34">
 </head>
 <body>
 
@@ -652,6 +652,7 @@ def main():
     urls.append((site("offer/"), now, "monthly", "0.4"))
     urls.append((site("privacy/"), now, "yearly", "0.3"))
     urls.append((site("personal-data/"), now, "yearly", "0.3"))
+    urls.append((site("order/"), now, "monthly", "0.6"))
     urls.append((site("blog/"), now, "weekly", "0.8"))
     articles_file = ROOT / "data" / "articles.json"
     if articles_file.exists():

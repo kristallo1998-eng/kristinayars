@@ -87,7 +87,7 @@
   // Заказ: размер, рост, индивидуальный пошив
   const orderBox = document.getElementById("pdp-order");
   if (orderBox) {
-    orderBox.innerHTML = orderBlockHtml(p, "pdp");
+    orderBox.innerHTML = orderBlockHtml(p, "pdp", false, "../");
     mountOrder(orderBox, p);
   }
 

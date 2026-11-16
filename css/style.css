@@ -830,3 +830,58 @@ a.pcard-img { display: flex; }
 @media (max-width: 760px) {
   .to-top { right: 14px; bottom: 14px; width: 40px; height: 40px; }
 }
+
+/* СТРАНИЦА ОПЛАТЫ /order/ */
+.order-page {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 26px; align-items: start;
+}
+.order-page > * { min-width: 0; }
+.order-page-form {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 18px;
+}
+.order-page-form .sel { display: block; margin-bottom: 14px; }
+.order-page-form .sel span {
+  display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 5px;
+}
+.order-page-form select, .order-page-form input[type="text"] {
+  width: 100%; background: #141312; color: var(--cream);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 15px;
+}
+.order-page-form .order-row { display: flex; gap: 12px; }
+.order-page-form .order-row .sel { flex: 1; }
+.op-total {
+  display: flex; align-items: baseline; gap: 8px; justify-content: space-between;
+  margin: 6px 0 16px; padding: 14px 16px; border-radius: 12px;
+  background: rgba(216,208,189,.08); border: 1px solid var(--line);
+}
+.op-total b { font-size: 22px; color: var(--beige); }
+.op-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.op-actions .btn { flex: 1; text-align: center; }
+.btn-disabled { opacity: .45; pointer-events: none; }
+.pay-box {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 18px;
+}
+.pay-lead { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+.pay-qr { text-align: center; margin-bottom: 16px; }
+.pay-qr img {
+  width: 100%; max-width: 260px; height: auto; display: block;
+  margin: 0 auto; background: #fff; border-radius: 12px; padding: 10px;
+}
+.pay-qr-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.pay-note { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 14px 0 0; }
+@media (max-width: 760px) {
+  .order-page { grid-template-columns: 1fr; }
+  .op-actions .btn { flex: 1 1 100%; }
+}
+
+/* Ссылка «Оплатить заказ» под кнопками заказа */
+.order-pay {
+  display: block; text-align: center; margin-top: 12px; font-size: 14px;
+  color: var(--beige); text-decoration: none;
+  border-bottom: 1px dashed rgba(216,208,189,.45); width: fit-content; margin-left: auto;
+  margin-right: auto;
+}
+.order-pay:hover { border-bottom-color: var(--beige); }

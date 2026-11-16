@@ -41,6 +41,7 @@ SITE_DIRS = [
     "offer",
     "privacy",
     "personal-data",
+    "order",
 ]
 
 
@@ -97,6 +98,7 @@ def main():
         "build_seo.py",
         "build_offer.py",
         "build_legal.py",
+        "build_order.py",
     ):
         print(f"→ {script}")
         r = subprocess.run([sys.executable, str(TOOLS / script)])
