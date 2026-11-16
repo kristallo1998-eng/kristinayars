@@ -736,16 +736,16 @@ a.pcard-img { display: flex; }
 .offer-sec { scroll-margin-top: 76px; }
 .offer-req {
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--card); overflow: hidden;
+  background: var(--card);
 }
 .offer-req > div {
   display: flex; gap: 16px; padding: 11px 20px;
   border-bottom: 1px dashed var(--line);
-  font-size: 15px;
+  font-size: 15px; min-width: 0;
 }
 .offer-req > div:last-child { border-bottom: none; }
 .offer-req span { flex: 0 0 130px; color: var(--muted); }
-.offer-req b { color: var(--cream); font-weight: 400; }
+.offer-req b { color: var(--cream); font-weight: 400; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
 .offer-req a { color: var(--beige); text-decoration: underline; text-underline-offset: 3px; }
 
 /* СТРАНИЦА 404 */
@@ -866,7 +866,7 @@ a.pcard-img { display: flex; }
 .btn-disabled { opacity: .45; pointer-events: none; }
 .pay-box {
   background: var(--card); border: 1px solid var(--line);
-  border-radius: 14px; padding: 18px;
+  border-radius: 14px; padding: 18px; overflow: visible;
 }
 .pay-lead { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
 .pay-qr { text-align: center; margin-bottom: 16px; }
@@ -885,8 +885,10 @@ a.pcard-img { display: flex; }
 .order-pay {
   flex: 1; display: inline-flex; align-items: center; justify-content: center;
   text-align: center; padding: 11px 14px; border-radius: 999px;
-  font-size: 14px; text-decoration: none; font-weight: 600;
+  font-size: 14px; line-height: 1.2; text-decoration: none; font-weight: 600;
+  font-family: inherit;
   background: var(--beige); color: var(--dark); border: 1px solid var(--beige);
+  box-sizing: border-box; min-height: 44px;
 }
 .order-pay:hover { opacity: .88; }
 
@@ -994,8 +996,10 @@ a.pcard-img { display: flex; }
 .order-cart {
   flex: 1; display: inline-flex; align-items: center; justify-content: center;
   text-align: center; padding: 11px 14px; border-radius: 999px;
-  font-size: 14px; text-decoration: none; cursor: pointer;
+  font-size: 14px; line-height: 1.2; font-weight: 600; font-family: inherit;
+  text-decoration: none; cursor: pointer;
   border: 1px solid var(--line); background: rgba(255,250,244,.06); color: var(--cream);
+  box-sizing: border-box; min-height: 44px; appearance: none; -webkit-appearance: none;
 }
 .order-cart:hover { border-color: var(--beige); color: var(--beige); }
 @media (max-width: 760px) {

@@ -412,7 +412,7 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=38">
+  <link rel="stylesheet" href="../css/style.css?v=39">
 </head>
 <body>
 

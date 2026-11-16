@@ -545,7 +545,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=38">
+  <link rel="stylesheet" href="../css/style.css?v=39">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
