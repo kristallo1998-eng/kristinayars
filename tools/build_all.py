@@ -31,7 +31,17 @@ SITE_FILES = [
 ]
 # файлы подтверждения прав в вебмастерах (по коду из панели)
 VERIFY_FILES = sorted(ROOT.glob("google*.html"))
-SITE_DIRS = ["js", "css", "images", "product", "category", "blog", "offer"]
+SITE_DIRS = [
+    "js",
+    "css",
+    "images",
+    "product",
+    "category",
+    "blog",
+    "offer",
+    "privacy",
+    "personal-data",
+]
 
 
 def collect(out: Path):
@@ -85,6 +95,7 @@ def main():
         "build_blog.py",
         "build_seo.py",
         "build_offer.py",
+        "build_legal.py",
     ):
         print(f"→ {script}")
         r = subprocess.run([sys.executable, str(TOOLS / script)])

@@ -650,6 +650,8 @@ def main():
     urls.append((site("materials"), now, "monthly", "0.7"))
     urls.append((site("sizes"), now, "monthly", "0.7"))
     urls.append((site("offer/"), now, "monthly", "0.4"))
+    urls.append((site("privacy/"), now, "yearly", "0.3"))
+    urls.append((site("personal-data/"), now, "yearly", "0.3"))
     urls.append((site("blog/"), now, "weekly", "0.8"))
     articles_file = ROOT / "data" / "articles.json"
     if articles_file.exists():
