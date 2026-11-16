@@ -234,9 +234,9 @@ def category_page(cat, products):
 
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
-    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
-       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="../#catalog">Каталог</a> ·
       <a href="../blog/">Блог</a> ·
@@ -247,7 +247,7 @@ def category_page(cat, products):
 
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/data.js?v=13"></script>
-  <script src="../js/cart.js?v=5"></script>
+  <script src="../js/cart.js?v=6"></script>
   <script src="../js/analytics.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
   <script>
@@ -428,9 +428,9 @@ def faq_page():
 
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
-    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
-       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="/#catalog">Каталог</a> ·
       <a href="/blog/">Блог</a> ·
@@ -547,7 +547,7 @@ def not_found_page(products):
       </form>
       <div class="modal-actions">
         <a class="btn" href="/#catalog">В каталог</a>
-        <a class="btn btn-outline" href="https://vk.com/kristinayars" target="_blank" rel="noopener">Написать в VK</a>
+        <a class="btn btn-outline" href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">Написать в VK</a>
       </div>
     </section>
 
@@ -568,10 +568,10 @@ def not_found_page(products):
 
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
-    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> ·
-       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> ·
-       <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
+       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
+       <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> ·
+       <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="/#catalog">Каталог</a> ·
       <a href="/blog/">Блог</a> ·

@@ -395,7 +395,7 @@ def cta_block(p, page_url):
     top = ['<a class="btn" href="../#catalog">Все товары</a>']
     if p["url"]:
         top.append(
-            f'<a class="btn btn-outline" target="_blank" rel="noopener" '
+            f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" '
             f'href="{esc(p["url"])}">Карточка в VK</a>'
         )
     top.append(
@@ -407,13 +407,13 @@ def cta_block(p, page_url):
     bottom = []
     if p.get("pin"):
         bottom.append(
-            f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" rel="noopener">'
+            f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" rel="noopener noreferrer">'
             + PIN_SVG
             + " Смотреть в Pinterest</a>"
         )
     bottom.append(
         f'<a class="btn btn-outline" id="pdp-pin-save" href="{pin_url}" target="_blank" '
-        'rel="noopener">' + PIN_SVG + " Сохранить в Pinterest</a>"
+        'rel="noopener noreferrer">' + PIN_SVG + " Сохранить в Pinterest</a>"
     )
 
     # ширина в сетке из 6 колонок: 3 кнопки → по 2, 2 кнопки → по 3
@@ -492,11 +492,11 @@ def product_page(p, title=None, meta_desc=None, related=None):
     if p.get("pin"):
         pin_card = (
             f'<a class="btn btn-outline" href="{p["pin"]}" target="_blank" '
-            f'rel="noopener">Смотреть в Pinterest</a>'
+            f'rel="noopener noreferrer">Смотреть в Pinterest</a>'
         )
     vk_card = ""
     if p["url"]:
-        vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener" href="{esc(p["url"])}">Карточка в VK</a>'
+        vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="{esc(p["url"])}">Карточка в VK</a>'
 
     cat_links = " · ".join(
         f'<a href="../category/{c}">{esc(CATS[c])}</a>' for c in CATS
@@ -614,7 +614,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
 
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
-    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener">Pinterest</a></p>
+    <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> · <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">Категории: {cat_links} · <a href="../blog/">Блог</a> · <a href="../faq">Вопросы и ответы</a></p>
   </footer>
 
@@ -622,7 +622,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=2"></script>
   <script src="../js/data.js?v=13"></script>
-  <script src="../js/cart.js?v=5"></script>
+  <script src="../js/cart.js?v=6"></script>
   <script src="../js/order.js?v=7"></script>
   <script src="../js/chart.js?v=1"></script>
   <script src="../js/product.js?v=9"></script>

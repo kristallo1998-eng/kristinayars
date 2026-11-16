@@ -25,6 +25,7 @@ SITE_FILES = [
     "rss.xml",
     "robots.txt",
     "sitemap.xml",
+    "_headers",
     "site.webmanifest",
     "pinterest-catalog.csv",
     "pinterest-catalog.tsv",

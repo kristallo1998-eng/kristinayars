@@ -24,10 +24,17 @@
   const HEIGHTS = [];
   for (let h = 152; h <= 190; h += 2) HEIGHTS.push(h);
 
+  const escHtml = (v) => String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const normSize = (v) => (SIZES.map(String).indexOf(String(v)) >= 0 ? String(v) : "");
+  const normHeight = (v) => (HEIGHTS.map(String).indexOf(String(v)) >= 0 ? String(v) : "");
+  const normQty = (v) => { const n = parseInt(v, 10); return (n >= 1 && n <= 99) ? n : 1; };
+
   const params = new URLSearchParams(location.search);
   const singleId = params.get("id");
-  const singleSize = params.get("size") || "";
-  const singleHeight = params.get("height") || "";
+  const singleSize = normSize(params.get("size") || "");
+  const singleHeight = normHeight(params.get("height") || "");
   const singleMt = params.get("mt") === "1";
 
   let single = null;
@@ -37,12 +44,12 @@
 
   function cartItems() {
     return cart().map((x) => ({
-      id: x.id,
-      size: x.size || "",
-      height: x.height || "",
-      custom: !!x.custom,
-      qty: x.qty || 1,
-    }));
+      id: Number(x && x.id),
+      size: normSize(x && x.size),
+      height: normHeight(x && x.height),
+      custom: !!(x && x.custom),
+      qty: normQty(x && x.qty),
+    })).filter((x) => x.id);
   }
 
   function priceOf(id) {
@@ -109,8 +116,8 @@
         </div>`
       : `
         <div class="cart-item-opts">
-          ${it.size ? `<span class="op-chip">Размер ${it.size}</span>` : ""}
-          ${it.height ? `<span class="op-chip">Рост ${it.height} см</span>` : ""}
+          ${it.size ? `<span class="op-chip">Размер ${escHtml(it.size)}</span>` : ""}
+          ${it.height ? `<span class="op-chip">Рост ${escHtml(it.height)} см</span>` : ""}
           ${it.custom ? `<span class="op-chip">Индивидуальный пошив</span>` : ""}
         </div>
         <div class="cart-item-side">

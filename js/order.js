@@ -69,8 +69,8 @@ function orderBlockHtml(p, uid, shortTg, base) {
         <span>Индивидуальный пошив по моим меркам (+2 000 ₽)</span>
       </label>
       <div class="order-actions">
-        <a class="btn o-vk" target="_blank" rel="noopener"><span class="lbl-full">Написать в VK</span><span class="lbl-short">VK</span></a>
-        <a class="btn btn-outline o-tg" target="_blank" rel="noopener"><span class="lbl-full">${shortTg ? "Telegram" : "Написать в Telegram"}</span><span class="lbl-short">Telegram</span></a>
+        <a class="btn o-vk" target="_blank" rel="noopener noreferrer"><span class="lbl-full">Написать в VK</span><span class="lbl-short">VK</span></a>
+        <a class="btn btn-outline o-tg" target="_blank" rel="noopener noreferrer"><span class="lbl-full">${shortTg ? "Telegram" : "Написать в Telegram"}</span><span class="lbl-short">Telegram</span></a>
       </div>
       <div class="order-pay-row">
         <a class="order-pay" href="${base || ""}order/?id=${p.id}" data-order-pay>Оплатить</a>

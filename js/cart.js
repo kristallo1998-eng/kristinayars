@@ -13,6 +13,14 @@ function cartBase() {
   } catch (e) { return ""; }
 }
 
+const CART_SIZES = [];
+for (let s = 38; s <= 58; s += 2) CART_SIZES.push(String(s));
+const CART_HEIGHTS = [];
+for (let h = 152; h <= 190; h += 2) CART_HEIGHTS.push(String(h));
+const cartNormSize = (v) => (CART_SIZES.indexOf(String(v)) >= 0 ? String(v) : "");
+const cartNormHeight = (v) => (CART_HEIGHTS.indexOf(String(v)) >= 0 ? String(v) : "");
+const cartNormQty = (v) => { const n = parseInt(v, 10); return (n >= 1 && n <= 99) ? n : 1; };
+
 function cartLoad() {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -33,23 +41,25 @@ function cartSave(items) {
 /* Позиция: {id, size, height, custom} */
 function cartAdd(item) {
   const items = cartLoad();
+  const norm = {
+    id: Number(item && item.id),
+    size: cartNormSize(item && item.size),
+    height: cartNormHeight(item && item.height),
+    custom: !!(item && item.custom),
+    qty: cartNormQty(item && item.qty),
+  };
+  if (!norm.id) return;
   const same = items.find(
     (x) =>
-      x.id === item.id &&
-      (x.size || "") === (item.size || "") &&
-      (x.height || "") === (item.height || "") &&
-      !!x.custom === !!item.custom
+      Number(x.id) === norm.id &&
+      cartNormSize(x.size) === norm.size &&
+      cartNormHeight(x.height) === norm.height &&
+      !!x.custom === norm.custom
   );
   if (same) {
-    same.qty = (same.qty || 1) + 1;
+    same.qty = Math.min(99, cartNormQty(same.qty) + norm.qty);
   } else {
-    items.push({
-      id: item.id,
-      size: item.size || "",
-      height: item.height || "",
-      custom: !!item.custom,
-      qty: 1,
-    });
+    items.push(norm);
   }
   cartSave(items);
   cartOpen();
@@ -69,14 +79,14 @@ function cartSet(i, patch) {
 }
 
 function cartCount() {
-  return cartLoad().reduce((n, x) => n + (x.qty || 1), 0);
+  return cartLoad().reduce((n, x) => n + cartNormQty(x.qty), 0);
 }
 
 function cartTotal() {
   return cartLoad().reduce((sum, x) => {
-    const p = PRODUCTS.find((y) => y.id === x.id);
+    const p = PRODUCTS.find((y) => Number(y.id) === Number(x.id));
     if (!p) return sum;
-    return sum + (p.price + (x.custom ? 2000 : 0)) * (x.qty || 1);
+    return sum + (p.price + (x.custom ? 2000 : 0)) * cartNormQty(x.qty);
   }, 0);
 }
 
@@ -88,13 +98,17 @@ function cartText() {
   const items = cartLoad();
   const lines = ["Заказ KRISTINAYARS", ""];
   items.forEach((x, i) => {
-    const p = PRODUCTS.find((y) => y.id === x.id);
+    const p = PRODUCTS.find((y) => Number(y.id) === Number(x.id));
     if (!p) return;
+    const size = cartNormSize(x.size);
+    const height = cartNormHeight(x.height);
+    const custom = !!x.custom;
+    const qty = cartNormQty(x.qty);
     lines.push(`${i + 1}. ${p.name} (арт. ${p.id})`);
-    if (x.size) lines.push(`   Размер: ${x.size}`);
-    if (x.height) lines.push(`   Рост: ${x.height} см`);
-    if (x.custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
-    if ((x.qty || 1) > 1) lines.push(`   Количество: ${x.qty}`);
+    if (size) lines.push(`   Размер: ${size}`);
+    if (height) lines.push(`   Рост: ${height} см`);
+    if (custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
+    if (qty > 1) lines.push(`   Количество: ${qty}`);
   });
   lines.push("", `Итого к оплате: ${cartMoney(cartTotal())}`);
   return lines.join("\n");
@@ -138,7 +152,7 @@ function cartShell() {
           <div class="cart-total">Итого: <b class="cart-total-sum">0 ₽</b></div>
           <div class="cart-actions">
             <a class="btn cart-go cart-go-link" href="${CART_URL}">Оформить и оплатить</a>
-            <a class="btn btn-outline cart-tg" target="_blank" rel="noopener">Заказ в Telegram</a>
+            <a class="btn btn-outline cart-tg" target="_blank" rel="noopener noreferrer">Заказ в Telegram</a>
           </div>
           <p class="order-hint">Оплата — по QR через СБП или переводом на счёт. Реквизиты и QR — на странице оплаты.</p>
         </div>
@@ -221,20 +235,24 @@ function cartPaint() {
   } else {
     list.innerHTML = items
       .map((x, i) => {
-        const p = PRODUCTS.find((y) => y.id === x.id);
+        const p = PRODUCTS.find((y) => Number(y.id) === Number(x.id));
         if (!p) return "";
         const photo = (p.photos || [])[0] || "";
         const base = cartBase();
-        const sum = (p.price + (x.custom ? 2000 : 0)) * (x.qty || 1);
+        const size = cartNormSize(x.size);
+        const height = cartNormHeight(x.height);
+        const custom = !!x.custom;
+        const qty = cartNormQty(x.qty);
+        const sum = (p.price + (custom ? 2000 : 0)) * qty;
         const sizes = [];
         for (let s = 38; s <= 58; s += 2)
           sizes.push(
-            `<option value="${s}"${String(x.size) === String(s) ? " selected" : ""}>${s}</option>`
+            `<option value="${s}"${size === String(s) ? " selected" : ""}>${s}</option>`
           );
         const heights = [];
         for (let h = 152; h <= 190; h += 2)
           heights.push(
-            `<option value="${h}"${String(x.height) === String(h) ? " selected" : ""}>${h} см</option>`
+            `<option value="${h}"${height === String(h) ? " selected" : ""}>${h} см</option>`
           );
         return `
       <div class="cart-item">
@@ -256,7 +274,7 @@ function cartPaint() {
             </label>
           </div>
           <label class="order-check cart-custom">
-            <input type="checkbox" data-cart-field="custom" data-cart-index="${i}"${x.custom ? " checked" : ""}>
+            <input type="checkbox" data-cart-field="custom" data-cart-index="${i}"${custom ? " checked" : ""}>
             <span>Индивидуальный пошив (+2 000 ₽)</span>
           </label>
         </div>
@@ -264,7 +282,7 @@ function cartPaint() {
           <div class="cart-item-price">${cartMoney(sum)}</div>
           <div class="cart-item-qty">
             <button type="button" data-cart-qty="-" data-cart-index="${i}" aria-label="Меньше">−</button>
-            <span>${x.qty || 1}</span>
+            <span>${qty}</span>
             <button type="button" data-cart-qty="+" data-cart-index="${i}" aria-label="Больше">+</button>
           </div>
           <button type="button" class="cart-item-del" data-cart-remove="${i}">Убрать</button>

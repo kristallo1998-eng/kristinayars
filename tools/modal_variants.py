@@ -178,8 +178,8 @@ def order_block(compact=False):
             <input type="checkbox" class="o-mt"><span>Индивидуальный пошив по моим меркам (+2 000 ₽)</span>
           </label>
           <div class="order-actions">
-            <a class="btn o-vk" target="_blank" rel="noopener">Написать в VK</a>
-            <a class="btn btn-outline o-tg" target="_blank" rel="noopener">Написать в Telegram</a>
+            <a class="btn o-vk" target="_blank" rel="noopener noreferrer">Написать в VK</a>
+            <a class="btn btn-outline o-tg" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
           </div>
           <p class="order-hint">Цвет и наличие уточним в сообщении. Изготовление 2–3 дня.</p>
         </div>"""
@@ -210,8 +210,8 @@ def related_block(items, cls="modal-rel", count=5):
 def secondary_actions():
     return """
         <div class="modal-actions">
-          <a class="btn btn-outline" target="_blank" rel="noopener" href="#">Карточка в VK</a>
-          <a class="btn btn-outline" target="_blank" rel="noopener" href="#">{pin} Смотреть в Pinterest</a>
+          <a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="#">Карточка в VK</a>
+          <a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="#">{pin} Смотреть в Pinterest</a>
           <a class="btn btn-outline" href="#">Страница товара</a>
         </div>""".replace("{pin}", PIN_LOGO)
 
@@ -252,8 +252,8 @@ def variant_a(items, p):
             <input type="checkbox" class="o-mt"><span>Индивидуальный пошив по моим меркам (+2 000 ₽)</span>
           </label>
           <div class="vA-bar-cta">
-            <a class="btn o-vk" target="_blank" rel="noopener">Написать в VK</a>
-            <a class="btn btn-outline o-tg" target="_blank" rel="noopener">Telegram</a>
+            <a class="btn o-vk" target="_blank" rel="noopener noreferrer">Написать в VK</a>
+            <a class="btn btn-outline o-tg" target="_blank" rel="noopener noreferrer">Telegram</a>
           </div>
         </div>
         {secondary_actions()}
@@ -306,8 +306,8 @@ def variant_c(items, p):
             <div>Изготовление: 2–3 дня</div>
           </div>
           <div class="order-actions">
-            <a class="btn o-vk" target="_blank" rel="noopener">Написать в VK</a>
-            <a class="btn btn-outline o-tg" target="_blank" rel="noopener">Telegram</a>
+            <a class="btn o-vk" target="_blank" rel="noopener noreferrer">Написать в VK</a>
+            <a class="btn btn-outline o-tg" target="_blank" rel="noopener noreferrer">Telegram</a>
           </div>
         </div>
       </div>

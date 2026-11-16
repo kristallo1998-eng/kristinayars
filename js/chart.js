@@ -19,7 +19,7 @@ function openChart(src) {
     <div class="chart-window">
       <button class="modal-x" data-chart-close aria-label="Закрыть">✕</button>
       <img src="${src}" alt="Таблица размеров">
-      <a class="btn" href="${src}" target="_blank" rel="noopener">Открыть в новой вкладке</a>
+      <a class="btn" href="${src}" target="_blank" rel="noopener noreferrer">Открыть в новой вкладке</a>
     </div>`;
   box.hidden = false;
   for (const el of box.querySelectorAll("[data-chart-close]")) el.onclick = closeChart;
