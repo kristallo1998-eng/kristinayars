@@ -90,6 +90,7 @@ def main():
     for script in (
         "build_data.py",
         "build_pages.py",
+        "build_home.py",
         "build_pinterest_feed.py",
         "build_og.py",
         "build_blog.py",

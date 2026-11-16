@@ -194,6 +194,50 @@ def _cut(name, limit):
     return " ".join(words).rstrip(" ,—-–")
 
 
+# Согласование пола с названием: «Женский спортивный костюм…», «Мужское худи…»
+# Форма прилагательного подбирается по первому существительному названия.
+_GENDER_FORMS = {
+    "костюм": ("Мужской", "Женский"),
+    "костюма": ("Мужской", "Женский"),
+    "штаны": ("Мужские", "Женские"),
+    "худи": ("Мужское", "Женское"),
+    "свитшот": ("Мужской", "Женский"),
+    "свитшотом": ("Мужской", "Женский"),
+    "пальто": ("Мужское", "Женское"),
+    "бабочка": ("Мужская", "Женская"),
+    "жакет": ("Мужской", "Женский"),
+    "брюки": ("Мужские", "Женские"),
+    "юбка": ("Мужская", "Женская"),
+    "футболка": ("Мужская", "Женская"),
+    "куртка": ("Мужская", "Женская"),
+    "галстук": ("Мужской", "Женский"),
+}
+
+_PREPS = {"с", "из", "по", "и", "в", "на", "для", "к"}
+
+
+def gender_prefix(name: str, gender: str) -> str:
+    """Прилагательное пола перед названием («Женский спортивный костюм»)."""
+    if gender not in ("m", "f"):
+        return ""
+    base = name.split(" — ")[0].lower()
+    for w in base.split():
+        if w in _GENDER_FORMS:
+            male, female = _GENDER_FORMS[w]
+            word = male if gender == "m" else female
+            return word[0].upper() + word[1:] + " "
+    return ""
+
+
+def short_name(name: str, words: int = 2) -> str:
+    """Первые N слов названия без висящих предлогов."""
+    parts = name.split(" — ")[0].split()
+    out = parts[:words]
+    while len(out) > 1 and out[-1].lower() in _PREPS:
+        out.pop()
+    return " ".join(out)
+
+
 def product_meta(products):
     """Уникальные title и description для каждого товара.
 
@@ -212,9 +256,25 @@ def product_meta(products):
         if len(short) < 12:
             short = name
 
+        # пол (мужской/женский) — отдельный коммерческий запрос.
+        # Для аксессуаров пол не подставляем («галстук — бабочка мужской» — неграмотно)
+        low = name.lower()
+        g_pref = ""
+        if p["cat"] != "acc" and "мужск" not in low and "женск" not in low:
+            g_pref = gender_prefix(name, p["gender"])
+        # после префикса первое слово — строчными («Женский спортивный костюм»)
+        def with_pref(base: str) -> str:
+            if not g_pref:
+                return base
+            return g_pref + base[0].lower() + base[1:]
+
+        short_g = with_pref(short)
+        name_g = with_pref(name)
+        tiny_g = with_pref(short_name(name, 2))
+
         # --- title: подбираем вариант, который уникален и укладывается в 70
         variants = []
-        for base in (name, short):
+        for base in (name_g, short_g, tiny_g):
             variants.append(f"{base}, {color}{SUFFIX}" if color else f"{base}{SUFFIX}")
             variants.append(
                 f"{base}, {price}, {color}{SUFFIX}"
@@ -242,17 +302,23 @@ def product_meta(products):
         used_t.add(t)
 
         # --- description
+        # короткое имя + цвет гарантированно попадают в сниппет:
+        # длинное название оставляем в title, здесь — суть и коммерческие ключи
         head = (
-            f"{name}, {color} — {price}. {cat}."
+            f"{short_g}, {color} — {price}. {cat}."
             if color
-            else f"{name} — {price}. {cat}."
+            else f"{short_g} — {price}. {cat}."
         )
-        tail_d = " Авторский пошив KRISTINAYARS в Санкт-Петербурге."
+        tail_d = " Купить в Санкт-Петербурге: пошив по индивидуальным меркам." 
         d = _fit(head, tail_d, 160)
         if len(d) < 70:
-            d = f"{name} — {price}. {tail_d.strip()}"
+            d = f"{short_g} — {price}. {tail_d.strip()}"
         if d in used_d:
-            d = _fit(f"{name}, {color}, арт. {p['id']}", f" — {price}.{tail_d}", 160)
+            d = _fit(
+                f"{short_g}, {color}, арт. {p['id']}",
+                f" — {price}.{tail_d}",
+                160,
+            )
         used_d.add(d)
 
         titles[p["id"]] = t
@@ -396,7 +462,8 @@ def product_page(p, title=None, meta_desc=None, related=None):
             '<div class="thumbs">'
             + "".join(
                 f'<picture><source srcset="../{src.replace(".jpg", ".webp")}" type="image/webp">'
-                f'<img src="../{src}" alt="" width="{image_size(src)[0]}" height="{image_size(src)[1]}" '
+                f'<img src="../{src}" alt="{esc(p["name"])} — фото {i + 1}" '
+                f'width="{image_size(src)[0]}" height="{image_size(src)[1]}" '
                 f'data-src="../{src}" class="{"active" if i == 0 else ""}"></picture>'
                 for i, src in enumerate(photos)
             )

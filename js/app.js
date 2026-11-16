@@ -247,7 +247,7 @@ function openModal(id) {
           </div>
           ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
               `<picture><source srcset="${webp(src)}" type="image/webp">
-                <img src="${src}" alt="" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
+                <img src="${src}" alt="${p.name} — фото ${i + 1}" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
           ${chart.length ? `
             <div class="chart-box">
               <button class="chart-link" type="button" data-chart="${chart[0]}">
