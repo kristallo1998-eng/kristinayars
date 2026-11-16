@@ -545,7 +545,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=34">
+  <link rel="stylesheet" href="../css/style.css?v=35">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
@@ -621,9 +621,11 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=2"></script>
-  <script src="../js/order.js?v=4"></script>
+  <script src="../js/data.js?v=13"></script>
+  <script src="../js/cart.js?v=3"></script>
+  <script src="../js/order.js?v=5"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=8"></script>
+  <script src="../js/product.js?v=9"></script>
   <script src="../js/ui.js?v=2"></script>
 </body>
 </html>

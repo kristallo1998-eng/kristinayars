@@ -1,105 +1,228 @@
-/* Страница оплаты /order/: выбор модели, расчёт суммы, отправка заказа */
+/* Страница оплаты /order/: позиции (корзина или один товар из ?id=),
+   расчёт суммы, отправка заказа в Telegram или VK. */
 
 (function () {
-  const model = document.getElementById("op-model");
-  const size = document.getElementById("op-size");
-  const height = document.getElementById("op-height");
+  const cart = (typeof cartLoad === "function") ? cartLoad : () => [];
+  const money = (v) => v.toLocaleString("ru-RU") + " ₽";
+
+  const itemsBox = document.getElementById("op-items");
+  const contactsBox = document.getElementById("op-contacts");
+  const sumEl = document.getElementById("op-sum");
+  const tg = document.getElementById("op-send-tg");
+  const vk = document.getElementById("op-send-vk");
+  const modelSel = document.getElementById("op-model");
+  const sizeSel = document.getElementById("op-size");
+  const heightSel = document.getElementById("op-height");
+  const custom = document.getElementById("op-custom");
   const name = document.getElementById("op-name");
   const contact = document.getElementById("op-contact");
   const city = document.getElementById("op-city");
-  const custom = document.getElementById("op-custom");
-  const sum = document.getElementById("op-sum");
-  const tg = document.getElementById("op-send-tg");
-  const vk = document.getElementById("op-send-vk");
-  if (!model || typeof PRODUCTS === "undefined") return;
+  if (!itemsBox) return;
 
   const SIZES = [];
   for (let s = 38; s <= 58; s += 2) SIZES.push(s);
   const HEIGHTS = [];
   for (let h = 152; h <= 190; h += 2) HEIGHTS.push(h);
 
-  function fill(sel, values, placeholder, withUnit) {
-    sel.innerHTML =
-      `<option value="">${placeholder}</option>` +
-      values
-        .map(
-          (v) =>
-            `<option value="${v}">${v}${withUnit ? " " + withUnit : ""}</option>`
-        )
-        .join("");
-  }
-  fill(size, SIZES, "Не выбран");
-  fill(height, HEIGHTS, "Не выбран", "см");
-
-  // модели с ценами
-  model.innerHTML =
-    `<option value="">Выберите модель</option>` +
-    PRODUCTS.map(
-      (p) =>
-        `<option value="${p.id}">${p.name} — ${p.price.toLocaleString("ru-RU")} ₽</option>`
-    ).join("");
-
-  // предзаполнение из ?id=
   const params = new URLSearchParams(location.search);
-  const pre = params.get("id");
-  if (pre && PRODUCTS.some((p) => String(p.id) === pre)) model.value = pre;
+  const singleId = params.get("id");
+  const singleSize = params.get("size") || "";
+  const singleHeight = params.get("height") || "";
+  const singleMt = params.get("mt") === "1";
 
-  const price = () => {
-    const p = PRODUCTS.find((x) => String(x.id) === model.value);
+  let single = null;
+  if (singleId && typeof PRODUCTS !== "undefined") {
+    single = PRODUCTS.find((p) => String(p.id) === String(singleId)) || null;
+  }
+
+  function cartItems() {
+    return cart().map((x) => ({
+      id: x.id,
+      size: x.size || "",
+      height: x.height || "",
+      custom: !!x.custom,
+      qty: x.qty || 1,
+    }));
+  }
+
+  function priceOf(id) {
+    const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).find((x) => x.id === id);
     return p ? p.price : 0;
-  };
-
-  const total = () => price() + (custom.checked ? 2000 : 0);
-
-  function fmt(v) {
-    return v.toLocaleString("ru-RU") + " ₽";
   }
 
-  function render() {
-    sum.textContent = price() ? fmt(total()) : "—";
-    const ok = price() > 0;
-    tg.href = ok ? tgLink() : "#";
-    vk.href = ok ? vkLink() : "#";
-    tg.classList.toggle("btn-disabled", !ok);
-    vk.classList.toggle("btn-disabled", !ok);
+  function itemSum(it) {
+    return (priceOf(it.id) + (it.custom ? 2000 : 0)) * it.qty;
   }
 
-  function orderText() {
-    const p = PRODUCTS.find((x) => String(x.id) === model.value);
-    const lines = [
-      "Заказ KRISTINAYARS",
-      p ? `Модель: ${p.name} (арт. ${p.id})` : "",
-      size.value ? `Размер: ${size.value}` : "",
-      height.value ? `Рост: ${height.value} см` : "",
-      name.value.trim() ? `Имя: ${name.value.trim()}` : "",
-      contact.value.trim() ? `Контакт: ${contact.value.trim()}` : "",
-      city.value.trim() ? `Доставка: ${city.value.trim()}` : "",
-      custom.checked ? "Индивидуальный пошив по моим меркам (+2 000 ₽)" : "",
-      `Сумма к оплате: ${fmt(total())}`,
-    ].filter(Boolean);
+  /* ---------- единый список позиций ---------- */
+  function currentItems() {
+    const fromCart = cartItems();
+    if (fromCart.length) return fromCart;
+    if (single) {
+      return [{
+        id: single.id,
+        size: singleSize,
+        height: singleHeight,
+        custom: singleMt,
+        qty: 1,
+      }];
+    }
+    return [];
+  }
+
+  function optsSelect(it, i, key, values, unit, placeholder) {
+    const opts = [`<option value="">${placeholder}</option>`]
+      .concat(
+        values.map(
+          (v) =>
+            `<option value="${v}"${String(it[key]) === String(v) ? " selected" : ""}>${v}${unit || ""}</option>`
+        )
+      )
+      .join("");
+    return `<label class="sel"><span>${unit === " см" ? "Рост, см" : "Размер"}</span>
+      <select data-order-item="${i}" data-item-field="${key}">${opts}</select></label>`;
+  }
+
+  function itemCard(it, i, editable) {
+    const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).find((x) => x.id === it.id);
+    if (!p) return "";
+    const photo = (p.photos || [])[0] || "";
+    const sum = itemSum(it);
+    const controls = editable
+      ? `
+        <div class="cart-item-opts">
+          ${optsSelect(it, i, "size", SIZES, "", "Не выбран")}
+          ${optsSelect(it, i, "height", HEIGHTS, " см", "Не выбран")}
+        </div>
+        <label class="order-check cart-custom">
+          <input type="checkbox" data-order-item="${i}" data-item-field="custom"${it.custom ? " checked" : ""}>
+          <span>Индивидуальный пошив (+2 000 ₽)</span>
+        </label>
+        <div class="cart-item-side">
+          <div class="cart-item-price">${money(sum)}</div>
+          <div class="cart-item-qty">
+            <button type="button" data-item-qty="${i}" data-qty="-" aria-label="Меньше">−</button>
+            <span>${it.qty}</span>
+            <button type="button" data-item-qty="${i}" data-qty="+" aria-label="Больше">+</button>
+          </div>
+          <button type="button" class="cart-item-del" data-item-remove="${i}">Убрать</button>
+        </div>`
+      : `
+        <div class="cart-item-opts">
+          ${it.size ? `<span class="op-chip">Размер ${it.size}</span>` : ""}
+          ${it.height ? `<span class="op-chip">Рост ${it.height} см</span>` : ""}
+          ${it.custom ? `<span class="op-chip">Индивидуальный пошив</span>` : ""}
+        </div>
+        <div class="cart-item-side">
+          <div class="cart-item-price">${money(sum)}</div>
+        </div>`;
+    return `
+    <div class="cart-item">
+      <a class="cart-item-img" href="product/${p.id}">
+        ${photo ? `<picture><source srcset="${photo.replace(".jpg", ".webp")}" type="image/webp"><img src="${photo}" alt="${p.name}" loading="lazy"></picture>` : ""}
+      </a>
+      <div class="cart-item-info">
+        <a class="cart-item-name" href="product/${p.id}">${p.name}</a>
+        ${controls}
+      </div>
+    </div>`;
+  }
+
+  function orderText(items) {
+    const lines = ["Заказ KRISTINAYARS", ""];
+    items.forEach((it, i) => {
+      const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).find((x) => x.id === it.id);
+      if (!p) return;
+      lines.push(`${i + 1}. ${p.name} (арт. ${p.id})`);
+      if (it.size) lines.push(`   Размер: ${it.size}`);
+      if (it.height) lines.push(`   Рост: ${it.height} см`);
+      if (it.custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
+      if (it.qty > 1) lines.push(`   Количество: ${it.qty}`);
+    });
+    if (name.value.trim()) lines.push(`Имя: ${name.value.trim()}`);
+    if (contact.value.trim()) lines.push(`Контакт: ${contact.value.trim()}`);
+    if (city.value.trim()) lines.push(`Доставка: ${city.value.trim()}`);
+    lines.push("", `Итого к оплате: ${money(total())}`);
     return lines.join("\n");
   }
 
-  function tgLink() {
-    return (
-      "https://t.me/share/url?url=" +
-      encodeURIComponent("https://www.kristinayars.ru/order/") +
-      "&text=" +
-      encodeURIComponent(orderText())
-    );
-  }
-  function vkLink() {
-    return (
-      "https://vk.com/share.php?url=" +
-      encodeURIComponent("https://www.kristinayars.ru/order/") +
-      "&title=" +
-      encodeURIComponent(orderText())
-    );
+  function total() {
+    const items = currentItems();
+    return items.reduce((sum, it) => sum + itemSum(it), 0);
   }
 
-  [model, size, height, name, contact, city, custom].forEach((el) => {
-    el.addEventListener("input", render);
-    el.addEventListener("change", render);
+  function shareLink(kind) {
+    const url = "https://www.kristinayars.ru/order/";
+    const text = orderText(currentItems());
+    return kind === "tg"
+      ? "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text)
+      : "https://vk.com/share.php?url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(text);
+  }
+
+  const clearBtn = document.getElementById("op-clear");
+
+  function paint() {
+    const items = currentItems();
+    const fromCart = cartItems().length > 0;
+    if (clearBtn) clearBtn.hidden = !fromCart;
+    if (!items.length) {
+      itemsBox.innerHTML =
+        '<p class="cart-empty">В корзине пусто — выберите модель в каталоге и нажмите «В корзину».</p>';
+    } else {
+      itemsBox.innerHTML = `<div class="cart-list">${items
+        .map((it, i) => itemCard(it, i, true))
+        .join("")}</div>`;
+    }
+    sumEl.textContent = items.length ? money(total()) : "—";
+    tg.href = items.length ? shareLink("tg") : "#";
+    vk.href = items.length ? shareLink("vk") : "#";
+    tg.classList.toggle("btn-disabled", !items.length);
+    vk.classList.toggle("btn-disabled", !items.length);
+  }
+
+  /* редактирование позиции корзины прямо на странице */
+  itemsBox.addEventListener("change", (e) => {
+    const el = e.target.closest("[data-item-field]");
+    if (!el || typeof cartSet !== "function") return;
+    const i = Number(el.dataset.orderItem);
+    const field = el.dataset.itemField;
+    const patch = field === "custom" ? { custom: el.checked } : { [field]: el.value };
+    cartSet(i, patch);
+    paint();
   });
-  render();
+  itemsBox.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-item-remove]");
+    if (rm) {
+      if (typeof cartRemove === "function") cartRemove(Number(rm.dataset.itemRemove));
+      paint();
+      return;
+    }
+    const q = e.target.closest("[data-item-qty]");
+    if (q) {
+      const i = Number(q.dataset.itemQty);
+      const arr = cart();
+      const it = arr[i];
+      if (!it) return;
+      it.qty = (it.qty || 1) + (q.dataset.qty === "+" ? 1 : -1);
+      if (it.qty < 1) arr.splice(i, 1);
+      if (typeof cartSave === "function") cartSave(arr);
+      paint();
+    }
+  });
+
+  [name, contact, city].forEach((el) => {
+    el.addEventListener("input", () => {
+      tg.href = shareLink("tg");
+      vk.href = shareLink("vk");
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      if (typeof cartSave === "function") cartSave([]);
+      paint();
+    });
+  }
+
+  paint();
 })();

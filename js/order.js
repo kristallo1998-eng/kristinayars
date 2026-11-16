@@ -72,13 +72,17 @@ function orderBlockHtml(p, uid, shortTg, base) {
         <a class="btn o-vk" target="_blank" rel="noopener">Написать в VK</a>
         <a class="btn btn-outline o-tg" target="_blank" rel="noopener">${shortTg ? "Telegram" : "Написать в Telegram"}</a>
       </div>
-      <a class="order-pay" href="${base || ""}order/?id=${p.id}">Оплатить заказ онлайн →</a>
+      <div class="order-pay-row">
+        <a class="order-pay" href="${base || ""}order/?id=${p.id}" data-order-pay>Оплатить заказ онлайн →</a>
+        <button type="button" class="order-cart" data-order-cart>В корзину</button>
+      </div>
       <p class="order-hint">Цвет и наличие уточним в сообщении. Изготовление 2–3 дня.</p>
     </div>`;
 }
 
 // Подключает блок заказа: обновляет ссылки при смене параметров.
-function mountOrder(root, p) {
+function mountOrder(root, p, base) {
+  base = base || "";
   const box = root.querySelector(".order");
   if (!box) return;
   const sizeSel = box.querySelector(".o-size");
@@ -97,6 +101,31 @@ function mountOrder(root, p) {
     const links = orderLinks(p, opts);
     vk.href = links.vk;
     tg.href = links.tg;
+    const pay = box.querySelector("[data-order-pay]");
+    if (pay) {
+      pay.href =
+        base + "order/?id=" + p.id +
+        "&size=" + encodeURIComponent(sizeSel.value) +
+        "&height=" + encodeURIComponent(heightSel.value) +
+        (mtChk.checked ? "&mt=1" : "");
+    }
+    const cartBtn = box.querySelector("[data-order-cart]");
+    if (cartBtn) {
+      cartBtn.disabled = false;
+      cartBtn.onclick = () => {
+        if (typeof cartAdd !== "function") {
+          location.href = base + "order/?id=" + p.id;
+          return;
+        }
+        cartAdd({
+          id: p.id,
+          size: sizeSel.value,
+          height: heightSel.value,
+          custom: mtChk.checked,
+        });
+        ymGoal("cart_add");
+      };
+    }
   };
 
   sizeSel.onchange = () => { sync(); ymGoal("order_size"); };

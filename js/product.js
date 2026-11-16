@@ -88,7 +88,7 @@
   const orderBox = document.getElementById("pdp-order");
   if (orderBox) {
     orderBox.innerHTML = orderBlockHtml(p, "pdp", false, "../");
-    mountOrder(orderBox, p);
+    mountOrder(orderBox, p, "../");
   }
 
   // Таблица размеров

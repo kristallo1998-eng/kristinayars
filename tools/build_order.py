@@ -72,7 +72,7 @@ def order_page(s):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=34">
+  <link rel="stylesheet" href="../css/style.css?v=35">
 </head>
 <body>
 
@@ -105,36 +105,30 @@ def order_page(s):
       <h2 class="post-h2" id="form">Ваш заказ</h2>
       <div class="order-page">
         <div class="order-page-form">
-          <label class="sel"><span>Модель</span>
-            <select id="op-model"></select>
-          </label>
-          <div class="order-row">
-            <label class="sel"><span>Размер</span>
-              <select id="op-size"></select>
-            </label>
-            <label class="sel"><span>Рост, см</span>
-              <select id="op-height"></select>
-            </label>
+          <div class="op-list-head">
+            <h3 class="op-list-title">Состав заказа</h3>
+            <button type="button" class="cart-item-del" id="op-clear" hidden>Очистить корзину</button>
           </div>
-          <label class="sel"><span>Имя</span>
-            <input type="text" id="op-name" placeholder="Как к вам обращаться" autocomplete="name">
-          </label>
-          <label class="sel"><span>Телефон или Telegram</span>
-            <input type="text" id="op-contact" placeholder="+7 (___) ___-__-__" autocomplete="tel">
-          </label>
-          <label class="sel"><span>Город доставки</span>
-            <input type="text" id="op-city" placeholder="Санкт-Петербург" autocomplete="address-level2">
-          </label>
-          <label class="order-check">
-            <input type="checkbox" id="op-custom">
-            <span>Индивидуальный пошив по моим меркам (+2 000 ₽)</span>
-          </label>
-          <div class="op-total">К оплате: <b id="op-sum">—</b></div>
-          <div class="op-actions">
-            <a class="btn op-tg" id="op-send-tg" target="_blank" rel="noopener">Отправить заказ в Telegram</a>
-            <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener">Написать в VK</a>
+          <div id="op-items" class="op-items"></div>
+          <div class="op-contacts" id="op-contacts">
+            <div class="order-row">
+              <label class="sel"><span>Имя</span>
+                <input type="text" id="op-name" placeholder="Как к вам обращаться" autocomplete="name">
+              </label>
+              <label class="sel"><span>Телефон или Telegram</span>
+                <input type="text" id="op-contact" placeholder="+7 (___) ___-__-__" autocomplete="tel">
+              </label>
+            </div>
+            <label class="sel"><span>Город доставки</span>
+              <input type="text" id="op-city" placeholder="Санкт-Петербург" autocomplete="address-level2">
+            </label>
+            <div class="op-total">К оплате: <b id="op-sum">—</b></div>
+            <div class="op-actions">
+              <a class="btn op-tg" id="op-send-tg" target="_blank" rel="noopener">Отправить заказ в Telegram</a>
+              <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener">Написать в VK</a>
+            </div>
+            <p class="order-hint">Оплата — после подтверждения заказа: вы получите сумму и назначение платежа, QR-код и реквизиты справа. Чек самозанятого формируется сразу после поступления оплаты.</p>
           </div>
-          <p class="order-hint">Оплата — после подтверждения заказа: вы получите сумму и назначение платежа, QR-код и реквизиты ниже. Чек самозанятого вы формируете сразу после поступления оплаты.</p>
         </div>
 
         <aside class="pay-box">
@@ -197,7 +191,8 @@ def order_page(s):
   </footer>
 
   <script src="../js/data.js?v=13"></script>
-  <script src="../js/pay.js?v=1"></script>
+  <script src="../js/cart.js?v=3"></script>
+  <script src="../js/pay.js?v=3"></script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=2"></script>
   <script src="../js/ui.js?v=2"></script>
