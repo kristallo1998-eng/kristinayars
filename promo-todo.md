@@ -330,7 +330,7 @@ Google и Яндекса получают 200.
 Готов товарный фид для «Источники данных» в Pinterest Business:
 
 - **Фид (CSV):** `https://www.kristinayars.ru/pinterest-catalog.csv`
-  (зеркало без VPN: `https://kristallo1998-eng.github.io/kristinayars/pinterest-catalog.csv`)
+  (зеркало без VPN: `https://kristallo1998-eng.github.io/pinterest-catalog.csv`)
 - **Фид (TSV):** `https://www.kristinayars.ru/pinterest-catalog.tsv`
 - **Фото для витрины:** `https://www.kristinayars.ru/images/pt/<id>_1.jpg`
   (58 товаров × 2:3, 1000×1500, JPEG — генерируются скриптом
