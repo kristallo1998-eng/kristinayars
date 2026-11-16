@@ -234,39 +234,44 @@ function openModal(id) {
           <span class="pdp-counter" id="m-counter">1/${photos.length}</span>` : "";
 
   $("modal-body").innerHTML = `
-    <div class="modal-grid">
-      <div>
-        <div class="modal-img" id="modal-img" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
-          <span class="ph-label">KRISTINAYARS</span>
-          <picture>
-            <source srcset="${webp(photos[0] || "")}" type="image/webp">
-            <img src="${photos[0] || ""}" alt="${p.name}" decoding="async" onerror="this.style.display='none'">
-          </picture>
-          ${mNav}
+    <div class="vA">
+      <div class="vA-top">
+        <div class="vA-photo">
+          <div class="modal-img" id="modal-img" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
+            <span class="ph-label">KRISTINAYARS</span>
+            <picture>
+              <source srcset="${webp(photos[0] || "")}" type="image/webp">
+              <img src="${photos[0] || ""}" alt="${p.name}" decoding="async" onerror="this.style.display='none'">
+            </picture>
+            ${mNav}
+          </div>
+          ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
+              `<picture><source srcset="${webp(src)}" type="image/webp">
+                <img src="${src}" alt="" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
+          ${chart.length ? `
+            <div class="chart-box">
+              <button class="chart-tile" type="button" data-chart="${chart[0]}">
+                <img src="${chart[0]}" alt="Таблица размеров">
+                <span class="chart-hint">Таблица размеров — открыть полностью</span>
+              </button>
+            </div>` : ""}
         </div>
-        ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
-            `<picture><source srcset="${webp(src)}" type="image/webp">
-              <img src="${src}" alt="" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
-        ${chart.length ? `
-          <div class="chart-box">
-            <button class="chart-tile" type="button" data-chart="${chart[0]}">
-              <img src="${chart[0]}" alt="Таблица размеров">
-              <span class="chart-hint">Таблица размеров — открыть полностью</span>
-            </button>
-          </div>` : ""}
+        <div class="vA-info">
+          <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>
+          <div class="modal-name">${p.name}</div>
+          <div class="vA-price">${fmtPrice(p.price)}</div>
+          ${descNav}
+          <div class="v-desc-2col">${descHtml}</div>
+          <div class="vA-specs">
+            <span>Размеры: 38–58</span>
+            <span>Рост: 152–190 см</span>
+            <span>Изготовление: 2–3 дня</span>
+            <span>Индивидуальный пошив: +2 000 ₽</span>
+            <span>Цвет: ${p.colors.map(c => COLORS[c]?.name).join(", ")}</span>
+          </div>
+        </div>
       </div>
-      <div>
-        <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>
-        <div class="modal-name">${p.name}</div>
-        <div class="modal-price">${fmtPrice(p.price)}</div>
-        ${descNav}
-        ${descHtml}
-        <div class="modal-specs">
-          <div>Размеры: 38–58 · Рост: 152–190 см</div>
-          <div>Изготовление: 2–3 дня</div>
-          <div>Индивидуальный пошив: +2 000 ₽</div>
-          <div>Цвет: ${p.colors.map(c => COLORS[c]?.name).join(", ")}</div>
-        </div>
+      <div class="vA-bar">
         ${orderBlockHtml(p, "modal")}
         <div class="modal-actions">
           <a class="btn btn-outline" target="_blank" rel="noopener"
@@ -275,8 +280,8 @@ function openModal(id) {
              href="${p.pin}">${PIN_LOGO} Смотреть в Pinterest</a>` : ""}
           <a class="btn btn-outline" href="${productUrl(p)}">Страница товара</a>
         </div>
-        ${relatedBlock(p)}
       </div>
+      ${relatedBlock(p)}
     </div>`;
 
   // галерея: клик по миниатюре, стрелки и свайп/драг меняют главное фото

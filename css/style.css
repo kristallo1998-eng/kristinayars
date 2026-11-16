@@ -351,7 +351,7 @@ a { color: inherit; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(20, 19, 18, .65); }
 .modal-window {
   position: relative; background: var(--dark); border: 1px solid var(--line); border-radius: var(--radius);
-  max-width: 760px; width: 100%; max-height: 88vh; overflow-y: auto;
+  max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto;
   padding: 28px;
 }
 .modal-x {
@@ -359,9 +359,37 @@ a { color: inherit; }
   background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted);
 }
 .modal-x:hover { color: var(--beige); }
-.modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-/* колонки не должны раздуваться от содержимого (ряд похожих моделей) */
-.modal-grid > * { min-width: 0; }
+/* МИНИ-ОКНО — ВАРИАНТ A: две равновесные колонки + полоса заказа внизу */
+.vA-top { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: start; }
+.vA-top > * { min-width: 0; }
+.vA-photo .modal-img { aspect-ratio: 3/4; max-height: 560px; }
+/* таблица размеров в мини-окне — компактной плиткой под фото */
+.vA-photo .chart-tile img { max-height: 140px; object-fit: cover; object-position: top; }
+.vA-photo .chart-box { margin-top: 12px; }
+.vA-info .modal-name { font-size: 23px; line-height: 1.22; margin: 6px 0 6px; }
+.vA-price { font-size: 24px; font-weight: 700; color: var(--beige); margin-bottom: 14px; }
+/* описание в две колонки — меньше пустого места */
+.v-desc-2col { columns: 2; column-gap: 24px; }
+.v-desc-2col .desc-list { break-inside: avoid; }
+/* характеристики «пилюлями» */
+.vA-specs { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+.vA-specs span {
+  font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 11px;
+}
+/* полоса заказа во всю ширину окна */
+.vA-bar { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.vA-bar .order {
+  display: grid; grid-template-columns: 150px 150px 1fr auto;
+  gap: 14px; align-items: end; background: none; border: none; padding: 0;
+}
+.vA-bar .order-row { display: contents; }
+.vA-bar .order-check { margin: 0; align-items: center; padding-bottom: 10px; }
+.vA-bar .order-actions { display: flex; gap: 10px; }
+.vA-bar .order-actions .btn { text-align: center; white-space: nowrap; }
+.vA-bar .order-hint { grid-column: 1 / -1; margin: 0; }
+.vA-bar .modal-actions { margin-top: 16px; }
+.vA-bar .modal-actions .btn { flex: 1; text-align: center; font-size: 14px; padding: 11px 14px; }
 .modal-img {
   position: relative;
   aspect-ratio: 3/4; border-radius: 10px; background: var(--ph, var(--olive));
@@ -434,7 +462,15 @@ a { color: inherit; }
   }
   .nav-links.open { display: flex; }
   .nav-burger { display: block; }
-  .modal-grid { grid-template-columns: 1fr; }
+  .vA-top { grid-template-columns: 1fr; }
+  .vA-photo .modal-img { max-height: none; }
+  .v-desc-2col { columns: 1; }
+  .vA-bar .order { grid-template-columns: 1fr 1fr; }
+  .vA-bar .order-check { grid-column: 1 / -1; padding-bottom: 0; }
+  .vA-bar .order-actions { grid-column: 1 / -1; }
+  .vA-bar .order-actions .btn { flex: 1; }
+  .vA-bar .modal-actions .btn { flex: 1 1 46%; }
+  .modal-rel-row { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ССЫЛКА НА СТРАНИЦУ ТОВАРА В КАРТОЧКЕ */
@@ -613,12 +649,9 @@ a.pcard-img { display: flex; }
 .modal-rel { margin-top: 26px; }
 .modal-rel .pdp-desc-h { margin: 0 0 10px; }
 .modal-rel-row {
-  display: flex; gap: 10px; overflow-x: auto;
-  padding-bottom: 6px; scrollbar-width: none;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
 }
-.modal-rel-row::-webkit-scrollbar { display: none; }
 .modal-rel-card {
-  flex: 0 0 132px; width: 132px;
   display: flex; flex-direction: column; gap: 4px;
   text-decoration: none; color: var(--cream);
   background: var(--card); border: 1px solid var(--line);
