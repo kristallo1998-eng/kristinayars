@@ -744,8 +744,8 @@ a.pcard-img { display: flex; }
   font-size: 15px; min-width: 0;
 }
 .offer-req > div:last-child { border-bottom: none; }
-.offer-req span { flex: 0 0 130px; color: var(--muted); }
-.offer-req b { color: var(--cream); font-weight: 400; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.offer-req span { flex: 0 0 130px; min-width: 0; color: var(--muted); }
+.offer-req b { color: var(--cream); font-weight: 400; overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; flex: 1 1 auto; }
 .offer-req a { color: var(--beige); text-decoration: underline; text-underline-offset: 3px; }
 
 /* СТРАНИЦА 404 */
@@ -789,8 +789,10 @@ a.pcard-img { display: flex; }
 }
 @media (max-width: 760px) {
   .offer-toc ol { columns: 1; }
-  .offer-req > div { flex-direction: column; gap: 2px; padding: 10px 16px; }
+  .offer-req > div { flex-direction: column; gap: 2px; padding: 10px 14px; }
   .offer-req span { flex: none; font-size: 13px; }
+  .offer-req b { width: 100%; }
+  .pay-box { padding: 14px; }
 }
 .post-list-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 24px; }
 .post-card {
