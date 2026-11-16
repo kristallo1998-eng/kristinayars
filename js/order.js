@@ -73,7 +73,7 @@ function orderBlockHtml(p, uid, shortTg, base) {
         <a class="btn btn-outline o-tg" target="_blank" rel="noopener">${shortTg ? "Telegram" : "Написать в Telegram"}</a>
       </div>
       <div class="order-pay-row">
-        <a class="order-pay" href="${base || ""}order/?id=${p.id}" data-order-pay>Оплатить заказ онлайн →</a>
+        <a class="order-pay" href="${base || ""}order/?id=${p.id}" data-order-pay>Оплатить</a>
         <button type="button" class="order-cart" data-order-cart>В корзину</button>
       </div>
       <p class="order-hint">Цвет и наличие уточним в сообщении. Изготовление 2–3 дня.</p>

@@ -92,7 +92,7 @@ function render() {
         </div>
         <a class="pcard-more" href="${productUrl(p)}">Страница товара \u2197\uFE0E</a>
         <div class="pcard-links">
-          <a class="pcard-pay" href="order/?id=${p.id}">Оплатить онлайн</a>
+          <a class="pcard-pay" href="order/?id=${p.id}">Оплатить</a>
           <button type="button" class="pcard-cart" data-cart-add="${p.id}">В корзину</button>
         </div>
       </div>
@@ -286,10 +286,6 @@ function openModal(id) {
           ${p.pin ? `<a class="btn btn-outline" target="_blank" rel="noopener"
              href="${p.pin}">${PIN_LOGO} Смотреть в Pinterest</a>` : ""}
           <a class="btn btn-outline" href="${productUrl(p)}">Страница товара</a>
-        </div>
-        <div class="modal-actions modal-actions-cart">
-          <button type="button" class="btn btn-outline" data-cart-add="${p.id}">В корзину</button>
-          <a class="btn btn-outline modal-pay-link" href="order/?id=${p.id}">Оплатить онлайн</a>
         </div>
       </div>
       ${relatedBlock(p)}

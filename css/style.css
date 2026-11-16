@@ -879,12 +879,11 @@ a.pcard-img { display: flex; }
 
 /* Ссылка «Оплатить заказ» под кнопками заказа */
 .order-pay {
-  display: block; text-align: center; margin-top: 12px; font-size: 14px;
-  color: var(--beige); text-decoration: none;
-  border-bottom: 1px dashed rgba(216,208,189,.45); width: fit-content; margin-left: auto;
-  margin-right: auto;
+  flex: 1; text-align: center; padding: 11px 14px; border-radius: 999px;
+  font-size: 14px; text-decoration: none; font-weight: 600;
+  background: var(--beige); color: var(--dark); border: 1px solid var(--beige);
 }
-.order-pay:hover { border-bottom-color: var(--beige); }
+.order-pay:hover { opacity: .88; }
 
 /* КОРЗИНА */
 .cart-btn {
@@ -983,11 +982,13 @@ a.pcard-img { display: flex; }
   display: flex; gap: 8px; align-items: center; justify-content: center;
   flex-wrap: wrap; margin-top: 12px;
 }
-.order-pay { margin: 0 auto; }
+/* в мини-окне блок заказа — грид, поэтому ряд кнопок на всю ширину */
+.vA-bar .order-pay-row { grid-column: 1 / -1; }
+.order-pay { flex: 1; }
 .order-cart {
-  border: 1px solid var(--line); background: rgba(255,250,244,.06);
-  color: var(--cream); border-radius: 999px; padding: 8px 16px; font-size: 13px;
-  cursor: pointer;
+  flex: 1; text-align: center; padding: 11px 14px; border-radius: 999px;
+  font-size: 14px; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(255,250,244,.06); color: var(--cream);
 }
 .order-cart:hover { border-color: var(--beige); color: var(--beige); }
 @media (max-width: 760px) {
