@@ -275,7 +275,7 @@ function openModal(id) {
         </div>
       </div>
       <div class="vA-bar">
-        ${orderBlockHtml(p, "modal")}
+        ${orderBlockHtml(p, "modal", true)}
         <div class="modal-actions">
           <a class="btn btn-outline" target="_blank" rel="noopener"
              href="${p.url || "https://vk.com/market/product/"}">Карточка в VK</a>

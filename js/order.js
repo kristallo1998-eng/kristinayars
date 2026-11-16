@@ -46,7 +46,7 @@ function orderLinks(p, opts = {}) {
 }
 
 // Блок выбора размера/роста + кнопки заказа. Возвращает HTML.
-function orderBlockHtml(p, uid) {
+function orderBlockHtml(p, uid, shortTg) {
   const prefs = loadOrderPrefs();
   const sizeOpts = ['<option value="">Не выбран</option>']
     .concat(SIZES.map(s => `<option value="${s}"${prefs.size === s ? " selected" : ""}>${s}</option>`))
@@ -70,7 +70,7 @@ function orderBlockHtml(p, uid) {
       </label>
       <div class="order-actions">
         <a class="btn o-vk" target="_blank" rel="noopener">Написать в VK</a>
-        <a class="btn btn-outline o-tg" target="_blank" rel="noopener">Написать в Telegram</a>
+        <a class="btn btn-outline o-tg" target="_blank" rel="noopener">${shortTg ? "Telegram" : "Написать в Telegram"}</a>
       </div>
       <p class="order-hint">Цвет и наличие уточним в сообщении. Изготовление 2–3 дня.</p>
     </div>`;
