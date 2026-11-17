@@ -44,6 +44,16 @@ export async function onRequestPost(context) {
     return new Response("ok");
   }
 
+  // Диагностика: видно в wrangler pages deployment tail
+  if (env.VK_TOKEN && body.type === "message_new") {
+    const om = (body.object && (body.object.message || body.object)) || {};
+    console.log(
+      "vk-callback message_new peer=" + (om.peer_id || "?") +
+      " from=" + (om.from_id || "?") +
+      " text=" + String(om.text || "").slice(0, 40)
+    );
+  }
+
   // Подтверждение сервера при подключении Callback API
   if (body.type === "confirmation") {
     return new Response(env.VK_CONFIRMATION || "no-confirmation-set");
