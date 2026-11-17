@@ -21,3 +21,4 @@ site/
 listing/
 .gh-pages-user/
 tools/.tg-webhook-secret
+tools/.tg-token

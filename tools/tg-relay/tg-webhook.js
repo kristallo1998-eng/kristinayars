@@ -33,7 +33,32 @@ async function tg(token, method, body) {
   return r.json().catch(() => ({}));
 }
 
-export async function onRequestGet() {
+export async function onRequestGet(context) {
+  const { request, env } = context;
+
+  // Защищённый режим настройки: /api/tg-webhook?setup=<WEBHOOK_SECRET>&method=getMe
+  // Прозрачно вызывает метод Bot API (Cloudflare имеет доступ к api.telegram.org
+  // даже там, где с локальной машины он заблокирован).
+  const url = new URL(request.url);
+  const setup = url.searchParams.get("setup") || "";
+  const secret = env.WEBHOOK_SECRET || "";
+  if (secret && setup && setup === secret) {
+    const method = url.searchParams.get("method");
+    if (!method) return json({ error: "method required" });
+    const token = env.TG_BOT_TOKEN;
+    if (!token) return json({ error: "TG_BOT_TOKEN not set" });
+    const params = {};
+    for (const [k, v] of url.searchParams) {
+      if (k !== "setup" && k !== "method") params[k] = v;
+    }
+    const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    return json(await r.json().catch(() => ({})));
+  }
+
   return new Response("ok");
 }
 
