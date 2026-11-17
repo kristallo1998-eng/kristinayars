@@ -85,6 +85,7 @@ function render() {
       <div class="pcard-info">
         <div class="pcard-cat">${CATS[p.cat]}</div>
         <div class="pcard-name">${p.name}</div>
+        <div class="pcard-status">Под заказ · 2–3 дня</div>
         <div class="pcard-bottom">
           <span class="pcard-price">${fmtPrice(p.price)}</span>
           <span class="pcard-dots">${p.colors.map(c =>

@@ -80,11 +80,16 @@ def card(p):
         <div class="pcard-info">
           <div class="pcard-cat">{esc(CATS.get(p["cat"], ""))}</div>
           <div class="pcard-name">{esc(p["name"])}</div>
+          <div class="pcard-status">Под заказ · 2–3 дня</div>
           <div class="pcard-bottom">
             <span class="pcard-price">{money(p["price"])}</span>
             <span class="pcard-dots">{dots}</span>
           </div>
           <a class="pcard-more" href="product/{p["id"]}">Страница товара &#x2197;&#xFE0E;</a>
+          <div class="pcard-links">
+            <a class="pcard-pay" href="order/?id={p["id"]}">Оплатить</a>
+            <button type="button" class="pcard-cart" data-cart-add="{p["id"]}">В корзину</button>
+          </div>
         </div>
       </article>"""
 
