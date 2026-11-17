@@ -39,9 +39,8 @@ function orderLinks(p, opts = {}) {
   const msg = orderMessage(p, opts);
   const page = siteUrl("product/" + p.id) + UTM;
   return {
-    vk: "https://vk.com/write?msg=" + encodeURIComponent(msg),
-    tg: "https://t.me/share/url?url=" + encodeURIComponent(page) +
-        "&text=" + encodeURIComponent(msg),
+    vk: "https://vk.me/kristinayars?text=" + encodeURIComponent(msg),
+    tg: "https://t.me/KRISTINAYARS_bot?text=" + encodeURIComponent(msg),
   };
 }
 

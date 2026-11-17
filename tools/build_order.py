@@ -82,7 +82,7 @@ def order_page(s):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=45">
+  <link rel="stylesheet" href="../css/style.css?v=46">
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -234,11 +234,11 @@ def order_page(s):
   </footer>
 
   <script src="../js/data.js?v=13"></script>
-  <script src="../js/cart.js?v=6"></script>
-  <script src="../js/pay.js?v=6"></script>
+  <script src="../js/cart.js?v=7"></script>
+  <script src="../js/pay.js?v=7"></script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=3"></script>
-  <script src="../js/ui.js?v=3"></script>
+  <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
 </html>

@@ -1091,3 +1091,18 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   font-size: 12px; color: var(--muted); margin: -8px 0 16px; line-height: 1.45;
 }
 .op-delivery-note:empty { display: none; }
+
+/* ПОДСКАЗКА ПРИ ОТПРАВКЕ ЗАКАЗА В ЧАТ */
+#ky-toast {
+  position: fixed; left: 50%; bottom: 96px;
+  transform: translateX(-50%) translateY(8px);
+  background: var(--card); color: var(--cream);
+  border: 1px solid var(--beige); border-radius: 10px;
+  padding: 10px 16px; font-size: 13px; line-height: 1.45;
+  max-width: min(92vw, 480px); text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  opacity: 0; pointer-events: none; z-index: 999;
+  transition: opacity .2s, transform .2s;
+}
+#ky-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 760px) { #ky-toast { bottom: 120px; font-size: 12px; } }

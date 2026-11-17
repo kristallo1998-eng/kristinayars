@@ -221,7 +221,7 @@ def article_page(a, all_articles=None):
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
-  <link rel="stylesheet" href="../css/style.css?v=45">
+  <link rel="stylesheet" href="../css/style.css?v=46">
   <script type="application/ld+json">{article_jsonld(a, url)}</script>
 </head>
 <body>
@@ -255,7 +255,7 @@ def article_page(a, all_articles=None):
 
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=3"></script>
-  <script src="../js/ui.js?v=3"></script>
+  <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
@@ -316,7 +316,7 @@ def blog_index(articles):
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
-  <link rel="stylesheet" href="../css/style.css?v=45">
+  <link rel="stylesheet" href="../css/style.css?v=46">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -343,7 +343,7 @@ def blog_index(articles):
 
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=3"></script>
-  <script src="../js/ui.js?v=3"></script>
+  <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
@@ -457,7 +457,7 @@ def landing_page(cfg, slug, extra_schema=None):
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=46">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -504,7 +504,7 @@ def landing_page(cfg, slug, extra_schema=None):
 
   <script src="js/brand.js?v=2"></script>
   <script src="js/analytics.js?v=3"></script>
-  <script src="js/ui.js?v=3"></script>
+  <script src="js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
 </html>

@@ -203,8 +203,8 @@
     const url = "https://www.kristinayars.ru/order/";
     const text = orderText(currentItems());
     return kind === "tg"
-      ? "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text)
-      : "https://vk.com/share.php?url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(text);
+      ? "https://t.me/KRISTINAYARS_bot?text=" + encodeURIComponent(text)
+      : "https://vk.me/kristinayars?text=" + encodeURIComponent(text);
   }
 
   const clearBtn = document.getElementById("op-clear");

@@ -51,3 +51,71 @@
     true
   );
 })();
+
+
+/* ---------- Прямые чаты: копирование текста заказа + подсказка ---------- */
+/* Работает по делегированию: клик по любой ссылке, ведущей в чат бренда
+   (t.me/KRISTINAYARS_bot?text=... или vk.me/kristinayars?text=...),
+   копирует текст заказа в буфер обмена и показывает подсказку. */
+
+function kyToast(msg) {
+  var t = document.getElementById("ky-toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "ky-toast";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(kyToast._h);
+  kyToast._h = setTimeout(function () { t.classList.remove("show"); }, 7000);
+}
+
+function kyFallbackCopy(text, done) {
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    done();
+  } catch (e) {
+    /* буфер недоступен — просто открываем чат */
+  }
+}
+
+window.kyCopyOrder = function (text, msg) {
+  var done = function () {
+    kyToast(msg || "Текст заказа скопирован в буфер обмена");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () {
+      kyFallbackCopy(text, done);
+    });
+  } else {
+    kyFallbackCopy(text, done);
+  }
+};
+
+document.addEventListener("click", function (e) {
+  var el = e.target;
+  var a = el && el.closest ? el.closest('a[target="_blank"]') : null;
+  if (!a) return;
+  var h = a.getAttribute("href") || "";
+  var isTg = h.indexOf("https://t.me/KRISTINAYARS_bot?text=") === 0;
+  var isVk = h.indexOf("https://vk.me/kristinayars") === 0;
+  if (!isTg && !isVk) return;
+  var i = h.indexOf("?text=");
+  var text = i > -1 ? decodeURIComponent(h.slice(i + 6)) : "";
+  if (!text) return;
+  window.kyCopyOrder(
+    text,
+    isTg
+      ? "Откроется чат с брендом в Telegram — текст заказа подставится в поле сообщения. Если нет — он скопирован в буфер обмена, вставьте его."
+      : "Откроются сообщения сообщества VK — текст заказа скопирован в буфер обмена, вставьте его в поле сообщения."
+  );
+});

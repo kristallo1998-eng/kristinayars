@@ -116,18 +116,14 @@ function cartText() {
 
 function cartTelegramLink() {
   return (
-    "https://t.me/share/url?url=" +
-    encodeURIComponent("https://www.kristinayars.ru/" + CART_URL) +
-    "&text=" +
+    "https://t.me/KRISTINAYARS_bot?text=" +
     encodeURIComponent(cartText())
   );
 }
 
 function cartVkLink() {
   return (
-    "https://vk.com/share.php?url=" +
-    encodeURIComponent("https://www.kristinayars.ru/" + CART_URL) +
-    "&title=" +
+    "https://vk.me/kristinayars?text=" +
     encodeURIComponent(cartText())
   );
 }
