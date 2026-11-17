@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Деплой сайта на Cloudflare Pages.
+#
+# ВАЖНО: деплой выполняется из каталога site/ с путём ".",
+# иначе wrangler не подхватит functions/ (приёмник заказов
+# Telegram /api/tg-webhook перестанет работать).
+#
+# Перед деплоем: python3 tools/build_all.py --out site && python3 tools/check_site.py site
+
+set -e
+cd "$(dirname "$0")/.."
+python3 tools/build_all.py --out site | tail -1
+python3 tools/check_site.py site | head -1
+cd site
+CLOUDFLARE_API_TOKEN=$(cat ../tools/.cf-token) \
+CLOUDFLARE_ACCOUNT_ID=9be165416be24b63bfa90014de17efa2 \
+  ~/.cache/cf-deploy/node_modules/.bin/wrangler pages deploy . \
+  --project-name kristinayars --branch main --commit-dirty=true

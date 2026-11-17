@@ -20,3 +20,4 @@ dist/
 site/
 listing/
 .gh-pages-user/
+tools/.tg-webhook-secret
