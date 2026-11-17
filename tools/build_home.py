@@ -56,7 +56,7 @@ def money(v):
     return f"{v:,}".replace(",", " ") + " ₽"
 
 
-def card(p):
+def card(p, index=0):
     photos = p.get("photos") or []
     src = photos[0] if photos else ""
     webp = src.replace(".jpg", ".webp")
@@ -65,9 +65,12 @@ def card(p):
     badge = (
         f'<span class="pcard-badge">1/{len(photos)}</span>' if len(photos) > 1 else ""
     )
+    # первые карточки грузим сразу — они видны без прокрутки (ускоряет отрисовку)
+    loading = "eager" if index < 6 else "lazy"
+    fetch = ' fetchpriority="high"' if index == 0 else ""
     img = (
         f'<picture><source srcset="{webp}" type="image/webp">'
-        f'<img src="{src}" alt="{esc(p["name"])}" loading="lazy" decoding="async"></picture>'
+        f'<img src="{src}" alt="{esc(p["name"])}" loading="{loading}" decoding="async"{fetch}></picture>'
         if src
         else ""
     )
@@ -97,7 +100,7 @@ def card(p):
 def main():
     items = load_items()
     products = build_products(items)
-    cards = "\n".join(card(p) for p in products)
+    cards = "\n".join(card(p, i) for i, p in enumerate(products))
     index = ROOT / "index.html"
     text = index.read_text(encoding="utf-8")
 

@@ -58,15 +58,17 @@ function setPhoto(img, src) {
   img.src = src;
 }
 
-function imgTag(p, cls) {
+function imgTag(p, cls, eager) {
   // Фото берём из выгрузки VK; при отсутствии — цветная заглушка.
   const photos = p.photos || [];
   const src = photos[0] || `images/${p.id}.jpg`;
+  const loading = eager ? "eager" : "lazy";
+  const fetch = eager ? ' fetchpriority="high"' : "";
   return `<div class="${cls}" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
     <span class="ph-label">KRISTINAYARS</span>
     <picture>
       <source srcset="${webp(src)}" type="image/webp">
-      <img src="${src}" alt="${p.name}" loading="lazy" decoding="async"
+      <img src="${src}" alt="${p.name}" loading="${loading}" decoding="async"${fetch}
            data-photos='${JSON.stringify(photos)}'>
     </picture>
     ${photos.length > 1 ? `<span class="pcard-badge">1/${photos.length}</span>` : ""}
@@ -78,9 +80,9 @@ function render() {
   $("count").textContent = `Найдено: ${list.length} из ${PRODUCTS.length}`;
   $("empty").hidden = list.length > 0;
 
-  $("grid").innerHTML = list.map(p => `
+  $("grid").innerHTML = list.map((p, i) => `
     <article class="pcard" data-id="${p.id}">
-      ${imgTag(p, "pcard-img")}
+      ${imgTag(p, "pcard-img", i < 6)}
       <div class="pcard-info">
         <div class="pcard-cat">${CATS[p.cat]}</div>
         <div class="pcard-name">${p.name}</div>
