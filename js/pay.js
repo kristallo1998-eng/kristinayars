@@ -17,7 +17,36 @@
   const name = document.getElementById("op-name");
   const contact = document.getElementById("op-contact");
   const city = document.getElementById("op-city");
+  const address = document.getElementById("op-address");
+  const addressHint = document.getElementById("op-address-hint");
+  const deliveryNote = document.getElementById("op-delivery-note");
   if (!itemsBox) return;
+
+  // Способы доставки: стоимость, которую мы добавляем к сумме заказа
+  const DELIVERY = {
+    carrier: {
+      title: "СДЭК, Почта России, Яндекс Доставка",
+      price: 500,
+      note: "Стоимость доставки 500 ₽ добавлена к сумме заказа.",
+    },
+    courier: {
+      title: "Яндекс-курьер по СПб и Ленинградской области",
+      price: 0,
+      note: "Яндекс-курьер по Санкт-Петербургу и Ленинградской области — стоимость оплачивается отдельно покупателем.",
+    },
+    pickup: {
+      title: "Самовывоз",
+      price: 0,
+      note: "Самовывоз — бесплатно. Адрес: Санкт-Петербург, пос. Парголово, ул. Тихоокеанская, д. 1 к. 2. Напишите заранее, чтобы вещь подготовили к вашему приезду.",
+    },
+  };
+  const PICKUP_ADDRESS = "Санкт-Петербург, пос. Парголово, ул. Тихоокеанская, д. 1 к. 2";
+
+  function delivery() {
+    const el = document.querySelector('input[name="op-delivery"]:checked');
+    const key = el ? el.value : "carrier";
+    return Object.assign({ key: key }, DELIVERY[key] || DELIVERY.carrier);
+  }
 
   const SIZES = [];
   for (let s = 38; s <= 58; s += 2) SIZES.push(s);
@@ -151,14 +180,23 @@
     });
     if (name.value.trim()) lines.push(`Имя: ${name.value.trim()}`);
     if (contact.value.trim()) lines.push(`Контакт: ${contact.value.trim()}`);
-    if (city.value.trim()) lines.push(`Доставка: ${city.value.trim()}`);
+    const d = delivery();
+    lines.push(`Способ доставки: ${d.title}`);
+    if (city.value.trim()) lines.push(`Город: ${city.value.trim()}`);
+    if (address && address.value.trim()) {
+      lines.push(`Адрес доставки: ${address.value.trim()}`);
+    } else if (d.key === "pickup") {
+      lines.push(`Адрес доставки: ${PICKUP_ADDRESS}`);
+    }
+    if (d.price) lines.push(`Стоимость доставки: ${money(d.price)}`);
     lines.push("", `Итого к оплате: ${money(total())}`);
     return lines.join("\n");
   }
 
   function total() {
     const items = currentItems();
-    return items.reduce((sum, it) => sum + itemSum(it), 0);
+    const sum = items.reduce((acc, it) => acc + itemSum(it), 0);
+    return sum + delivery().price;
   }
 
   function shareLink(kind) {
@@ -188,6 +226,31 @@
     vk.href = items.length ? shareLink("vk") : "#";
     tg.classList.toggle("btn-disabled", !items.length);
     vk.classList.toggle("btn-disabled", !items.length);
+    paintDelivery();
+  }
+
+  // Подсказки под способом доставки и полем адреса
+  function paintDelivery() {
+    const d = delivery();
+    if (deliveryNote) deliveryNote.textContent = d.note || "";
+    if (!addressHint) return;
+    if (d.key === "pickup") {
+      addressHint.textContent =
+        "Укажите адрес пункта выдачи, в котором получите заказ, или оставьте поле пустым — заберём в Парголово.";
+      if (address && !address.value.trim()) address.placeholder = PICKUP_ADDRESS;
+    } else if (d.key === "courier") {
+      addressHint.textContent =
+        "Укажите адрес доставки в Санкт-Петербурге или Ленинградской области (квартира, дом, этаж).";
+      if (address && address.placeholder === PICKUP_ADDRESS) {
+        address.placeholder = "Ваш адрес доставки";
+      }
+    } else {
+      addressHint.textContent =
+        "Укажите адрес, куда привезти заказ, или адрес пункта выдачи, в котором получите его.";
+      if (address && address.placeholder === PICKUP_ADDRESS) {
+        address.placeholder = "Ваш адрес или адрес пункта выдачи";
+      }
+    }
   }
 
   /* редактирование позиции корзины прямо на странице */
@@ -226,6 +289,23 @@
       vk.href = shareLink("vk");
     });
   });
+
+  // способ доставки
+  document.querySelectorAll('input[name="op-delivery"]').forEach((el) => {
+    el.addEventListener("change", () => {
+      paintDelivery();
+      paint();
+      if (window.ymGoal) ymGoal("order_delivery");
+    });
+  });
+
+  // адрес доставки
+  if (address) {
+    address.addEventListener("input", () => {
+      tg.href = shareLink("tg");
+      vk.href = shareLink("vk");
+    });
+  }
 
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {

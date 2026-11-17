@@ -195,7 +195,7 @@ def category_page(cat, products):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=44">
+  <link rel="stylesheet" href="../css/style.css?v=45">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -273,8 +273,11 @@ FAQ = [
     ),
     (
         "Сколько стоит доставка",
-        "СДЭК, Почта России и Яндекс Доставка — 500 ₽ по России. Яндекс-курьер по Санкт-Петербургу — "
-        "индивидуально. Самовывоз в Санкт-Петербурге (пос. Парголово, ул. Тихоокеанская, д. 1 к. 2) — бесплатно.",
+        "СДЭК, Почта России и Яндекс Доставка — 500 ₽ по России, эта сумма добавляется к заказу. "
+        "Яндекс-курьер по Санкт-Петербургу и Ленинградской области — оплачивается отдельно покупателем. "
+        "Самовывоз в Санкт-Петербурге (пос. Парголово, ул. Тихоокеанская, д. 1 к. 2) — бесплатно. "
+        "Адрес доставки указывается при оформлении заказа: это может быть ваш адрес или адрес пункта выдачи, "
+        "где вы планируете получить заказ.",
     ),
     (
         "Делаете ли вы пошив по индивидуальным меркам",
@@ -313,8 +316,11 @@ FAQ = [
     ),
     (
         "Есть ли скидка за повторный заказ",
-        "Да, накопительная скидка, если между заказами прошло меньше года: от 25 000 ₽ — 5%, "
-        "от 50 000 ₽ — 10%, от 100 000 ₽ — 15%. Также действует промокод KRIST — скидка 15% на заказ.",
+        "Да, накопительная скидка начисляется по номеру телефона заказчика: от 25 000 ₽ — 5%, "
+        "от 50 000 ₽ — 10%, от 100 000 ₽ — 15%. Скидка сохраняется, если между заказами прошло не больше года; "
+        "при перерыве больше 12 месяцев накопительный счёт обнуляется. Отдельно действует промокод KRIST — "
+        "скидка 15%: применить его можно один раз в год, только 13 января (день рождения создательницы бренда) "
+        "на заказы, оформленные и оплаченные в течение этого дня.",
     ),
 ]
 
@@ -394,7 +400,7 @@ def faq_page():
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=44">
+  <link rel="stylesheet" href="css/style.css?v=45">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -527,7 +533,7 @@ def not_found_page(products):
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=44">
+  <link rel="stylesheet" href="/css/style.css?v=45">
 </head>
 <body class="nf-page">
   <a class="skip-link" href="#main">Перейти к содержимому</a>

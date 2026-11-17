@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=44">
+  <link rel="stylesheet" href="../css/style.css?v=45">
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -59,7 +59,7 @@
         <div class="card"><h3>Как это работает</h3><p>1. Выберите модель, размер и рост · 2. Оплатите по QR или переводом · 3. Пришлите заказ в мессенджер</p></div>
         <div class="card"><h3>Под заказ</h3><p>Все изделия шьём после оформления заказа — изготовление 2–3 рабочих дня</p></div>
         <div class="card"><h3>Индивидуальный пошив</h3><p>По вашим меркам — +2 000 ₽ к цене изделия</p></div>
-        <div class="card"><h3>Доставка</h3><p>СДЭК, Почта России, Яндекс Доставка; самовывоз в Парголово</p></div>
+        <div class="card"><h3>Доставка</h3><p>СДЭК, Почта России, Яндекс Доставка — 500 ₽; Яндекс-курьер по СПб и ЛО — за счёт покупателя; самовывоз — бесплатно</p></div>
       </div>
 
       <h2 class="post-h2" id="form">Ваш заказ</h2>
@@ -82,7 +82,39 @@
             <label class="sel"><span>Город доставки</span>
               <input type="text" id="op-city" placeholder="Санкт-Петербург" autocomplete="address-level2">
             </label>
+
+            <div class="op-delivery">
+              <span class="op-delivery-label">Способ доставки</span>
+              <label class="op-delivery-opt">
+                <input type="radio" name="op-delivery" value="carrier" checked>
+                <span class="op-delivery-txt">
+                  <b>СДЭК, Почта России, Яндекс Доставка</b>
+                  <i>500 ₽ — добавляется к сумме заказа</i>
+                </span>
+              </label>
+              <label class="op-delivery-opt">
+                <input type="radio" name="op-delivery" value="courier">
+                <span class="op-delivery-txt">
+                  <b>Яндекс-курьер по СПб и Ленинградской области</b>
+                  <i>оплачивается отдельно покупателем</i>
+                </span>
+              </label>
+              <label class="op-delivery-opt">
+                <input type="radio" name="op-delivery" value="pickup">
+                <span class="op-delivery-txt">
+                  <b>Самовывоз</b>
+                  <i>бесплатно — Санкт-Петербург, пос. Парголово, ул. Тихоокеанская, д. 1 к. 2</i>
+                </span>
+              </label>
+            </div>
+
+            <label class="sel"><span>Адрес доставки</span>
+              <input type="text" id="op-address" placeholder="Ваш адрес или адрес пункта выдачи" autocomplete="street-address">
+              <small class="sel-hint" id="op-address-hint">Укажите адрес, куда привезти заказ, или адрес пункта выдачи, в котором получите его.</small>
+            </label>
+
             <div class="op-total">К оплате: <b id="op-sum">—</b></div>
+            <p class="op-delivery-note" id="op-delivery-note"></p>
             <div class="op-actions">
               <a class="btn op-tg" id="op-send-tg" target="_blank" rel="noopener noreferrer">Отправить заказ в Telegram</a>
               <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener noreferrer">Написать в VK</a>
@@ -113,7 +145,7 @@
       <h2 class="post-h2" id="steps">Что будет дальше</h2>
       <ol class="post-list">
         <li>Вы выбираете модель, размер и рост и отправляете заказ в Telegram или VK.</li>
-        <li>Мы подтверждаем цвет и детали, присылаем фото/уточнения и итоговую сумму с учётом пошива.</li>
+        <li>Мы подтверждаем цвет и детали, присылаем фото/уточнения и итоговую сумму с учётом пошива и доставки.</li>
         <li>Вы оплачиваете по QR или переводом на счёт (или 50% предоплатой, остаток при получении).</li>
         <li>Шьём 2–3 рабочих дня, отправляем или ждём вас в Парголово, выдаём чек самозанятого.</li>
       </ol>
@@ -152,7 +184,7 @@
 
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=6"></script>
-  <script src="../js/pay.js?v=5"></script>
+  <script src="../js/pay.js?v=6"></script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=3"></script>
   <script src="../js/ui.js?v=3"></script>
