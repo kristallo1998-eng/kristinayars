@@ -71,15 +71,22 @@ def process(page: Path):
         if not size:
             return tag
         w, h = size
-        new = tag
-        if "width=" not in new:
-            new = new[:-1] + f' width="{w}"'
-        if "height=" not in new:
-            new = new[:-1] + f' height="{h}"'
-        if "loading=" not in new:
-            new = new[:-1] + ' loading="lazy"'
-        if "decoding=" not in new:
-            new = new[:-1] + ' decoding="async"'
+        # вставляем атрибуты перед закрывающим ">"
+        attrs = []
+        if "width=" not in tag:
+            attrs.append(f'width="{w}"')
+        if "height=" not in tag:
+            attrs.append(f'height="{h}"')
+        if "loading=" not in tag:
+            attrs.append('loading="lazy"')
+        if "decoding=" not in tag:
+            attrs.append('decoding="async"')
+        if not attrs:
+            return tag
+        cut = tag.rfind(">")
+        if cut == -1:
+            return tag
+        new = tag[:cut].rstrip() + " " + " ".join(attrs) + tag[cut:]
         if new != tag:
             changed = True
         return new
