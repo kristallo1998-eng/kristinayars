@@ -70,6 +70,11 @@ def collect(out: Path):
             shutil.copytree(
                 src, out / name, ignore=shutil.ignore_patterns("__pycache__")
             )
+    # Cloudflare Pages Function: приёмник заказов Telegram (/api/tg-webhook)
+    fn = TOOLS / "tg-relay" / "tg-webhook.js"
+    if fn.exists():
+        (out / "functions" / "api").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fn, out / "functions" / "api" / "tg-webhook.js")
     # метка сборки: меняет хэш HTML, поэтому при каждом деплое файлы
     # загружаются заново (Cloudflare Pages пропускает неизменившиеся файлы,
     # а прерванная загрузка оставляет обрезанный файл)
