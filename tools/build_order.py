@@ -51,6 +51,11 @@ def seller():
 def order_page(s):
     nav = "\n".join(f'      <a href="{href}">{esc(text)}</a>' for text, href in NAV)
     url = site("order/")
+    title = "Оплата заказа"
+    meta_desc = (
+        "Оформить заказ и оплатить одежду KRISTINAYARS: выберите модель, размер и рост, "
+        "посчитайте сумму и оплатите по QR через СБП или переводом на счёт."
+    )
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -64,10 +69,15 @@ def order_page(s):
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{esc(s["brand"])}">
   <meta property="og:title" content="Оплата заказа — {esc(s["brand"])}">
+  <meta property="og:description" content="Оплата заказа — {esc(s["brand"])}">
   <meta property="og:url" content="{esc(url)}">
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(title)} — {esc(s["brand"])}">
+  <meta name="twitter:description" content="{esc(meta_desc)}">
+  <meta name="twitter:image" content="{esc(site('images/og.jpg'))}">
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">

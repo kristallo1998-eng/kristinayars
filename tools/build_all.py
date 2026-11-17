@@ -100,6 +100,7 @@ def main():
         "build_offer.py",
         "build_legal.py",
         "build_order.py",
+        "fix_img_dims.py",
     ):
         print(f"→ {script}")
         r = subprocess.run([sys.executable, str(TOOLS / script)])

@@ -514,7 +514,15 @@ def not_found_page(products):
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{BRAND_NAME}">
   <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="Страница не найдена. Загляните в каталог KRISTINAYARS — спортивные костюмы, худи, верхняя одежда и классика, или напишите нам.">
   <meta property="og:url" content="{esc(url)}">
+  <meta property="og:image" content="{esc(site("images/og.jpg"))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(title)}">
+  <meta name="twitter:description" content="Страница не найдена. Вернитесь в каталог KRISTINAYARS или напишите нам.">
+  <meta name="twitter:image" content="{esc(site("images/og.jpg"))}">
   <link rel="icon" href="/images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
