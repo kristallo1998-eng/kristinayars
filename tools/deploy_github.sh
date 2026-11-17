@@ -43,16 +43,32 @@ mkdir -p "$BUILD"
 cp -a "$ROOT/site/." "$BUILD/"
 touch "$BUILD/.nojekyll"
 
-# 404.html ссылается на ассеты от корня («/css/…», «/js/…») — на зеркале
-# проекта путь начинается с имени репозитория, поэтому подставляем его.
-python3 - "$BUILD/404.html" "${REPO##*/}" <<'PY'
+# На зеркале проекта путь начинается с имени репозитория («/kristinayars/…»),
+# поэтому абсолютные ссылки («/css/…», «/blog/», «/#catalog») переписываем.
+python3 - "$BUILD" "${REPO##*/}" <<'PY'
 import re, sys
-path, repo = sys.argv[1], sys.argv[2]
-p = f"/{repo}/"
-s = open(path, encoding="utf-8").read()
-s = s.replace('href="/', f'href="{p}').replace('src="/', f'src="{p}').replace('action="/', f'action="{p}')
-open(path, "w", encoding="utf-8").write(s)
-print(f"404.html адаптирован под {p}")
+from pathlib import Path
+
+build, repo = Path(sys.argv[1]), sys.argv[2]
+prefix = f"/{repo}/"
+
+# абсолютные ссылки и ресурсы -> с префиксом зеркала
+pat = re.compile(r'((?:href|src|action|poster)=")/(?!/)')
+
+for html in build.rglob("*.html"):
+    text = html.read_text(encoding="utf-8")
+    new_text = pat.sub(lambda m: m.group(1) + prefix, text)
+    if new_text != text:
+        html.write_text(new_text, encoding="utf-8")
+
+# якорь «#contacts» без пути ведёт на главную — на зеркале это главная проекта
+for html in build.rglob("*.html"):
+    text = html.read_text(encoding="utf-8")
+    new_text = text.replace('href="#contacts"', f'href="{prefix}#contacts"')
+    if new_text != text:
+        html.write_text(new_text, encoding="utf-8")
+
+print(f"Абсолютные ссылки адаптированы под {prefix}")
 PY
 
 echo "==> Коммит"

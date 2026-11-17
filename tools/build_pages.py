@@ -610,6 +610,16 @@ def product_page(p, title=None, meta_desc=None, related=None):
     </div>
 
     {related_block}
+
+    <section class="pdp-guides">
+      <h2 class="post-h2">Как выбрать и носить</h2>
+      <ul class="post-list">
+        <li><a href="../sizes">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li>
+        <li><a href="../blog/kak-vybrat-razmer">Как выбрать размер: мерки, обхваты и рост →</a></li>
+        <li><a href="../blog/poshiv-po-merkam">Индивидуальный пошив по меркам: как это работает →</a></li>
+        <li><a href="../blog/uhod-za-futerom">Уход за одеждой из футера: стирка и сушка →</a></li>
+      </ul>
+    </section>
   </main>
 
   <footer class="footer">

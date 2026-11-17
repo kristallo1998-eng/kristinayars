@@ -150,7 +150,33 @@ def article_jsonld(a, url):
     )
 
 
-def article_page(a):
+def related_articles_html(a, all_articles, limit=3):
+    """Ссылки на другие статьи блога (по общим тегам) — внутренняя перелинковка."""
+    tags = set(a.get("tags", []))
+    scored = []
+    for other in all_articles:
+        if other["slug"] == a["slug"]:
+            continue
+        common = tags & set(other.get("tags", []))
+        if common:
+            scored.append((len(common), other))
+    scored.sort(key=lambda x: (-x[0], x[1]["date"]), reverse=False)
+    scored.sort(key=lambda x: x[1]["date"], reverse=True)
+    picked = [o for _, o in scored][:limit]
+    if not picked:
+        return ""
+    items = "".join(
+        f'<li><a href="{o["slug"]}">{esc(o["title"])} →</a></li>' for o in picked
+    )
+    return (
+        '\n      <section class="post-related">\n'
+        '        <h2 class="post-h2">Читайте также</h2>\n'
+        f'        <ul class="post-list">{items}</ul>\n'
+        '      </section>'
+    )
+
+
+def article_page(a, all_articles=None):
     url = site(f"blog/{a['slug']}")
     faq = ""
     if a.get("faq"):
@@ -220,6 +246,7 @@ def article_page(a):
       <p class="post-meta">{tags} · <time datetime="{a["date"]}">{a["date"]}</time></p>
       {body_html(a["body"])}
       {faq}
+      {related_articles_html(a, all_articles or [])}
       <p class="note"><a href="../#catalog">Перейти в каталог →</a></p>
     </article>
   </main>
@@ -527,7 +554,9 @@ def main():
     blog_dir = ROOT / "blog"
     blog_dir.mkdir(exist_ok=True)
     for a in articles:
-        (blog_dir / f"{a['slug']}.html").write_text(article_page(a), encoding="utf-8")
+        (blog_dir / f"{a['slug']}.html").write_text(
+            article_page(a, articles), encoding="utf-8"
+        )
     (blog_dir / "index.html").write_text(blog_index(articles), encoding="utf-8")
 
     (ROOT / "materials.html").write_text(

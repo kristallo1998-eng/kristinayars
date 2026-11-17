@@ -316,6 +316,14 @@ def patch_footers(s):
         rel = path.relative_to(ROOT)
         depth = len(rel.parts) - 1
         prefix = "../" * depth
+        # блок «Контакты» есть только на главной — остальные страницы
+        # ведут на неё относительной ссылкой (работает и на зеркалах)
+        if rel == Path("index.html"):
+            contacts_href = "#contacts"
+        elif depth == 0:
+            contacts_href = "index.html#contacts"
+        else:
+            contacts_href = f"{prefix}#contacts"
         text = path.read_text(encoding="utf-8")
 
         # убираем любые прежние строки с реквизитами (в т.ч. со старыми
@@ -330,7 +338,7 @@ def patch_footers(s):
         block = (
             f'    <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
             f'ИНН {esc(s["inn"])} · <a href="{prefix}offer/">Публичная оферта</a> · '
-            f'<a href="{prefix}#contacts">Контакты</a></p>\n'
+            f'<a href="{contacts_href}">Контакты</a></p>\n'
         )
         if '<p class="footer-links">' in text:
             text = text.replace(

@@ -1048,3 +1048,17 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   position: fixed; left: 12px; top: 12px; width: auto; height: auto; padding: 10px 14px;
   background: var(--beige); color: var(--dark); border-radius: 8px; z-index: 200; outline: none;
 }
+
+/* Блоки перелинковки на странице товара и в блоге */
+.pdp-guides { margin-top: 28px; }
+.pdp-guides .post-list { list-style: none; padding: 0; margin: 0; }
+.pdp-guides .post-list li { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.pdp-guides .post-list li:last-child { border-bottom: none; }
+.pdp-guides .post-list a { color: var(--beige); text-decoration: none; }
+.pdp-guides .post-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.post-related { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+.post-related .post-list { list-style: none; padding: 0; margin: 0; }
+.post-related .post-list li { padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.post-related .post-list li:last-child { border-bottom: none; }
+.post-related .post-list a { color: var(--beige); text-decoration: none; }
+.post-related .post-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
