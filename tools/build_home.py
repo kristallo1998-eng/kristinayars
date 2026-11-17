@@ -61,7 +61,7 @@ def card(p, index=0):
     src = photos[0] if photos else ""
     webp = src.replace(".jpg", ".webp")
     ph = COLORS.get(p["colors"][0], "#ddd")
-    dots = "".join(f'<i style="background:{COLORS[c]}"></i>' for c in p["colors"])
+    dots = "".join(f'<i data-bg="{COLORS[c]}"></i>' for c in p["colors"])
     badge = (
         f'<span class="pcard-badge">1/{len(photos)}</span>' if len(photos) > 1 else ""
     )
@@ -75,7 +75,7 @@ def card(p, index=0):
         else ""
     )
     return f"""      <article class="pcard" data-id="{p["id"]}">
-        <div class="pcard-img" style="--ph:{ph}">
+        <div class="pcard-img" data-ph="{ph}">
           <span class="ph-label">KRISTINAYARS</span>
           {img}
           {badge}

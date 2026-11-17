@@ -108,9 +108,10 @@ def main():
     if bad_anchor:
         errs.append("битые якоря (первые): " + "; ".join(bad_anchor[:10]))
 
-    # исполняемые inline-скрипты ломают строгий CSP — их быть не должно
+    # исполняемые inline-скрипты и inline-атрибуты ломают строгий CSP — их быть не должно
     inline_scripts = []
     inline_handlers = []
+    inline_styles = []
     for page in SITE.rglob('*.html'):
         try:
             txt = page.read_text(encoding='utf-8', errors='ignore')
@@ -119,12 +120,67 @@ def main():
         for m in re.finditer(r'<script(?![^>]*\bsrc=)(?![^>]*\btype=)[^>]*>(.*?)</script>', txt, re.S):
             if m.group(1).strip():
                 inline_scripts.append(f"{page.relative_to(SITE)}")
-        for m in re.finditer(r'\son[a-z]+\s*=\s*"', txt):
+        for m in re.finditer(r'\son[a-z]+\s*=\s*["\']', txt):
             inline_handlers.append(f"{page.relative_to(SITE)}")
+        for m in re.finditer(r'\sstyle\s*=\s*["\']', txt):
+            inline_styles.append(f"{page.relative_to(SITE)}")
     if inline_scripts:
         errs.append(f"исполняемые inline-скрипты (ломают CSP): {len(inline_scripts)} — {sorted(set(inline_scripts))[:5]}")
     if inline_handlers:
         errs.append(f"inline-обработчики on* (ломают CSP): {len(inline_handlers)} — {sorted(set(inline_handlers))[:5]}")
+    if inline_styles:
+        errs.append(f"inline-атрибуты style (ломают CSP): {len(inline_styles)} — {sorted(set(inline_styles))[:5]}")
+
+    # внешние скрипты в HTML: без SRI их сложнее защитить (кроме динамически
+    # подключаемых локальным кодом). Фиксируем для контроля.
+    ext_scripts = []
+    for page in SITE.rglob('*.html'):
+        try:
+            txt = page.read_text(encoding='utf-8', errors='ignore')
+        except Exception:
+            continue
+        for m in re.finditer(r'<script\b[^>]*\bsrc=["\'](https?://[^"\']+)["\'][^>]*>', txt, re.I):
+            tag = m.group(0)
+            if 'integrity=' not in tag:
+                ext_scripts.append(f"{page.relative_to(SITE)} -> {m.group(1)}")
+    if ext_scripts:
+        errs.append("внешние <script> без SRI (integrity): " + "; ".join(sorted(set(ext_scripts))[:5]))
+
+    # крупные изображения (производительность)
+    large_imgs = []
+    warn_imgs = []
+    for ext in ("*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.svg"):
+        for f in SITE.rglob(ext):
+            try:
+                sz = f.stat().st_size
+            except Exception:
+                continue
+            if sz > 1_000_000:
+                large_imgs.append(f"{f.relative_to(SITE)} ({sz//1024} KB)")
+            elif sz > 400_000:
+                warn_imgs.append(f"{f.relative_to(SITE)} ({sz//1024} KB)")
+    if large_imgs:
+        errs.append("очень крупные изображения >1 MB: " + "; ".join(sorted(large_imgs)[:8]))
+    if warn_imgs:
+        print("ПРЕДУПРЕЖДЕНИЯ (не блокируют):")
+        for w in sorted(warn_imgs)[:12]:
+            print(" - крупное изображение >400 KB:", w)
+        if len(warn_imgs) > 12:
+            print(f" - ... и ещё {len(warn_imgs)-12}")
+
+    # <img> без width/height (CLS)
+    no_dims = 0
+    for page in SITE.rglob('*.html'):
+        try:
+            txt = page.read_text(encoding='utf-8', errors='ignore')
+        except Exception:
+            continue
+        for im in re.finditer(r'<img\b[^>]*>', txt, re.I):
+            tag = im.group(0)
+            if not (re.search(r'\bwidth\s*=', tag, re.I) and re.search(r'\bheight\s*=', tag, re.I)):
+                no_dims += 1
+    if no_dims:
+        errs.append(f"<img> без width/height: {no_dims}")
 
     # валидность JSON-LD (микроразметка)
     import json

@@ -119,3 +119,41 @@ document.addEventListener("click", function (e) {
       : "Откроются сообщения сообщества VK — текст заказа скопирован в буфер обмена, вставьте его в поле сообщения."
   );
 });
+
+
+// Применение data-атрибутов оформления через DOM API (совместимо со строгим CSP,
+// без inline-атрибутов style в HTML). Работает и для динамически добавленных узлов.
+(function () {
+  function applyOne(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.dataset && el.dataset.ph) el.style.setProperty("--ph", el.dataset.ph);
+    if (el.dataset && el.dataset.bg) el.style.background = el.dataset.bg;
+    if (el.dataset && el.dataset.span) el.style.setProperty("--span", el.dataset.span);
+  }
+  function apply(root) {
+    root = root || document;
+    if (root !== document) applyOne(root);
+    var nodes = root.querySelectorAll ? root.querySelectorAll("[data-ph],[data-bg],[data-span]") : [];
+    for (var i = 0; i < nodes.length; i++) applyOne(nodes[i]);
+  }
+  window.kyApplyDataStyles = apply;
+
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready(function () { apply(document); });
+
+  // динамический контент (каталог, модалки, карточки)
+  if (typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(function (mutations) {
+      for (var m = 0; m < mutations.length; m++) {
+        var added = mutations[m].addedNodes;
+        for (var j = 0; j < added.length; j++) apply(added[j]);
+      }
+    });
+    ready(function () {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+})();

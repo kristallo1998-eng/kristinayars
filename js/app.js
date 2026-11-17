@@ -64,7 +64,7 @@ function imgTag(p, cls, eager) {
   const src = photos[0] || `images/${p.id}.jpg`;
   const loading = eager ? "eager" : "lazy";
   const fetch = eager ? ' fetchpriority="high"' : "";
-  return `<div class="${cls}" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
+  return `<div class="${cls}" data-ph="${COLORS[p.colors[0]]?.hex || "#ddd"}">
     <span class="ph-label">KRISTINAYARS</span>
     <picture>
       <source srcset="${webp(src)}" type="image/webp">
@@ -90,7 +90,7 @@ function render() {
         <div class="pcard-bottom">
           <span class="pcard-price">${fmtPrice(p.price)}</span>
           <span class="pcard-dots">${p.colors.map(c =>
-            `<i style="background:${COLORS[c]?.hex || "#ddd"}"></i>`).join("")}</span>
+            `<i data-bg="${COLORS[c]?.hex || "#ddd"}"></i>`).join("")}</span>
         </div>
         <a class="pcard-more" href="${productUrl(p)}">Страница товара \u2197\uFE0E</a>
         <div class="pcard-links">
@@ -203,7 +203,7 @@ function relatedBlock(p) {
          <img src="${photo}" alt="${x.name}" decoding="async"></picture>`
       : "";
     return `<a class="modal-rel-card" href="product/${x.id}">
-        <span class="modal-rel-img" style="--ph:${ph}">${img}</span>
+        <span class="modal-rel-img" data-ph="${ph}">${img}</span>
         <span class="modal-rel-name">${x.name}</span>
         <span class="modal-rel-price">${fmtPrice(x.price)}</span>
       </a>`;
@@ -243,7 +243,7 @@ function openModal(id) {
     <div class="vA">
       <div class="vA-top">
         <div class="vA-photo">
-          <div class="modal-img" id="modal-img" style="--ph:${COLORS[p.colors[0]]?.hex || "#ddd"}">
+          <div class="modal-img" id="modal-img" data-ph="${COLORS[p.colors[0]]?.hex || "#ddd"}">
             <span class="ph-label">KRISTINAYARS</span>
             <picture>
               <source srcset="${webp(photos[0] || "")}" type="image/webp">

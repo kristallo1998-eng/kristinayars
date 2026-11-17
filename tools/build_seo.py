@@ -106,7 +106,7 @@ def category_page(cat, products):
         )
         cards.append(f"""
         <article class="pcard">
-          <a class="pcard-img" href="../product/{p["id"]}" style="--ph:{ph}">{img}</a>
+          <a class="pcard-img" href="../product/{p["id"]}" data-ph="{ph}">{img}</a>
           <div class="pcard-info">
             <div class="pcard-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
             <div class="pcard-name"><a href="../product/{p["id"]}">{esc(p["name"])}</a></div>
@@ -482,7 +482,7 @@ def not_found_page(products):
         )
         prod_cards += f"""
         <article class="pcard">
-          <a class="pcard-img" href="/product/{p["id"]}" style="--ph:{ph}">{img}</a>
+          <a class="pcard-img" href="/product/{p["id"]}" data-ph="{ph}">{img}</a>
           <div class="pcard-info">
             <div class="pcard-cat">{esc(CATS[p["cat"]])}</div>
             <div class="pcard-name"><a href="/product/{p["id"]}">{esc(p["name"])}</a></div>

@@ -373,7 +373,7 @@ def related_cards(related):
         )
         cards.append(f"""
         <article class="pcard">
-          <a class="pcard-img" href="../product/{p["id"]}" style="--ph:{ph}">{img}</a>
+          <a class="pcard-img" href="../product/{p["id"]}" data-ph="{ph}">{img}</a>
           <div class="pcard-info">
             <div class="pcard-cat">{esc(CATS[p["cat"]])}</div>
             <div class="pcard-name"><a href="../product/{p["id"]}">{esc(p["name"])}</a></div>
@@ -453,7 +453,7 @@ def cta_block(p, page_url):
 
     def item(html, span, wide=False):
         cls = " cta-wide" if wide else ""
-        return f'<div class="pdp-cta-item{cls}" style="--span:{span}">{html}</div>'
+        return f'<div class="pdp-cta-item{cls}" data-span="{span}">{html}</div>'
 
     # на телефоне (2 колонки) кнопка «Поделиться» занимает всю строку
     top_html = "".join(
