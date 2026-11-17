@@ -75,6 +75,11 @@ def collect(out: Path):
     if fn.exists():
         (out / "functions" / "api").mkdir(parents=True, exist_ok=True)
         shutil.copy2(fn, out / "functions" / "api" / "tg-webhook.js")
+    # Cloudflare Pages Function: приёмник заказов VK (/api/vk-callback)
+    fn = TOOLS / "vk-relay" / "vk-callback.js"
+    if fn.exists():
+        (out / "functions" / "api").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fn, out / "functions" / "api" / "vk-callback.js")
     # метка сборки: меняет хэш HTML, поэтому при каждом деплое файлы
     # загружаются заново (Cloudflare Pages пропускает неизменившиеся файлы,
     # а прерванная загрузка оставляет обрезанный файл)

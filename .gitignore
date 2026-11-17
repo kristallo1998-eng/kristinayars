@@ -22,3 +22,5 @@ listing/
 .gh-pages-user/
 tools/.tg-webhook-secret
 tools/.tg-token
+tools/.vk-secret
+tools/.vk-confirmation
