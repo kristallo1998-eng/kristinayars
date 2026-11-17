@@ -195,17 +195,18 @@ def article_page(a):
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
-  <link rel="stylesheet" href="../css/style.css?v=43">
+  <link rel="stylesheet" href="../css/style.css?v=44">
   <script type="application/ld+json">{article_jsonld(a, url)}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="../">{BRAND_NAME}</a>
     {NAV}
   </header>
 
-  <main class="pdp-main post">
+  <main class="pdp-main post" id="main">
     <nav class="crumbs">
       <a href="../">Главная</a>
       <span>/</span>
@@ -291,17 +292,18 @@ def blog_index(articles):
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="../rss.xml">
-  <link rel="stylesheet" href="../css/style.css?v=43">
+  <link rel="stylesheet" href="../css/style.css?v=44">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="../">{BRAND_NAME}</a>
     {NAV}
   </header>
 
-  <main class="pdp-main post">
+  <main class="pdp-main post" id="main">
     <nav class="crumbs">
       <a href="../">Главная</a>
       <span>/</span>
@@ -434,10 +436,11 @@ def landing_page(cfg, slug, extra_schema=None):
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=43">
+  <link rel="stylesheet" href="css/style.css?v=44">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="/">{BRAND_NAME}</a>
@@ -451,7 +454,7 @@ def landing_page(cfg, slug, extra_schema=None):
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
-  <main class="pdp-main post">
+  <main class="pdp-main post" id="main">
     <nav class="crumbs">
       <a href="/">Главная</a>
       <span>/</span>

@@ -214,9 +214,10 @@ def offer_page(s):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=43">
+  <link rel="stylesheet" href="../css/style.css?v=44">
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="../">{esc(s["brand"])}</a>
@@ -226,7 +227,7 @@ def offer_page(s):
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
-  <main class="pdp-main post">
+  <main class="pdp-main post" id="main">
     <nav class="crumbs">
       <a href="../">Главная</a>
       <span>/</span>

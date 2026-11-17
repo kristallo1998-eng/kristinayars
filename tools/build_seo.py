@@ -195,10 +195,11 @@ def category_page(cat, products):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=43">
+  <link rel="stylesheet" href="../css/style.css?v=44">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="../">{BRAND_NAME}</a>
@@ -214,7 +215,7 @@ def category_page(cat, products):
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
-  <main class="pdp-main">
+  <main class="pdp-main" id="main">
     <nav class="crumbs">
       <a href="../#catalog">Каталог</a>
       <span>/</span>
@@ -396,10 +397,11 @@ def faq_page():
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=43">
+  <link rel="stylesheet" href="css/style.css?v=44">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="/">{BRAND_NAME}</a>
@@ -413,7 +415,7 @@ def faq_page():
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
-  <main class="pdp-main">
+  <main class="pdp-main" id="main">
     <nav class="crumbs">
       <a href="/">Главная</a>
       <span>/</span>
@@ -523,9 +525,10 @@ def not_found_page(products):
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=43">
+  <link rel="stylesheet" href="/css/style.css?v=44">
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
     <a class="nav-logo" href="/">{BRAND_NAME}</a>
@@ -535,7 +538,7 @@ def not_found_page(products):
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
-  <main class="pdp-main">
+  <main class="pdp-main" id="main">
     <section class="nf-hero">
       <div class="nf-code">4<span>0</span>4</div>
       <h1 class="pdp-name">Страница не найдена</h1>

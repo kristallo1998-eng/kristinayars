@@ -545,7 +545,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=43">
+  <link rel="stylesheet" href="../css/style.css?v=44">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
@@ -567,7 +567,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
     <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
   </header>
 
-  <main class="pdp-main">
+  <main class="pdp-main" id="main">
     <nav class="crumbs">
       <a href="../#catalog">Каталог</a>
       <span>/</span>
