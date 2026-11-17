@@ -67,8 +67,7 @@ function imgTag(p, cls) {
     <picture>
       <source srcset="${webp(src)}" type="image/webp">
       <img src="${src}" alt="${p.name}" loading="lazy" decoding="async"
-           data-photos='${JSON.stringify(photos)}'
-           onerror="this.style.display='none'">
+           data-photos='${JSON.stringify(photos)}'>
     </picture>
     ${photos.length > 1 ? `<span class="pcard-badge">1/${photos.length}</span>` : ""}
   </div>`;
@@ -246,7 +245,7 @@ function openModal(id) {
             <span class="ph-label">KRISTINAYARS</span>
             <picture>
               <source srcset="${webp(photos[0] || "")}" type="image/webp">
-              <img src="${photos[0] || ""}" alt="${p.name}" decoding="async" onerror="this.style.display='none'">
+              <img src="${photos[0] || ""}" alt="${p.name}" decoding="async">
             </picture>
             ${mNav}
           </div>

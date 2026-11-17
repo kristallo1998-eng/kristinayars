@@ -249,12 +249,9 @@ def category_page(cat, products):
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=6"></script>
-  <script src="../js/analytics.js?v=2"></script>
-  <script src="../js/ui.js?v=2"></script>
-  <script>
-    document.getElementById("burger").onclick = () =>
-      document.querySelector(".nav-links").classList.toggle("open");
-  </script>
+  <script src="../js/analytics.js?v=3"></script>
+  <script src="../js/ui.js?v=3"></script>
+  <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
 """
@@ -442,12 +439,9 @@ def faq_page():
   </footer>
 
   <script src="js/brand.js?v=2"></script>
-  <script src="js/analytics.js?v=2"></script>
-  <script src="js/ui.js?v=2"></script>
-  <script>
-    document.getElementById("burger").onclick = () =>
-      document.querySelector(".nav-links").classList.toggle("open");
-  </script>
+  <script src="js/analytics.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
 """
@@ -527,7 +521,7 @@ def not_found_page(products):
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/css/style.css?v=44">
 </head>
-<body>
+<body class="nf-page">
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
@@ -583,10 +577,9 @@ def not_found_page(products):
     </p>
   </footer>
 
-  <script src="/js/analytics.js?v=2"></script>
-  <script src="/js/ui.js?v=2"></script>
+  <script src="/js/analytics.js?v=3"></script>
+  <script src="/js/ui.js?v=3"></script>
   <script src="/js/nav.js?v=1"></script>
-  <script>ymGoal("404_view");</script>
 </body>
 </html>
 """

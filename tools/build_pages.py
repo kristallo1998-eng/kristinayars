@@ -581,7 +581,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="pdp-img" id="pdp-img">
           <picture>
             <source srcset="../{img.replace(".jpg", ".webp")}" type="image/webp">
-            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" width="{pw}" height="{ph}" decoding="async" onerror="this.style.display='none'">
+            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" width="{pw}" height="{ph}" decoding="async">
           </picture>
           {nav}
           {counter}
@@ -630,13 +630,13 @@ def product_page(p, title=None, meta_desc=None, related=None):
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=2"></script>
+  <script src="../js/analytics.js?v=3"></script>
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=6"></script>
   <script src="../js/order.js?v=8"></script>
   <script src="../js/chart.js?v=1"></script>
   <script src="../js/product.js?v=9"></script>
-  <script src="../js/ui.js?v=2"></script>
+  <script src="../js/ui.js?v=3"></script>
 </body>
 </html>
 """

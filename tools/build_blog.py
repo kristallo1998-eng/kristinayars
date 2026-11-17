@@ -254,12 +254,9 @@ def article_page(a, all_articles=None):
 {FOOTER.format(brand=BRAND_NAME)}
 
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=2"></script>
-  <script src="../js/ui.js?v=2"></script>
-  <script>
-    document.getElementById("burger").onclick = () =>
-      document.querySelector(".nav-links").classList.toggle("open");
-  </script>
+  <script src="../js/analytics.js?v=3"></script>
+  <script src="../js/ui.js?v=3"></script>
+  <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
 """
@@ -345,12 +342,9 @@ def blog_index(articles):
 {FOOTER.format(brand=BRAND_NAME)}
 
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=2"></script>
-  <script src="../js/ui.js?v=2"></script>
-  <script>
-    document.getElementById("burger").onclick = () =>
-      document.querySelector(".nav-links").classList.toggle("open");
-  </script>
+  <script src="../js/analytics.js?v=3"></script>
+  <script src="../js/ui.js?v=3"></script>
+  <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
 """
@@ -509,12 +503,9 @@ def landing_page(cfg, slug, extra_schema=None):
   </footer>
 
   <script src="js/brand.js?v=2"></script>
-  <script src="js/analytics.js?v=2"></script>
-  <script src="js/ui.js?v=2"></script>
-  <script>
-    document.getElementById("burger").onclick = () =>
-      document.querySelector(".nav-links").classList.toggle("open");
-  </script>
+  <script src="js/analytics.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="../js/nav.js?v=1"></script>
 </body>
 </html>
 """

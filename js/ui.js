@@ -35,3 +35,19 @@
   window.addEventListener("scroll", update, { passive: true });
   update();
 })();
+
+// Битые изображения прячем без inline-обработчиков onerror:
+// так страницы работают при строгом Content-Security-Policy.
+(function () {
+  window.addEventListener(
+    "error",
+    function (e) {
+      var el = e.target;
+      if (el && el.tagName === "IMG") {
+        el.classList.add("broken-image");
+        el.style.display = "none";
+      }
+    },
+    true
+  );
+})();

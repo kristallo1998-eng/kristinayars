@@ -108,6 +108,24 @@ def main():
     if bad_anchor:
         errs.append("битые якоря (первые): " + "; ".join(bad_anchor[:10]))
 
+    # исполняемые inline-скрипты ломают строгий CSP — их быть не должно
+    inline_scripts = []
+    inline_handlers = []
+    for page in SITE.rglob('*.html'):
+        try:
+            txt = page.read_text(encoding='utf-8', errors='ignore')
+        except Exception:
+            continue
+        for m in re.finditer(r'<script(?![^>]*\bsrc=)(?![^>]*\btype=)[^>]*>(.*?)</script>', txt, re.S):
+            if m.group(1).strip():
+                inline_scripts.append(f"{page.relative_to(SITE)}")
+        for m in re.finditer(r'\son[a-z]+\s*=\s*"', txt):
+            inline_handlers.append(f"{page.relative_to(SITE)}")
+    if inline_scripts:
+        errs.append(f"исполняемые inline-скрипты (ломают CSP): {len(inline_scripts)} — {sorted(set(inline_scripts))[:5]}")
+    if inline_handlers:
+        errs.append(f"inline-обработчики on* (ломают CSP): {len(inline_handlers)} — {sorted(set(inline_handlers))[:5]}")
+
     # img alt (простая проверка: img без alt)
     no_alt = 0
     for page in SITE.rglob('*.html'):

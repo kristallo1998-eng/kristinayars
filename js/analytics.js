@@ -30,3 +30,12 @@ window.ymGoal = function (goal) {
     if (typeof ym === "function") ym(114216743, "reachGoal", goal);
   } catch (e) { /* метрика недоступна — не мешаем сайту */ }
 };
+
+// Цель «просмотр 404» — на странице ошибки (класс body).
+(function () {
+  try {
+    if (document.body && document.body.classList.contains("nf-page")) {
+      window.ymGoal("404_view");
+    }
+  } catch (e) { /* метрика недоступна */ }
+})();
