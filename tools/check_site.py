@@ -126,6 +126,23 @@ def main():
     if inline_handlers:
         errs.append(f"inline-обработчики on* (ломают CSP): {len(inline_handlers)} — {sorted(set(inline_handlers))[:5]}")
 
+    # валидность JSON-LD (микроразметка)
+    import json
+    bad_jsonld = []
+    for page in SITE.rglob('*.html'):
+        try:
+            txt = page.read_text(encoding='utf-8', errors='ignore')
+        except Exception:
+            continue
+        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', txt, re.S):
+            try:
+                json.loads(m.group(1))
+            except Exception:
+                bad_jsonld.append(str(page.relative_to(SITE)))
+                break
+    if bad_jsonld:
+        errs.append(f"невалидный JSON-LD в: {sorted(set(bad_jsonld))[:5]}")
+
     # img alt (простая проверка: img без alt)
     no_alt = 0
     for page in SITE.rglob('*.html'):

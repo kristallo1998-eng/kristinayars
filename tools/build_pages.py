@@ -113,6 +113,17 @@ def schema_desc(p):
     return text.strip()
 
 
+def material_of(p):
+    """Состав ткани из описания товара (для микроразметки)."""
+    desc = p.get("desc", "")
+    m = re.search(r"Состав ткани[^\n]*\n([^\n]+)", desc)
+    if m:
+        text = m.group(1).strip(" \u2022-")
+        if text:
+            return text[:120]
+    return None
+
+
 def product_jsonld(p, page_url):
     images = [site(x) for x in p["photos"][:5]]
     graph = [
@@ -131,8 +142,28 @@ def product_jsonld(p, page_url):
                 "price": str(p["price"]),
                 "priceCurrency": "RUB",
                 "availability": "https://schema.org/PreOrder",
+                "itemCondition": "https://schema.org/NewCondition",
                 "seller": {"@type": "Organization", "name": BRAND_NAME},
+                "deliveryLeadTime": {
+                    "@type": "QuantitativeValue",
+                    "minValue": 2,
+                    "maxValue": 3,
+                    "unitCode": "DAY",
+                },
+                "acceptedPaymentMethod": {
+                    "@type": "PaymentMethod",
+                    "name": "СБП по QR / перевод на счёт",
+                },
             },
+            "material": material_of(p),
+            "sizeSpecification": {
+                "@type": "PropertyValue",
+                "name": "Размерный ряд",
+                "value": "38–58 (рост 152–190 см)",
+            },
+            "color": ", ".join(
+                COLORS.get(c, {}).get("name", c) for c in p.get("colors", [])
+            ) or None,
         },
         {
             "@type": "BreadcrumbList",

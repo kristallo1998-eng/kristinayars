@@ -680,17 +680,39 @@ def main():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ]
-    img_by_url = {site(f"product/{p['id']}.html"): p for p in products}
+    img_by_url = {site(f"product/{p['id']}"): p for p in products}
     for u, lastmod, freq, prio in urls:
         p = img_by_url.get(u)
         images = ""
         if p and p["photos"]:
+            photos = p["photos"]
+            loc = site(photos[0])
+            title = esc(p["name"])
+            # подпись — первая содержательная строка описания (без служебных заголовков)
+            lines = [
+                ln.strip(" •-")
+                for ln in p.get("desc", "").split("\n")
+                if ln.strip(" •-")
+                and not ln.strip(" •-").lower().startswith(
+                    ("детали", "состав ткани", "о модели", "размер на модели")
+                )
+            ]
+            caption = esc((lines[0][:150] if lines else p["name"]))
             images = (
                 "<image:image>"
-                f"<image:loc>{esc(site(p['photos'][0]))}</image:loc>"
-                f"<image:title>{esc(p['name'])}</image:title>"
+                f"<image:loc>{esc(loc)}</image:loc>"
+                f"<image:title>{title}</image:title>"
+                f"<image:caption>{caption}</image:caption>"
                 "</image:image>"
             )
+            # дополнительные фото — Google/Yandex учитывают весь набор
+            for extra in photos[1:3]:
+                images += (
+                    "<image:image>"
+                    f"<image:loc>{esc(site(extra))}</image:loc>"
+                    f"<image:title>{title}</image:title>"
+                    "</image:image>"
+                )
         sitemap.append(
             f"  <url><loc>{esc(u)}</loc><lastmod>{lastmod}</lastmod>"
             f"<changefreq>{freq}</changefreq><priority>{prio}</priority>{images}</url>"
