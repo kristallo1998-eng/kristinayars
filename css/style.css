@@ -403,7 +403,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .vA-bar { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
 .vA-bar .order {
   display: grid; grid-template-columns: 140px 140px 1fr;
-  gap: 14px; align-items: end; background: none; border: none; padding: 0;
+  gap: 10px; align-items: end; background: none; border: none; padding: 0;
 }
 .vA-bar .order-row { display: contents; }
 .vA-bar .order-check { margin: 0; align-items: center; padding-bottom: 0; min-height: 34px; }
@@ -415,7 +415,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .vA-bar .order-check span { max-width: none; }
 .vA-bar .order-check input { margin-top: 0; }
 .vA-bar .order-hint { grid-column: 1 / -1; margin: 0; }
-.vA-bar .modal-actions { margin-top: 16px; }
+.vA-bar .modal-actions { margin-top: 10px; }
 .vA-bar .modal-actions .btn { flex: 1; text-align: center; font-size: 14px; padding: 11px 14px; }
 .modal-img {
   position: relative;
