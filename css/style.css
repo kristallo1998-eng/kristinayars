@@ -118,9 +118,10 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 /* FILTERS */
 .filters { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 #f-search {
-  height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 0;
-  background: var(--card); color: var(--cream); font-size: 15px; width: 240px;
+  height: 34px; padding: 0 14px; border: none; border-radius: 0;
+  background: rgba(255,250,244,.05); color: var(--cream); font-size: 15px; width: 240px;
 }
+#f-search:focus { outline: none; }
 #f-search::placeholder { color: var(--muted); }
 
 /* Поиск свёрнут в кнопку-лупу, разворачивается по клику */
@@ -1028,10 +1029,10 @@ a.pcard-img { display: flex; }
   text-align: center; padding: 11px 14px; border-radius: 0;
   font-size: 14px; line-height: 1.2; font-weight: 600; font-family: inherit;
   text-decoration: none; cursor: pointer;
-  border: 1px solid var(--line); background: rgba(255,250,244,.06); color: var(--cream);
+  border: none; background: rgba(255,250,244,.05); color: var(--cream);
   box-sizing: border-box; min-height: 44px; appearance: none; -webkit-appearance: none;
 }
-.order-cart:hover { border-color: var(--beige); color: var(--beige); }
+.order-cart:hover { color: var(--beige); }
 @media (max-width: 760px) {
   .op-contacts .order-row { flex-direction: column; }
 }

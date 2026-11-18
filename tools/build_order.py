@@ -77,7 +77,7 @@ def order_page(s):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)} — {esc(s["brand"])}">
   <meta name="twitter:description" content="{esc(meta_desc)}">
-  <meta name="twitter:image" content="{esc(site('images/og.jpg'))}">
+  <meta name="twitter:image" content="{esc(site("images/og.jpg"))}">
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
@@ -167,8 +167,8 @@ def order_page(s):
             <div class="op-total">К оплате: <b id="op-sum">—</b></div>
             <p class="op-delivery-note" id="op-delivery-note"></p>
             <div class="op-actions">
-              <a class="btn op-tg" id="op-send-tg" target="_blank" rel="noopener noreferrer">Отправить заказ в Telegram</a>
-              <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener noreferrer">Написать в VK</a>
+              <a class="btn btn-outline op-tg" id="op-send-tg" target="_blank" rel="noopener noreferrer">Отправить заказ в Telegram</a>
+              <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener noreferrer">Отправить заказ в VK</a>
             </div>
             <p class="order-hint">Оплата — после подтверждения заказа: вы получите сумму и назначение платежа, QR-код и реквизиты справа. Чек самозанятого формируется сразу после поступления оплаты.</p>
           </div>

@@ -288,7 +288,7 @@ function openModal(id) {
         ${orderBlockHtml(p, "modal", true, "")}
         <div class="modal-actions">
           <a class="btn btn-outline" target="_blank" rel="noopener noreferrer"
-             href="${p.url || "https://vk.com/market/product/"}">${VK_LOGO} Смотреть в VK</a>
+             href="${p.url || "https://vk.com/market/product/"}">${VK_LOGO} <span class="cta-label">Смотреть в<span class="cta-sub">VK</span></span></a>
           ${p.pin ? `<a class="btn btn-outline" target="_blank" rel="noopener noreferrer"
              href="${p.pin}">${PIN_LOGO} Смотреть в Pinterest</a>` : ""}
           <a class="btn btn-outline" href="${productUrl(p)}">Страница товара</a>
