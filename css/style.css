@@ -125,7 +125,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 #f-search::placeholder { color: var(--muted); }
 
 /* Поиск свёрнут в кнопку-лупу, разворачивается по клику */
-.search-wrap { display: flex; align-items: center; gap: 8px; align-self: flex-end; }
+.search-wrap { display: flex; align-items: center; gap: 10px; align-self: flex-end; }
 .search-toggle {
   width: 34px; height: 34px; flex: 0 0 34px;
   display: flex; align-items: center; justify-content: center;
@@ -136,7 +136,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .search-toggle:hover { color: var(--beige); }
 .search-toggle svg { width: 18px; height: 18px; }
 .search-wrap.open .search-toggle { color: var(--beige); }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; }
 .chip {
   padding: 7px 14px; border: 1px solid var(--line); border-radius: 0;
   background: var(--card); color: var(--ink); cursor: pointer; font-size: 14px;
@@ -181,7 +181,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .catalog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 /* ВИД КАТАЛОГА — выпадающий список в строке фильтров */
 .sel-view { flex: 0 0 auto; }
-.view-ctl { display: flex; align-items: center; gap: 6px; }
+.view-ctl { display: flex; align-items: center; gap: 10px; }
 .view-ctl select { min-width: 118px; }
 .view-ico {
   width: 24px; height: 24px; flex: 0 0 24px;
@@ -193,7 +193,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 /* на телефоне: строка 1 — Поиск · Категория · Сбросить · Вид,
    строка 2 — Пол · Цвет · Сортировка */
 @media (max-width: 760px) {
-  .filters-row { gap: 7px; }
+  .filters-row { gap: 10px; }
   .filters-row #search-wrap { order: 1; flex: 0 0 34px; }
   .filters-row .sel-cats { order: 2; flex: 1 1 60px; min-width: 0; }
   .filters-row #f-reset { order: 3; flex: 0 0 auto; height: 34px; padding: 0 10px; font-size: 12px; }
@@ -210,7 +210,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
     width: 100%; min-width: 0; padding: 8px 22px 8px 9px; font-size: 12px;
     background-position: right 7px center; background-size: 10px 10px;
   }
-  .filters-row .view-ctl { gap: 4px; }
+  .filters-row .view-ctl { gap: 10px; }
   .filters-row .view-ctl select { width: auto; min-width: 48px; padding-right: 20px; }
   .filters-row .view-ico { width: 18px; height: 18px; flex: 0 0 18px; }
   .filters-row .view-ico svg { width: 16px; height: 16px; }
@@ -229,7 +229,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .grid.view-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid.view-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .grid.view-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.grid.view-list { grid-template-columns: 1fr; gap: 12px; }
+.grid.view-list { grid-template-columns: 1fr; gap: 10px; }
 .grid.view-list .pcard { flex-direction: row; align-items: center; }
 .grid.view-list .pcard-img { width: 140px; min-width: 140px; aspect-ratio: auto; align-self: stretch; }
 .grid.view-list .pcard-info { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 14px; }
@@ -250,10 +250,10 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 @media (max-width: 760px) {
   .grid.view-list .pcard-img { width: 110px; min-width: 110px; }
   /* выбранный вид уважается и на телефоне: колонок столько, сколько выбрано */
-  .grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .grid.view-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .grid.view-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .grid.view-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .grid.view-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .grid.view-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .grid.view-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
   .grid.view-3 .pcard-info, .grid.view-4 .pcard-info,
   .grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 8px 0 10px; }
   .grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 12px; }
@@ -309,7 +309,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 }
 
 /* STEPS / CARDS */
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .step, .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 20px 22px;
@@ -317,7 +317,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .step p, .card { color: var(--muted); font-size: 15px; }
 .card h3 { color: var(--cream); font-size: 17px; margin-bottom: 10px; }
 .step b { color: var(--cream); }
-.cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
 .card ul { list-style: none; }
 .card li { padding: 5px 0; border-bottom: 1px dashed var(--line); }
 .card li:last-child { border-bottom: none; }
@@ -660,7 +660,7 @@ a.pcard-img { display: flex; }
 .pdp-related .pcard-bottom { margin-top: auto; }
 .pdp-related .post-h2 { margin-bottom: 18px; }
 /* пять похожих моделей — в один ряд, без переносов */
-.pdp-related .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.pdp-related .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .pdp-related-more { margin-top: 16px; }
 .pdp-related-more a {
   color: var(--beige); text-decoration: none;
@@ -670,7 +670,7 @@ a.pcard-img { display: flex; }
 
 /* Подзаголовки описания — строка-якорь под ценой */
 .pdp-desc-nav {
-  display: flex; gap: 8px; margin: 12px 0 4px;
+  display: flex; gap: 10px; margin: 12px 0 4px;
   flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
 }
 .pdp-desc-nav::-webkit-scrollbar { display: none; }
@@ -694,7 +694,7 @@ a.pcard-img { display: flex; }
 .modal-rel { margin-top: 26px; }
 .modal-rel .pdp-desc-h { margin: 0 0 10px; }
 .modal-rel-row {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
 }
 .modal-rel-card {
   display: flex; flex-direction: column; gap: 4px;
@@ -717,7 +717,7 @@ a.pcard-img { display: flex; }
 }
 .modal-rel-price { font-size: 13px; color: var(--beige); font-weight: 600; }
 @media (max-width: 760px) {
-  .pdp-cta-row { grid-template-columns: 1fr; gap: 8px; }
+  .pdp-cta-row { grid-template-columns: 1fr; gap: 10px; }
   .pdp-cta-item, .pdp-cta-item.cta-wide, .pdp-cta-row.cta-row-full .pdp-cta-item { grid-column: 1 / -1; }
   .pdp-cta-item .btn { font-size: 13px; padding: 11px 10px; min-height: 44px; }
   .pdp-related .grid {
@@ -733,7 +733,7 @@ a.pcard-img { display: flex; }
 /* ПУБЛИЧНАЯ ОФЕРТА */
 .offer-sum {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px; margin: 24px 0 32px;
+  gap: 10px; margin: 24px 0 32px;
 }
 .offer-sum .card h3 { color: var(--beige); }
 .offer-toc {
@@ -790,7 +790,7 @@ a.pcard-img { display: flex; }
 .nf-block { margin-top: 40px; }
 .nf-block .post-h2 { margin-bottom: 18px; }
 .nf-cats {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
 }
 .nf-cat {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -813,7 +813,7 @@ a.pcard-img { display: flex; }
   .offer-req b { width: 100%; }
   .pay-box { padding: 14px; }
 }
-.post-list-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 24px; }
+.post-list-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 24px; }
 .post-card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 20px 22px; display: flex; flex-direction: column;
@@ -937,7 +937,7 @@ a.pcard-img { display: flex; }
 .cart-window { max-width: 760px; }
 .cart-title { font-size: 22px; margin: 0 0 16px; }
 .cart-empty { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
-.cart-list { display: flex; flex-direction: column; gap: 12px; }
+.cart-list { display: flex; flex-direction: column; gap: 10px; }
 .cart-item {
   display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: start;
   background: var(--card); border: 1px solid var(--line); border-radius: 0; padding: 12px;
@@ -964,9 +964,9 @@ a.pcard-img { display: flex; }
   border-radius: 0; padding: 7px 9px; font-size: 13px;
 }
 .cart-custom { margin: 8px 0 0; font-size: 12px; }
-.cart-item-side { text-align: right; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.cart-item-side { text-align: right; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
 .cart-item-price { font-size: 16px; font-weight: 700; color: var(--beige); white-space: nowrap; }
-.cart-item-qty { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.cart-item-qty { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
 .cart-item-qty button {
   width: 26px; height: 26px; border-radius: 0; border: 1px solid var(--line);
   background: rgba(255,250,244,.06); color: var(--cream); cursor: pointer; font-size: 14px; line-height: 1;
@@ -983,7 +983,7 @@ a.pcard-img { display: flex; }
 .cart-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .cart-actions .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 /* кнопки в карточке каталога */
-.pcard-links { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.pcard-links { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .pcard-pay, .pcard-cart {
   flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center;
   text-align: center; font-size: 12px; padding: 7px 10px;
@@ -1016,7 +1016,7 @@ a.pcard-img { display: flex; }
   border: 1px solid var(--line); border-radius: 0; padding: 4px 10px;
 }
 .order-pay-row {
-  display: flex; gap: 8px; align-items: center; justify-content: center;
+  display: flex; gap: 10px; align-items: center; justify-content: center;
   flex-wrap: wrap; margin-top: 12px;
 }
 /* в мини-окне блок заказа — грид, поэтому ряд кнопок на всю ширину */
@@ -1040,7 +1040,7 @@ a.pcard-img { display: flex; }
 @media (max-width: 760px) {
   .lbl-full { display: none; }
   .lbl-short { display: inline; }
-  .order-actions { flex-wrap: nowrap; gap: 8px; }
+  .order-actions { flex-wrap: nowrap; gap: 10px; }
   .order-actions .btn {
     flex: 1 1 0; min-width: 0; padding: 11px 8px; font-size: 14px;
     display: inline-flex; align-items: center; justify-content: center;
