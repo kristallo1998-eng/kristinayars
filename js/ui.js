@@ -8,11 +8,11 @@
   btn.className = "to-top";
   btn.type = "button";
   btn.setAttribute("aria-label", "Наверх");
-  btn.title = "Наверх";
   btn.innerHTML =
     '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+    '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>' +
+    '<span class="to-top-tip">Наверх</span>';
   document.body.appendChild(btn);
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

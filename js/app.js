@@ -182,14 +182,18 @@ function descSections(desc) {
 }
 
 /* Логотип Pinterest: красный круг с белой «P» */
-const PIN_LOGO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
-  '<circle cx="12" cy="12" r="12" fill="#E60023"/>' +
+const PIN_LOGO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +  '<circle cx="12" cy="12" r="12" fill="#E60023"/>' +
   '<path fill="#fff" d="M9.3 19.9c.2-1 .4-2 .6-2.9l1.2-5.2H9.2c-.3 0-.5-.2-.4-.5l.6-2.7h1.7' +
   'c-.1-2.2 1.2-4 3.6-4 1.2 0 2.1.4 2.6 1.1.4.6.4 1.4.3 2.2l-.6 2.7c-.2.9.2 1.3 1 1.3' +
   '1.2 0 2.1-1.3 2.1-3.2 0-2.7-1.9-4.6-4.8-4.6-3.3 0-5.2 2.4-5.2 4.9 0 1 .4 1.9.8 2.4' +
   '.1.2.1.3 0 .5l-.3 1.3c-.1.3-.3.4-.6.2-1.2-.6-1.9-2.2-1.9-3.6C4.6 11.4 6.8 8 12.1 8' +
   'c4.4 0 7.2 3 7.2 6.4 0 4.4-2.5 7.6-6.1 7.6-1.2 0-2.3-.6-2.7-1.4l-.8 2.9' +
   'c-.3 1.1-.9 2.3-1.4 3.4z"/></svg>';
+
+/* Логотип VK: синий квадрат с белыми буквами */
+const VK_LOGO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+  '<rect x="0" y="0" width="24" height="24" rx="3" fill="#4a76a8"/>' +
+  '<text x="12" y="16.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Arial, sans-serif">VK</text></svg>';
 
 /* Похожие модели для мини-окна: 5 карточек в один ряд */
 function relatedBlock(p) {
@@ -284,7 +288,7 @@ function openModal(id) {
         ${orderBlockHtml(p, "modal", true, "")}
         <div class="modal-actions">
           <a class="btn btn-outline" target="_blank" rel="noopener noreferrer"
-             href="${p.url || "https://vk.com/market/product/"}">Карточка в VK</a>
+             href="${p.url || "https://vk.com/market/product/"}">${VK_LOGO} Смотреть в VK</a>
           ${p.pin ? `<a class="btn btn-outline" target="_blank" rel="noopener noreferrer"
              href="${p.pin}">${PIN_LOGO} Смотреть в Pinterest</a>` : ""}
           <a class="btn btn-outline" href="${productUrl(p)}">Страница товара</a>

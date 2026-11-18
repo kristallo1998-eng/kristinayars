@@ -163,7 +163,8 @@ def product_jsonld(p, page_url):
             },
             "color": ", ".join(
                 COLORS.get(c, {}).get("name", c) for c in p.get("colors", [])
-            ) or None,
+            )
+            or None,
         },
         {
             "@type": "BreadcrumbList",
@@ -293,6 +294,7 @@ def product_meta(products):
         g_pref = ""
         if p["cat"] != "acc" and "мужск" not in low and "женск" not in low:
             g_pref = gender_prefix(name, p["gender"])
+
         # после префикса первое слово — строчными («Женский спортивный костюм»)
         def with_pref(base: str) -> str:
             if not g_pref:
@@ -340,7 +342,7 @@ def product_meta(products):
             if color
             else f"{short_g} — {price}. {cat}."
         )
-        tail_d = " Купить в Санкт-Петербурге: пошив по индивидуальным меркам." 
+        tail_d = " Купить в Санкт-Петербурге: пошив по индивидуальным меркам."
         d = _fit(head, tail_d, 160)
         if len(d) < 70:
             d = f"{short_g} — {price}. {tail_d.strip()}"
@@ -406,6 +408,15 @@ PIN_SVG = (
 )
 
 
+VK_SVG = (
+    # логотип VK: синий квадрат с белыми буквами
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+    '<rect x="0" y="0" width="24" height="24" rx="3" fill="#4a76a8"/>'
+    '<text x="12" y="16.5" text-anchor="middle" font-size="10" font-weight="700" '
+    'fill="#fff" font-family="Arial, sans-serif">VK</text></svg>'
+)
+
+
 def cta_block(p, page_url):
     """Блок кнопок на странице товара: два ряда, кнопки выровнены по ширине.
 
@@ -427,7 +438,7 @@ def cta_block(p, page_url):
     if p["url"]:
         top.append(
             f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" '
-            f'href="{esc(p["url"])}">Карточка в VK</a>'
+            f'href="{esc(p["url"])}">{VK_SVG}<span class="cta-label">Смотреть в<span class="cta-sub">VK</span></span></a>'
         )
     top.append(
         '<button class="btn btn-outline" type="button" id="pdp-share-btn">'
@@ -527,7 +538,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
         )
     vk_card = ""
     if p["url"]:
-        vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="{esc(p["url"])}">Карточка в VK</a>'
+        vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="{esc(p["url"])}">{VK_SVG}<span class="cta-label">Смотреть в<span class="cta-sub">VK</span></span></a>'
 
     cat_links = " · ".join(
         f'<a href="../category/{c}">{esc(CATS[c])}</a>' for c in CATS
