@@ -113,6 +113,7 @@ def main():
         "build_legal.py",
         "build_order.py",
         "fix_img_dims.py",
+        "sync_versions.py",
     ):
         print(f"→ {script}")
         r = subprocess.run([sys.executable, str(TOOLS / script)])
