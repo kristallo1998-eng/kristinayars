@@ -407,7 +407,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 }
 .vA-bar .order-row { display: contents; }
 .vA-bar .order-check { margin: 0; align-items: center; padding-bottom: 0; min-height: 34px; }
-.vA-bar .order-actions { display: flex; flex-wrap: nowrap; gap: 10px; grid-column: 1 / -1; }
+.vA-bar .order-actions { display: flex; flex-wrap: nowrap; gap: 10px; grid-column: 1 / -1; margin-top: 0; }
 .vA-bar .order-actions .btn {
   flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap;
   padding: 12px 10px; font-size: 14px;
@@ -860,8 +860,36 @@ a.pcard-img { display: flex; }
 }
 .to-top:hover .to-top-tip, .to-top:focus-visible .to-top-tip { opacity: 1; visibility: visible; }
 .to-top svg { width: 20px; height: 20px; }
+/* КНОПКА «НАЗАД» — слева, на одном уровне с «наверх» */
+.to-back {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  width: 46px;
+  height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--beige);
+  cursor: pointer;
+  z-index: 90;
+  transition: color .15s;
+}
+.to-back:hover { color: var(--cream); }
+.to-back:focus-visible { outline: 2px solid var(--beige); outline-offset: 3px; }
+.to-back svg { width: 20px; height: 20px; }
+.to-back-tip {
+  position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+  background: var(--dark); color: var(--cream); border: 1px solid var(--line);
+  font-size: 12px; line-height: 1; padding: 6px 8px; white-space: nowrap;
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+  pointer-events: none;
+}
+.to-back:hover .to-back-tip, .to-back:focus-visible .to-back-tip { opacity: 1; visibility: visible; }
 @media (max-width: 760px) {
   .to-top { right: 14px; bottom: 14px; width: 40px; height: 40px; }
+  .to-back { left: 14px; bottom: 14px; width: 40px; height: 40px; }
 }
 
 /* СТРАНИЦА ОПЛАТЫ /order/ */
@@ -1020,7 +1048,7 @@ a.pcard-img { display: flex; }
   flex-wrap: wrap; margin-top: 12px;
 }
 /* в мини-окне блок заказа — грид, поэтому ряд кнопок на всю ширину */
-.vA-bar .order-pay-row { grid-column: 1 / -1; }
+.vA-bar .order-pay-row { grid-column: 1 / -1; margin-top: 0; }
 .order-pay { flex: 1; }
 .order-cart {
   flex: 1; display: inline-flex; align-items: center; justify-content: center;

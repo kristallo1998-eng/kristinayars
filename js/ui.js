@@ -1,5 +1,27 @@
-// KRISTINAYARS — общие элементы интерфейса: кнопка «наверх».
+// KRISTINAYARS — общие элементы интерфейса: кнопки «наверх» и «Назад».
 // Подключается на всех страницах сайта.
+
+// Кнопка «Назад»: слева, на одном уровне с «наверх».
+// Возвращает на предыдущую страницу, а если истории нет — на главную.
+(function () {
+  if (document.querySelector(".to-back")) return;
+
+  var btn = document.createElement("button");
+  btn.className = "to-back";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Назад");
+  btn.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>' +
+    '<span class="to-back-tip">Назад</span>';
+  document.body.appendChild(btn);
+
+  btn.addEventListener("click", function () {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = "/";
+  });
+})();
 
 (function () {
   if (document.querySelector(".to-top")) return;
