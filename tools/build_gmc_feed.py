@@ -16,6 +16,7 @@ GTIN/MPN у изделий нет, поэтому g:identifier_exists = false.
 
 import sys
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -82,6 +83,10 @@ def build_item(root_ch, p):
         )
     item(it, "condition", "new")
     item(it, "availability", "preorder")
+    # Для preorder обязателен availability_date: дата, когда товар будет в наличии
+    # (пошив 2–3 рабочих дня; при пересборке фида дата сдвигается автоматически)
+    in_stock_at = datetime.now(timezone(timedelta(hours=3))) + timedelta(days=3)
+    item(it, "availability_date", in_stock_at.strftime("%Y-%m-%dT%H:%M:%S+03:00"))
     item(it, "price", f"{int(p['price'])} RUB")
     ship = ET.SubElement(it, f"{{{G_NS}}}shipping")
     item(ship, "country", "RU")
