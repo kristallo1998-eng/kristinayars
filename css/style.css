@@ -228,7 +228,7 @@ a { color: inherit; }
 .grid.view-list { grid-template-columns: 1fr; gap: 12px; }
 .grid.view-list .pcard { flex-direction: row; align-items: center; }
 .grid.view-list .pcard-img { width: 140px; min-width: 140px; aspect-ratio: auto; align-self: stretch; }
-.grid.view-list .pcard-info { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 14px 0 14px 14px; }
+.grid.view-list .pcard-info { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 14px; }
 .grid.view-list .pcard-status { margin-top: 0; }
 .grid.view-list .pcard-status { margin-top: 4px; padding-top: 0; }
 .grid.view-list .pcard-bottom { margin-top: 4px; padding-top: 0; }
