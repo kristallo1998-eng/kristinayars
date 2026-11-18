@@ -58,10 +58,11 @@
   update();
 })();
 
-/* ---------- Фильтры: свой выпадающий список с прозрачным фоном ---------- */
+/* ---------- Свои выпадающие списки с прозрачным фоном ---------- */
 /* На десктопе нативный список <select> непрозрачный. Подменяем его своим:
    полупрозрачная панель с размытием, как системный список на телефоне.
-   На телефоне (до 760px) оставляем системный список. */
+   Работает для всех .sel select (фильтры, размер/рост в мини-окне и на
+   странице товара). На телефоне (до 760px) оставляем системный список. */
 
 (function () {
   var panel = null;
@@ -127,7 +128,7 @@
   // Открываем свой список вместо нативного
   document.addEventListener("mousedown", function (e) {
     var el = e.target;
-    var sel = el && el.closest ? el.closest(".filters-row .sel select") : null;
+    var sel = el && el.closest ? el.closest(".sel select") : null;
     if (!sel || isMobile()) return;
     e.preventDefault();
     openFor(sel);
@@ -136,7 +137,7 @@
   // Клавиатура: Enter / пробел / стрелка вниз
   document.addEventListener("keydown", function (e) {
     var el = e.target;
-    var sel = el && el.closest ? el.closest(".filters-row .sel select") : null;
+    var sel = el && el.closest ? el.closest(".sel select") : null;
     if (!sel || isMobile()) return;
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
       e.preventDefault();
@@ -149,7 +150,7 @@
     if (!panel) return;
     var el = e.target;
     if (panel.contains(el)) return;
-    if (el && el.closest && el.closest(".filters-row .sel select")) return;
+    if (el && el.closest && el.closest(".sel select")) return;
     closePanel();
   });
 
