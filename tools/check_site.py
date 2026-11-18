@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Быстрая проверка собранного сайта (site/) перед деплоем."""
+
 from pathlib import Path
 import sys, re
 from urllib.parse import unquote
@@ -7,20 +8,23 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "site")
 
+
 def resolve_local(page: Path, ref: str):
     raw = ref.strip()
-    ref_path = raw.split('#', 1)[0].split('?', 1)[0].strip()
-    frag = raw.split('#', 1)[1] if '#' in raw else None
+    ref_path = raw.split("#", 1)[0].split("?", 1)[0].strip()
+    frag = raw.split("#", 1)[1] if "#" in raw else None
     if not ref_path and frag is not None:
         # same-page anchor
         return page, frag
-    if not ref_path or ref_path.startswith(('http://', 'https://', 'mailto:', 'tel:', 'data:', 'javascript:')):
+    if not ref_path or ref_path.startswith(
+        ("http://", "https://", "mailto:", "tel:", "data:", "javascript:")
+    ):
         return None
-    if ref_path.startswith('//'):
+    if ref_path.startswith("//"):
         return None
     ref_path = unquote(ref_path)
-    if ref_path.startswith('/'):
-        target = SITE / ref_path.lstrip('/')
+    if ref_path.startswith("/"):
+        target = SITE / ref_path.lstrip("/")
     else:
         target = page.parent / ref_path
     try:
@@ -30,32 +34,98 @@ def resolve_local(page: Path, ref: str):
         return None
     return target, frag
 
+
 def has_id(html: str, frag: str) -> bool:
     if not frag:
         return True
     f = re.escape(frag)
-    return re.search(rf'\bid=["\']{f}["\']', html) is not None or re.search(rf'\bname=["\']{f}["\']', html) is not None
+    return (
+        re.search(rf'\bid=["\']{f}["\']', html) is not None
+        or re.search(rf'\bname=["\']{f}["\']', html) is not None
+    )
+
 
 def main():
     errs = []
-    req = ["index.html", "404.html", "robots.txt", "sitemap.xml", "_headers", "order/index.html"]
+    req = [
+        "index.html",
+        "404.html",
+        "robots.txt",
+        "sitemap.xml",
+        "_headers",
+        "order/index.html",
+    ]
     for r in req:
         if not (SITE / r).exists():
             errs.append(f"нет файла: {r}")
-    idx = (SITE / "index.html").read_text(encoding="utf-8", errors="ignore") if (SITE / "index.html").exists() else ""
+    idx = (
+        (SITE / "index.html").read_text(encoding="utf-8", errors="ignore")
+        if (SITE / "index.html").exists()
+        else ""
+    )
     for needle, msg in [
         ("<title", "нет <title> на главной"),
-        ('name="description"', 'нет meta description на главной'),
-        ('rel="canonical"', 'нет canonical на главной'),
-        ('lang="ru"', 'нет lang=ru на главной'),
+        ('name="description"', "нет meta description на главной"),
+        ('rel="canonical"', "нет canonical на главной"),
+        ('lang="ru"', "нет lang=ru на главной"),
     ]:
         if needle not in idx:
             errs.append(msg)
-    sm = (SITE / "sitemap.xml").read_text(encoding="utf-8", errors="ignore") if (SITE / "sitemap.xml").exists() else ""
+    sm = (
+        (SITE / "sitemap.xml").read_text(encoding="utf-8", errors="ignore")
+        if (SITE / "sitemap.xml").exists()
+        else ""
+    )
     urls = len(re.findall(r"<loc>", sm))
     if urls < 10:
         errs.append(f"подозрительно мало URL в sitemap: {urls}")
-    hdr = (SITE / "_headers").read_text(encoding="utf-8", errors="ignore") if (SITE / "_headers").exists() else ""
+    # фид Google Merchant Center: валидный XML, товары совпадают с каталогом
+    feed_path = SITE / "gmc-feed.xml"
+    if feed_path.exists():
+        try:
+            import xml.etree.ElementTree as ET
+
+            G = "{http://base.google.com/ns/1.0}"
+            root = ET.parse(feed_path).getroot()
+            items = root.findall(".//item")
+            n_prod = len(list((SITE / "product").glob("*.html")))
+            if len(items) != n_prod:
+                errs.append(
+                    f"gmc-feed.xml: товаров {len(items)}, а страниц товара {n_prod}"
+                )
+            for it in items:
+                for tag in (
+                    "id",
+                    "title",
+                    "description",
+                    "link",
+                    "image_link",
+                    "condition",
+                    "availability",
+                    "price",
+                    "brand",
+                ):
+                    if (
+                        it.find(f"{G}{tag}") is None
+                        or not (it.find(f"{G}{tag}").text or "").strip()
+                    ):
+                        errs.append(f"gmc-feed.xml: у товара нет {tag}")
+                        break
+                img = it.find(f"{G}image_link")
+                if img is not None and img.text and not img.text.startswith("https://"):
+                    errs.append(
+                        f"gmc-feed.xml: image_link не https ({it.findtext(f'{G}id')})"
+                    )
+        except ET.ParseError as e:
+            errs.append(f"gmc-feed.xml: не разбирается как XML: {e}")
+    else:
+        errs.append("нет файла: gmc-feed.xml")
+
+    hdr = (
+        (SITE / "_headers").read_text(encoding="utf-8", errors="ignore")
+        if (SITE / "_headers").exists()
+        else ""
+    )
     for h in ["X-Content-Type-Options", "Referrer-Policy", "Content-Security-Policy"]:
         if h not in hdr:
             errs.append(f"в _headers нет {h}")
@@ -64,9 +134,9 @@ def main():
     bad_anchor = []
     ref_re = re.compile(r"""(?:href|src|data-src|poster)=["']([^"']+)["']""", re.I)
     html_cache = {}
-    for page in SITE.rglob('*.html'):
+    for page in SITE.rglob("*.html"):
         try:
-            txt = page.read_text(encoding='utf-8', errors='ignore')
+            txt = page.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
         html_cache[page.resolve()] = txt
@@ -78,14 +148,14 @@ def main():
             # find target file
             target_file = t
             if t.exists() and t.is_dir():
-                target_file = t / 'index.html'
+                target_file = t / "index.html"
             elif not t.exists():
-                if t.suffix == '' and (t.parent / (t.name + '.html')).exists():
-                    target_file = t.parent / (t.name + '.html')
-                elif t.suffix == '' and Path(str(t) + '.html').exists():
-                    target_file = Path(str(t) + '.html')
-                elif (t / 'index.html').exists():
-                    target_file = t / 'index.html'
+                if t.suffix == "" and (t.parent / (t.name + ".html")).exists():
+                    target_file = t.parent / (t.name + ".html")
+                elif t.suffix == "" and Path(str(t) + ".html").exists():
+                    target_file = Path(str(t) + ".html")
+                elif (t / "index.html").exists():
+                    target_file = t / "index.html"
             if not target_file.exists():
                 broken.append(f"{page.relative_to(SITE)} -> {m.group(1)}")
                 if len(broken) >= 20:
@@ -93,10 +163,12 @@ def main():
                 continue
             if frag:
                 try:
-                    th = html_cache.get(target_file.resolve()) or target_file.read_text(encoding='utf-8', errors='ignore')
+                    th = html_cache.get(target_file.resolve()) or target_file.read_text(
+                        encoding="utf-8", errors="ignore"
+                    )
                     html_cache[target_file.resolve()] = th
                 except Exception:
-                    th = ''
+                    th = ""
                 if not has_id(th, frag):
                     bad_anchor.append(f"{page.relative_to(SITE)} -> {m.group(1)}")
                     if len(bad_anchor) >= 20:
@@ -104,7 +176,9 @@ def main():
         if len(broken) >= 20 and len(bad_anchor) >= 20:
             break
     if broken:
-        errs.append("битые локальные ссылки/ресурсы (первые): " + "; ".join(broken[:10]))
+        errs.append(
+            "битые локальные ссылки/ресурсы (первые): " + "; ".join(broken[:10])
+        )
     if bad_anchor:
         errs.append("битые якоря (первые): " + "; ".join(bad_anchor[:10]))
 
@@ -112,12 +186,14 @@ def main():
     inline_scripts = []
     inline_handlers = []
     inline_styles = []
-    for page in SITE.rglob('*.html'):
+    for page in SITE.rglob("*.html"):
         try:
-            txt = page.read_text(encoding='utf-8', errors='ignore')
+            txt = page.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
-        for m in re.finditer(r'<script(?![^>]*\bsrc=)(?![^>]*\btype=)[^>]*>(.*?)</script>', txt, re.S):
+        for m in re.finditer(
+            r"<script(?![^>]*\bsrc=)(?![^>]*\btype=)[^>]*>(.*?)</script>", txt, re.S
+        ):
             if m.group(1).strip():
                 inline_scripts.append(f"{page.relative_to(SITE)}")
         for m in re.finditer(r'\son[a-z]+\s*=\s*["\']', txt):
@@ -125,26 +201,37 @@ def main():
         for m in re.finditer(r'\sstyle\s*=\s*["\']', txt):
             inline_styles.append(f"{page.relative_to(SITE)}")
     if inline_scripts:
-        errs.append(f"исполняемые inline-скрипты (ломают CSP): {len(inline_scripts)} — {sorted(set(inline_scripts))[:5]}")
+        errs.append(
+            f"исполняемые inline-скрипты (ломают CSP): {len(inline_scripts)} — {sorted(set(inline_scripts))[:5]}"
+        )
     if inline_handlers:
-        errs.append(f"inline-обработчики on* (ломают CSP): {len(inline_handlers)} — {sorted(set(inline_handlers))[:5]}")
+        errs.append(
+            f"inline-обработчики on* (ломают CSP): {len(inline_handlers)} — {sorted(set(inline_handlers))[:5]}"
+        )
     if inline_styles:
-        errs.append(f"inline-атрибуты style (ломают CSP): {len(inline_styles)} — {sorted(set(inline_styles))[:5]}")
+        errs.append(
+            f"inline-атрибуты style (ломают CSP): {len(inline_styles)} — {sorted(set(inline_styles))[:5]}"
+        )
 
     # внешние скрипты в HTML: без SRI их сложнее защитить (кроме динамически
     # подключаемых локальным кодом). Фиксируем для контроля.
     ext_scripts = []
-    for page in SITE.rglob('*.html'):
+    for page in SITE.rglob("*.html"):
         try:
-            txt = page.read_text(encoding='utf-8', errors='ignore')
+            txt = page.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
-        for m in re.finditer(r'<script\b[^>]*\bsrc=["\'](https?://[^"\']+)["\'][^>]*>', txt, re.I):
+        for m in re.finditer(
+            r'<script\b[^>]*\bsrc=["\'](https?://[^"\']+)["\'][^>]*>', txt, re.I
+        ):
             tag = m.group(0)
-            if 'integrity=' not in tag:
+            if "integrity=" not in tag:
                 ext_scripts.append(f"{page.relative_to(SITE)} -> {m.group(1)}")
     if ext_scripts:
-        errs.append("внешние <script> без SRI (integrity): " + "; ".join(sorted(set(ext_scripts))[:5]))
+        errs.append(
+            "внешние <script> без SRI (integrity): "
+            + "; ".join(sorted(set(ext_scripts))[:5])
+        )
 
     # крупные изображения (производительность)
     large_imgs = []
@@ -156,41 +243,49 @@ def main():
             except Exception:
                 continue
             if sz > 1_000_000:
-                large_imgs.append(f"{f.relative_to(SITE)} ({sz//1024} KB)")
+                large_imgs.append(f"{f.relative_to(SITE)} ({sz // 1024} KB)")
             elif sz > 400_000:
-                warn_imgs.append(f"{f.relative_to(SITE)} ({sz//1024} KB)")
+                warn_imgs.append(f"{f.relative_to(SITE)} ({sz // 1024} KB)")
     if large_imgs:
-        errs.append("очень крупные изображения >1 MB: " + "; ".join(sorted(large_imgs)[:8]))
+        errs.append(
+            "очень крупные изображения >1 MB: " + "; ".join(sorted(large_imgs)[:8])
+        )
     if warn_imgs:
         print("ПРЕДУПРЕЖДЕНИЯ (не блокируют):")
         for w in sorted(warn_imgs)[:12]:
             print(" - крупное изображение >400 KB:", w)
         if len(warn_imgs) > 12:
-            print(f" - ... и ещё {len(warn_imgs)-12}")
+            print(f" - ... и ещё {len(warn_imgs) - 12}")
 
     # <img> без width/height (CLS)
     no_dims = 0
-    for page in SITE.rglob('*.html'):
+    for page in SITE.rglob("*.html"):
         try:
-            txt = page.read_text(encoding='utf-8', errors='ignore')
+            txt = page.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
-        for im in re.finditer(r'<img\b[^>]*>', txt, re.I):
+        for im in re.finditer(r"<img\b[^>]*>", txt, re.I):
             tag = im.group(0)
-            if not (re.search(r'\bwidth\s*=', tag, re.I) and re.search(r'\bheight\s*=', tag, re.I)):
+            if not (
+                re.search(r"\bwidth\s*=", tag, re.I)
+                and re.search(r"\bheight\s*=", tag, re.I)
+            ):
                 no_dims += 1
     if no_dims:
         errs.append(f"<img> без width/height: {no_dims}")
 
     # валидность JSON-LD (микроразметка)
     import json
+
     bad_jsonld = []
-    for page in SITE.rglob('*.html'):
+    for page in SITE.rglob("*.html"):
         try:
-            txt = page.read_text(encoding='utf-8', errors='ignore')
+            txt = page.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
-        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', txt, re.S):
+        for m in re.finditer(
+            r'<script type="application/ld\+json">(.*?)</script>', txt, re.S
+        ):
             try:
                 json.loads(m.group(1))
             except Exception:
@@ -201,14 +296,14 @@ def main():
 
     # img alt (простая проверка: img без alt)
     no_alt = 0
-    for page in SITE.rglob('*.html'):
+    for page in SITE.rglob("*.html"):
         try:
-            txt = page.read_text(encoding='utf-8', errors='ignore')
+            txt = page.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
-        for im in re.finditer(r'<img\b[^>]*>', txt, re.I):
+        for im in re.finditer(r"<img\b[^>]*>", txt, re.I):
             tag = im.group(0)
-            if re.search(r'\balt\s*=', tag, re.I) is None:
+            if re.search(r"\balt\s*=", tag, re.I) is None:
                 no_alt += 1
     if no_alt:
         errs.append(f"img без alt: {no_alt} (рекомендуется добавить alt)")
@@ -232,6 +327,7 @@ def main():
         return 1
     print(f"OK: {SITE} (sitemap URL: {urls})")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -29,6 +29,7 @@ SITE_FILES = [
     "site.webmanifest",
     "pinterest-catalog.csv",
     "pinterest-catalog.tsv",
+    "gmc-feed.xml",
 ]
 # файлы подтверждения прав в вебмастерах (по коду из панели)
 VERIFY_FILES = sorted(ROOT.glob("google*.html"))
@@ -104,6 +105,7 @@ def main():
         "build_pages.py",
         "build_home.py",
         "build_pinterest_feed.py",
+        "build_gmc_feed.py",
         "build_og.py",
         "build_blog.py",
         "build_seo.py",
