@@ -420,7 +420,7 @@ VK_SVG = (
 def cta_block(p, page_url):
     """Блок кнопок на странице товара: два ряда, кнопки выровнены по ширине.
 
-    Ряд 1: Все товары · Карточка в VK · Поделиться
+    Ряд 1: Все товары · Поделиться · Смотреть в VK
     Ряд 2: Смотреть в Pinterest · Сохранить в Pinterest
     """
     img = p["photos"][0] if p["photos"] else ""
@@ -435,16 +435,16 @@ def cta_block(p, page_url):
     )
 
     top = ['<a class="btn" href="../#catalog">Все товары</a>']
-    if p["url"]:
-        top.append(
-            f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" '
-            f'href="{esc(p["url"])}">{VK_SVG}<span class="cta-label">Смотреть в<span class="cta-sub">VK</span></span></a>'
-        )
     top.append(
         '<button class="btn btn-outline" type="button" id="pdp-share-btn">'
         + SHARE_SVG
-        + '<span class="cta-label">Поделиться</span></button>'
+        + " Поделиться</button>"
     )
+    if p["url"]:
+        top.append(
+            f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" '
+            f'href="{esc(p["url"])}">{VK_SVG} Смотреть в VK</a>'
+        )
 
     bottom = []
     if p.get("pin"):
@@ -538,7 +538,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
         )
     vk_card = ""
     if p["url"]:
-        vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="{esc(p["url"])}">{VK_SVG}<span class="cta-label">Смотреть в<span class="cta-sub">VK</span></span></a>'
+        vk_card = f'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="{esc(p["url"])}">{VK_SVG} Смотреть в VK</a>'
 
     cat_links = " · ".join(
         f'<a href="../category/{c}">{esc(CATS[c])}</a>' for c in CATS
