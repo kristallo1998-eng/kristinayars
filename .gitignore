@@ -25,3 +25,6 @@ tools/.tg-token
 tools/.vk-secret
 tools/.vk-confirmation
 tools/.vk-token
+tools/.gmc-venv/
+tools/.gmc-sa*.json
+tools/gmc-*.json
