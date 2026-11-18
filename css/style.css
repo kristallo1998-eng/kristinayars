@@ -125,9 +125,9 @@ a { color: inherit; }
 .search-toggle {
   width: 40px; height: 40px; flex: 0 0 40px;
   display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--line); border-radius: 0;
-  background: var(--card); color: var(--beige); cursor: pointer;
-  transition: border-color .15s, background .15s;
+  border: none; border-radius: 0;
+  background: none; color: var(--beige); cursor: pointer;
+  transition: color .15s;
 }
 .search-toggle:hover { border-color: var(--beige); background: var(--olive); }
 .search-toggle svg { width: 18px; height: 18px; }
@@ -914,7 +914,7 @@ a.pcard-img { display: flex; }
 .cart-btn:hover { color: var(--beige); }
 .cart-count {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 0;
-  background: rgba(255,250,244,.12); color: var(--muted);
+  background: none; color: var(--muted);
   font-size: 12px; line-height: 18px; text-align: center; font-weight: 600;
 }
 .cart-count-on { background: var(--beige); color: var(--dark); }
