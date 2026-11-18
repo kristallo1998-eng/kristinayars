@@ -168,6 +168,23 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 }
 .sel select:hover, .sel select:focus { border-color: var(--beige); outline: none; }
 .sel select option { background: var(--card); color: var(--cream); }
+/* Свой список фильтров: полупрозрачный, как системный список на телефоне */
+.ky-cs-panel {
+  position: fixed; z-index: 130; max-height: 280px; overflow-y: auto;
+  background: rgba(46,45,43,.55);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(0,0,0,.4);
+}
+.ky-cs-item {
+  display: block; width: 100%; text-align: left;
+  background: none; border: none; border-radius: 0;
+  color: var(--cream); font-family: inherit; font-size: 14px;
+  padding: 9px 12px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ky-cs-item:hover, .ky-cs-item:focus-visible { color: var(--beige); outline: none; }
+.ky-cs-item.is-sel { color: var(--beige); font-weight: 600; }
 #f-reset { align-self: flex-end; height: 34px; padding: 0 14px; }
 
 .dot {

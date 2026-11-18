@@ -58,6 +58,113 @@
   update();
 })();
 
+/* ---------- Фильтры: свой выпадающий список с прозрачным фоном ---------- */
+/* На десктопе нативный список <select> непрозрачный. Подменяем его своим:
+   полупрозрачная панель с размытием, как системный список на телефоне.
+   На телефоне (до 760px) оставляем системный список. */
+
+(function () {
+  var panel = null;
+  var openSelect = null;
+
+  function isMobile() {
+    return window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+  }
+
+  function closePanel() {
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+    if (openSelect) openSelect.setAttribute("aria-expanded", "false");
+    openSelect = null;
+  }
+
+  function place(sel) {
+    var r = sel.getBoundingClientRect();
+    panel.style.left = Math.round(r.left) + "px";
+    panel.style.width = Math.round(r.width) + "px";
+    var top = Math.round(r.bottom + 6);
+    var h = panel.offsetHeight;
+    if (top + h > window.innerHeight - 10) {
+      top = Math.max(10, Math.round(r.top - 6 - h));
+    }
+    panel.style.top = top + "px";
+  }
+
+  function openFor(sel) {
+    if (isMobile()) return;
+    if (openSelect === sel) { closePanel(); return; }
+    closePanel();
+
+    panel = document.createElement("div");
+    panel.className = "ky-cs-panel";
+    panel.setAttribute("role", "listbox");
+
+    for (var i = 0; i < sel.options.length; i++) {
+      (function (opt) {
+        var item = document.createElement("button");
+        item.type = "button";
+        item.className = "ky-cs-item" + (opt.selected ? " is-sel" : "");
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", opt.selected ? "true" : "false");
+        item.textContent = opt.textContent;
+        item.addEventListener("click", function () {
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          closePanel();
+          sel.focus({ preventScroll: true });
+        });
+        panel.appendChild(item);
+      })(sel.options[i]);
+    }
+
+    document.body.appendChild(panel);
+    openSelect = sel;
+    sel.setAttribute("aria-haspopup", "listbox");
+    sel.setAttribute("aria-expanded", "true");
+    place(sel);
+  }
+
+  // Открываем свой список вместо нативного
+  document.addEventListener("mousedown", function (e) {
+    var el = e.target;
+    var sel = el && el.closest ? el.closest(".filters-row .sel select") : null;
+    if (!sel || isMobile()) return;
+    e.preventDefault();
+    openFor(sel);
+  }, true);
+
+  // Клавиатура: Enter / пробел / стрелка вниз
+  document.addEventListener("keydown", function (e) {
+    var el = e.target;
+    var sel = el && el.closest ? el.closest(".filters-row .sel select") : null;
+    if (!sel || isMobile()) return;
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+      e.preventDefault();
+      openFor(sel);
+    }
+  }, true);
+
+  // Закрытие: клик мимо, Esc, прокрутка, изменение размера
+  document.addEventListener("click", function (e) {
+    if (!panel) return;
+    var el = e.target;
+    if (panel.contains(el)) return;
+    if (el && el.closest && el.closest(".filters-row .sel select")) return;
+    closePanel();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panel) {
+      var sel = openSelect;
+      closePanel();
+      if (sel) sel.focus({ preventScroll: true });
+    }
+  });
+
+  window.addEventListener("scroll", function () { if (panel) closePanel(); }, true);
+  window.addEventListener("resize", function () { if (panel) closePanel(); });
+})();
+
 // Битые изображения прячем без inline-обработчиков onerror:
 // так страницы работают при строгом Content-Security-Policy.
 (function () {
