@@ -234,7 +234,7 @@ a { color: inherit; }
 
 /* Компактные плитки: 3×3 и мельче */
 .grid.view-3 .pcard-info, .grid.view-4 .pcard-info,
-.grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 10px 12px 12px; }
+.grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 10px 0 12px; }
 .grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 14px; }
 .grid.view-5 .pcard-name, .grid.view-6 .pcard-name { font-size: 12px; }
 .grid.view-4 .pcard-cat, .grid.view-5 .pcard-cat, .grid.view-6 .pcard-cat { font-size: 10px; }
@@ -250,7 +250,7 @@ a { color: inherit; }
   .grid.view-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .grid.view-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
   .grid.view-3 .pcard-info, .grid.view-4 .pcard-info,
-  .grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 8px 8px 10px; }
+  .grid.view-5 .pcard-info, .grid.view-6 .pcard-info { padding: 8px 0 10px; }
   .grid.view-3 .pcard-name, .grid.view-4 .pcard-name { font-size: 12px; }
   .grid.view-4 .pcard-name, .grid.view-5 .pcard-name, .grid.view-6 .pcard-name { display: none; }
   .grid.view-4 .pcard-more, .grid.view-5 .pcard-more, .grid.view-6 .pcard-more { display: none; }
@@ -263,7 +263,7 @@ a { color: inherit; }
 }
 @media (max-width: 420px) {
   .grid.view-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .grid.view-2 .pcard-info { padding: 10px 10px 12px; }
+  .grid.view-2 .pcard-info { padding: 10px 0 12px; }
   .grid.view-2 .pcard-name { font-size: 13px; }
 }
 .pcard {
