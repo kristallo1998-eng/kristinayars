@@ -287,3 +287,231 @@ document.addEventListener("click", function (e) {
     });
   }
 })();
+
+/* ---------- Полноэкранный просмотр фото товара ---------- */
+/* Клик по главному фото в карточке товара (страница товара и мини-окно)
+   открывает просмотр на весь экран: стрелки/свайп — листание, колесо,
+   пинч и двойной клик — приближение, перетаскивание — сдвиг. */
+
+(function () {
+  var lb = null, stage = null, imgEl = null, countEl = null;
+  var photos = [], idx = 0;
+  var scale = 1, tx = 0, ty = 0;
+  var lastFocus = null;
+  var ptrs = new Map();
+  var pinch = null, drag = null;
+  var downPt = null;
+
+  var ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
+  var ICON_L = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  var ICON_R = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function apply() {
+    imgEl.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+    lb.classList.toggle("is-zoomed", scale > 1);
+  }
+
+  function reset() {
+    scale = 1; tx = 0; ty = 0;
+    if (imgEl) apply();
+  }
+
+  function clampPan() {
+    var maxX = Math.max(0, (imgEl.offsetWidth * scale - stage.clientWidth) / 2);
+    var maxY = Math.max(0, (imgEl.offsetHeight * scale - stage.clientHeight) / 2);
+    tx = clamp(tx, -maxX, maxX);
+    ty = clamp(ty, -maxY, maxY);
+  }
+
+  function zoomAt(cx, cy, factor) {
+    var prev = scale;
+    scale = clamp(scale * factor, 1, 5);
+    if (scale === prev) return;
+    var r = stage.getBoundingClientRect();
+    var ox = cx - (r.left + r.width / 2);
+    var oy = cy - (r.top + r.height / 2);
+    var k = scale / prev;
+    tx = (tx - ox) * k + ox;
+    ty = (ty - oy) * k + oy;
+    clampPan();
+    apply();
+  }
+
+  function show(n) {
+    idx = (n + photos.length) % photos.length;
+    reset();
+    imgEl.src = photos[idx];
+    countEl.textContent = (idx + 1) + " / " + photos.length;
+    lb.classList.toggle("is-single", photos.length < 2);
+    [idx + 1, idx - 1].forEach(function (k) {
+      var p = photos[(k + photos.length) % photos.length];
+      if (p && p !== photos[idx]) { var im = new Image(); im.src = p; }
+    });
+  }
+
+  function onKey(e) {
+    if (!lb) return;
+    var k = e.key;
+    if (k === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (k === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); show(idx - 1); }
+    else if (k === "ArrowRight") { e.preventDefault(); e.stopPropagation(); show(idx + 1); }
+    else if (k === "+" || k === "=") {
+      e.preventDefault();
+      var r = stage.getBoundingClientRect();
+      zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.25);
+    } else if (k === "-" || k === "_") {
+      e.preventDefault();
+      var r2 = stage.getBoundingClientRect();
+      zoomAt(r2.left + r2.width / 2, r2.top + r2.height / 2, 0.8);
+    } else if (k === "0") {
+      e.preventDefault();
+      reset();
+    }
+  }
+
+  function close() {
+    if (!lb) return;
+    document.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("resize", reset);
+    if (lb.parentNode) lb.parentNode.removeChild(lb);
+    lb = null; stage = null; imgEl = null; countEl = null;
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (err) {}
+    }
+  }
+
+  function open(list, start) {
+    photos = list.slice();
+    lastFocus = document.activeElement;
+    lb = document.createElement("div");
+    lb.className = "ky-lb";
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", "Просмотр фото");
+    lb.innerHTML =
+      '<div class="ky-lb-top"><span class="ky-lb-count"></span>' +
+      '<button type="button" class="ky-lb-close" aria-label="Закрыть">' + ICON_X + '</button></div>' +
+      '<button type="button" class="ky-lb-arrow ky-lb-prev" aria-label="Предыдущее фото">' + ICON_L + '</button>' +
+      '<button type="button" class="ky-lb-arrow ky-lb-next" aria-label="Следующее фото">' + ICON_R + '</button>' +
+      '<div class="ky-lb-stage"><img class="ky-lb-img" alt="" decoding="async"></div>';
+    document.body.appendChild(lb);
+    stage = lb.querySelector(".ky-lb-stage");
+    imgEl = lb.querySelector(".ky-lb-img");
+    countEl = lb.querySelector(".ky-lb-count");
+    document.body.style.overflow = "hidden";
+
+    lb.querySelector(".ky-lb-close").addEventListener("click", close);
+    lb.querySelector(".ky-lb-prev").addEventListener("click", function () { show(idx - 1); });
+    lb.querySelector(".ky-lb-next").addEventListener("click", function () { show(idx + 1); });
+    lb.addEventListener("click", function (e) {
+      if (e.target === lb || e.target === stage) close();
+    });
+
+    stage.addEventListener("dblclick", function (e) {
+      e.preventDefault();
+      if (scale > 1) reset(); else zoomAt(e.clientX, e.clientY, 2.5);
+    });
+    stage.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015));
+    }, { passive: false });
+
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("button")) return;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) {
+        drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, scale: scale };
+      } else if (ptrs.size === 2) {
+        var a = Array.from(ptrs.values());
+        pinch = {
+          d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1,
+          s: scale, tx: tx, ty: ty
+        };
+        drag = null;
+      }
+    });
+
+    stage.addEventListener("pointermove", function (e) {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 2 && pinch) {
+        var a = Array.from(ptrs.values());
+        var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+        var cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2;
+        var ns = clamp(pinch.s * (d / pinch.d), 1, 5);
+        var r = stage.getBoundingClientRect();
+        var ox = cx - (r.left + r.width / 2);
+        var oy = cy - (r.top + r.height / 2);
+        var k = ns / pinch.s;
+        scale = ns;
+        tx = (pinch.tx - ox) * k + ox;
+        ty = (pinch.ty - oy) * k + oy;
+        clampPan();
+        apply();
+      } else if (drag && drag.scale > 1) {
+        tx = drag.tx + (e.clientX - drag.x);
+        ty = drag.ty + (e.clientY - drag.y);
+        clampPan();
+        apply();
+      }
+    });
+
+    function pointerEnd(e) {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.delete(e.pointerId);
+      if (ptrs.size < 2) pinch = null;
+      if (ptrs.size === 0) {
+        if (drag && drag.scale <= 1) {
+          var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            show(idx + (dx < 0 ? 1 : -1));
+          }
+        }
+        drag = null;
+      }
+    }
+    stage.addEventListener("pointerup", pointerEnd);
+    stage.addEventListener("pointercancel", pointerEnd);
+
+    document.addEventListener("keydown", onKey, true);
+    window.addEventListener("resize", reset);
+    show(start || 0);
+  }
+
+  // открытие: клик по главному фото товара (не по миниатюре и не после свайпа)
+  document.addEventListener("pointerdown", function (e) {
+    downPt = { x: e.clientX, y: e.clientY };
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    if (lb) return;
+    var img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    if (img.closest(".thumbs")) return;
+    if (downPt && (Math.abs(e.clientX - downPt.x) > 8 || Math.abs(e.clientY - downPt.y) > 8)) return;
+    var box = img.closest("#pdp-img, #modal-img");
+    if (!box) return;
+    var host = box.closest(".pdp-media, .vA-photo") || box;
+    var list = [];
+    var thumbs = host.querySelectorAll(".thumbs img[data-src]");
+    for (var i = 0; i < thumbs.length; i++) list.push(thumbs[i].getAttribute("data-src"));
+    if (!list.length) {
+      var s = img.getAttribute("src");
+      if (!s) return;
+      list = [s];
+    }
+    var cur = img.getAttribute("src") || "";
+    var start = 0;
+    for (var j = 0; j < list.length; j++) {
+      if (list[j] === cur) { start = j; break; }
+    }
+    open(list, start);
+  });
+})();
