@@ -40,7 +40,8 @@ def main():
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
-    files = sorted(IMG.glob("*.jpg"))
+    # обложки готовятся отдельно в высоком качестве — их не пережимаем
+    files = [f for f in sorted(IMG.glob("*.jpg")) if not f.name.startswith("cover")]
     if not files:
         print("Нет картинок в images/")
         return

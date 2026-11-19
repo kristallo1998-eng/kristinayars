@@ -54,8 +54,8 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
   text-align: center;
   background-color: var(--dark);
   background-image: image-set(
-    url("../images/cover.webp") type("image/webp"),
-    url("../images/cover.jpg") type("image/jpeg")
+    url("../images/cover.webp?v=2") type("image/webp"),
+    url("../images/cover.jpg?v=2") type("image/jpeg")
   );
   background-position: center;
   background-size: contain;
