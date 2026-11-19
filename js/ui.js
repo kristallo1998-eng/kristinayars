@@ -492,12 +492,14 @@ document.addEventListener("click", function (e) {
 
   document.addEventListener("click", function (e) {
     if (lb) return;
-    var img = e.target;
-    if (!img || img.tagName !== "IMG") return;
-    if (img.closest(".thumbs")) return;
+    var el = e.target;
+    if (!el || !el.closest) return;
+    if (el.closest(".thumbs, .pdp-nav, .pdp-counter, .ky-lb")) return;
     if (downPt && (Math.abs(e.clientX - downPt.x) > 8 || Math.abs(e.clientY - downPt.y) > 8)) return;
-    var box = img.closest("#pdp-img, #modal-img");
+    var box = el.closest("#pdp-img, #modal-img");
     if (!box) return;
+    var img = box.querySelector("img");
+    if (!img) return;
     var host = box.closest(".pdp-media, .vA-photo") || box;
     var list = [];
     var thumbs = host.querySelectorAll(".thumbs img[data-src]");
