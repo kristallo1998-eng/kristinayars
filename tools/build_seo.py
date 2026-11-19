@@ -447,7 +447,7 @@ def faq_page():
   <script src="js/brand.js?v=2"></script>
   <script src="js/analytics.js?v=3"></script>
   <script src="js/ui.js?v=4"></script>
-  <script src="../js/nav.js?v=1"></script>
+  <script src="js/nav.js?v=1"></script>
 </body>
 </html>
 """
@@ -641,10 +641,10 @@ def main():
         "theme_color": "#2E2D2B",
         "lang": "ru",
         "icons": [
-            {"src": "/images/favicon.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/images/favicon.png", "sizes": "512x512", "type": "image/png"},
             {
                 "src": "/images/apple-touch-icon.png",
-                "sizes": "180x180",
+                "sizes": "512x512",
                 "type": "image/png",
             },
         ],
@@ -730,7 +730,6 @@ def main():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /404.html\n"
-        "Disallow: /_bigprobe.txt\n"
         "Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid\n"
         f"Host: {SITE_URL.rstrip('/').replace('https://', '').replace('http://', '')}\n"
         f"Sitemap: {site('sitemap.xml')}\n",

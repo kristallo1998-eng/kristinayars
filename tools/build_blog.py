@@ -99,7 +99,7 @@ def article_jsonld(a, url):
             "@id": url + "#article",
             "headline": a["title"],
             "description": a["description"],
-            "image": site(a.get("image", "images/cover.jpg")),
+            "image": site(a.get("image", "images/og.jpg")),
             "datePublished": a["date"],
             "dateModified": a.get("updated", a["date"]),
             "author": {"@type": "Organization", "name": BRAND_NAME},
@@ -214,7 +214,7 @@ def article_page(a, all_articles=None):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(a["title"])}">
   <meta name="twitter:description" content="{esc(a["description"])}">
-  <meta name="twitter:image" content="{esc(site(a.get("image", "images/cover.jpg")))}">
+  <meta name="twitter:image" content="{esc(site(a.get("image", "images/og.jpg")))}">
 
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -505,7 +505,7 @@ def landing_page(cfg, slug, extra_schema=None):
   <script src="js/brand.js?v=2"></script>
   <script src="js/analytics.js?v=3"></script>
   <script src="js/ui.js?v=4"></script>
-  <script src="../js/nav.js?v=1"></script>
+  <script src="js/nav.js?v=1"></script>
 </body>
 </html>
 """

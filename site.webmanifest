@@ -11,12 +11,12 @@
   "icons": [
     {
       "src": "/images/favicon.png",
-      "sizes": "192x192",
+      "sizes": "512x512",
       "type": "image/png"
     },
     {
       "src": "/images/apple-touch-icon.png",
-      "sizes": "180x180",
+      "sizes": "512x512",
       "type": "image/png"
     }
   ]
