@@ -11,6 +11,7 @@
     rss.xml              — лента для Дзена и агрегаторов
 """
 
+import hashlib
 import html
 import json
 import sys
@@ -61,8 +62,28 @@ def page_title(h1):
     if " " in cut:
         cut = cut[: cut.rfind(" ")]
     # убираем «висячие» предлоги и союзы
-    stop = {"и", "с", "по", "для", "от", "о", "на", "в", "к", "как", "что",
-            "или", "а", "не", "у", "из", "до", "за", "кроме", "при"}
+    stop = {
+        "и",
+        "с",
+        "по",
+        "для",
+        "от",
+        "о",
+        "на",
+        "в",
+        "к",
+        "как",
+        "что",
+        "или",
+        "а",
+        "не",
+        "у",
+        "из",
+        "до",
+        "за",
+        "кроме",
+        "при",
+    }
     words = cut.split()
     while len(words) > 2 and words[-1].lower().strip(",;:—") in stop:
         words.pop()
@@ -150,6 +171,59 @@ def article_jsonld(a, url):
     )
 
 
+def related_products_html(a, products, limit=3):
+    """Ссылки из статьи на карточки товаров по теме — внутренняя перелинковка.
+
+    Выбор смещается по хешу slug, чтобы ссылки распределялись по разным
+    товарам, а не падали всегда на первые карточки категории.
+    """
+    if not products:
+        return ""
+    text = " ".join(a.get("tags", []) + [a["title"]]).lower()
+    rules = (
+        ("кожа", "Кожаные куртки"),
+        ("пальто", "Пальто"),
+        ("шерст", "Пальто"),
+        ("кашемир", "Пальто"),
+        ("жакет", "Пиджаки и костюмы"),
+        ("пиджак", "Пиджаки и костюмы"),
+        ("классик", "Пиджаки и костюмы"),
+        ("офис", "Брюки"),
+        ("палаццо", "Брюки"),
+        ("штаны", "Брюки"),
+        ("брюки", "Брюки"),
+        ("свитшот", "Толстовки и свитшоты"),
+        ("худи", "Толстовки и свитшоты"),
+        ("футер", "Спортивные костюмы"),
+        ("костюм", "Спортивные костюмы"),
+        ("размер", "Спортивные костюмы"),
+        ("мерк", "Спортивные костюмы"),
+        ("пошив", "Спортивные костюмы"),
+    )
+    cat = next((c for kw, c in rules if kw in text), "Спортивные костюмы")
+    cands = [p for p in products if cat in p.get("category_path", "")]
+    if len(cands) < limit:
+        cands += [
+            p
+            for p in products
+            if "Спортивные костюмы" in p.get("category_path", "") and p not in cands
+        ]
+    if not cands:
+        cands = list(products)
+    offset = int(hashlib.md5(a["slug"].encode()).hexdigest(), 16) % len(cands)
+    picked = [cands[(offset + i) % len(cands)] for i in range(min(limit, len(cands)))]
+    items = "".join(
+        f'<li><a href="../product/{p["id"]}">{esc(p["title"])} →</a></li>'
+        for p in picked
+    )
+    return (
+        '\n      <section class="post-related">\n'
+        '        <h2 class="post-h2">Товары по теме</h2>\n'
+        f'        <ul class="post-list">{items}</ul>\n'
+        "      </section>"
+    )
+
+
 def related_articles_html(a, all_articles, limit=3):
     """Ссылки на другие статьи блога (по общим тегам) — внутренняя перелинковка."""
     tags = set(a.get("tags", []))
@@ -172,11 +246,11 @@ def related_articles_html(a, all_articles, limit=3):
         '\n      <section class="post-related">\n'
         '        <h2 class="post-h2">Читайте также</h2>\n'
         f'        <ul class="post-list">{items}</ul>\n'
-        '      </section>'
+        "      </section>"
     )
 
 
-def article_page(a, all_articles=None):
+def article_page(a, all_articles=None, products=None):
     url = site(f"blog/{a['slug']}")
     faq = ""
     if a.get("faq"):
@@ -246,6 +320,7 @@ def article_page(a, all_articles=None):
       <p class="post-meta">{tags} · <time datetime="{a["date"]}">{a["date"]}</time></p>
       {body_html(a["body"])}
       {faq}
+      {related_products_html(a, products or [])}
       {related_articles_html(a, all_articles or [])}
       <p class="note"><a href="../#catalog">Перейти в каталог →</a></p>
     </article>
@@ -425,7 +500,9 @@ def landing_page(cfg, slug, extra_schema=None):
             blocks.append(f'<ul class="post-list">{items}</ul>')
         elif t == "link":
             label, href = (x, item[2]) if len(item) > 2 else x
-            blocks.append(f'<p class="post-p"><a class="post-link" href="{esc(href)}">{esc(label)} →</a></p>')
+            blocks.append(
+                f'<p class="post-p"><a class="post-link" href="{esc(href)}">{esc(label)} →</a></p>'
+            )
     schema = {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -541,12 +618,13 @@ def rss(articles):
 def main():
     data = json.loads((ROOT / "data" / "articles.json").read_text(encoding="utf-8"))
     articles = data["articles"]
+    products = json.loads((ROOT / "data" / "vk-items.json").read_text(encoding="utf-8"))
 
     blog_dir = ROOT / "blog"
     blog_dir.mkdir(exist_ok=True)
     for a in articles:
         (blog_dir / f"{a['slug']}.html").write_text(
-            article_page(a, articles), encoding="utf-8"
+            article_page(a, articles, products), encoding="utf-8"
         )
     (blog_dir / "index.html").write_text(blog_index(articles), encoding="utf-8")
 
