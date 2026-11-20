@@ -16,3 +16,5 @@ CLOUDFLARE_API_TOKEN=$(cat ../tools/.cf-token) \
 CLOUDFLARE_ACCOUNT_ID=9be165416be24b63bfa90014de17efa2 \
   ~/.cache/cf-deploy/node_modules/.bin/wrangler pages deploy . \
   --project-name kristinayars --branch main --commit-dirty=true
+cd ..
+python3 tools/indexnow_changed.py || true

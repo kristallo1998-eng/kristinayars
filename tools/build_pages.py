@@ -124,6 +124,28 @@ def material_of(p):
     return None
 
 
+def product_faq(p):
+    """Ответы на вопросы, общие для всех карточек каталога."""
+    return [
+        {
+            "q": "Как выбрать размер?",
+            "a": "Ориентируйтесь на обхваты груди, талии и бёдер и на рост модели, указанный в карточке. Размерный ряд — 38–58, рост — 152–190 см.",
+        },
+        {
+            "q": "Можно ли заказать пошив по индивидуальным меркам?",
+            "a": "Да. Индивидуальный пошив добавляет 2 000 ₽ к стоимости изделия; мерки уточняются при оформлении заказа.",
+        },
+        {
+            "q": "Сколько времени занимает изготовление?",
+            "a": "Изготовление занимает 2–3 рабочих дня после подтверждения заказа и уточнения деталей.",
+        },
+        {
+            "q": "Как ухаживать за изделием?",
+            "a": "Режим стирки и сушки указан в описании товара и в статьях бренда о уходе за тканями.",
+        },
+    ]
+
+
 def product_jsonld(p, page_url):
     images = [site(x) for x in p["photos"][:5]]
     graph = [
@@ -190,6 +212,20 @@ def product_jsonld(p, page_url):
             ],
         },
     ]
+    graph.append(
+        {
+            "@type": "FAQPage",
+            "@id": page_url + "#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q["q"],
+                    "acceptedAnswer": {"@type": "Answer", "text": q["a"]},
+                }
+                for q in product_faq(p)
+            ],
+        }
+    )
     return json.dumps(
         {"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False
     )
@@ -530,6 +566,17 @@ def product_page(p, title=None, meta_desc=None, related=None):
           </button>
         </div>"""
 
+    faq_block = """
+        <section class="pdp-faq">
+          <h2 class="post-h2">Частые вопросы</h2>
+          <ul class="pdp-faq-list">
+            %s
+          </ul>
+        </section>""" % "\n".join(
+        f"<li><b>{esc(q['q'])}</b><span>{esc(q['a'])}</span></li>"
+        for q in product_faq(p)
+    )
+
     pin_card = ""
     if p.get("pin"):
         pin_card = (
@@ -644,6 +691,8 @@ def product_page(p, title=None, meta_desc=None, related=None):
           <div>Индивидуальный пошив: +2 000 ₽</div>
           {f"<div>Цвет: {esc(color_names)}</div>" if color_names else ""}
         </div>
+
+        {faq_block}
 
         <div id="pdp-order"></div>
 

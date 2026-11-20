@@ -7,3 +7,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 bash "$ROOT/tools/deploy_github_user.sh"
 echo
 bash "$ROOT/tools/deploy_github.sh" kristallo1998-eng/kristinayars
+
+echo
+python3 "$ROOT/tools/indexnow_changed.py" || true
