@@ -66,7 +66,9 @@ def build_item(root_ch, p):
     it = ET.SubElement(root_ch, "item")
     color = COLORS.get((p.get("colors") or ["grey"])[0], {}).get("name")
     title = p["name"] + (f" — {color}" if color else "")
-    photos = [ph for ph in p["photos"] if not ph.startswith("images/size-")]
+    photos = [
+        ph.split("?")[0] for ph in p["photos"] if not ph.startswith("images/size-")
+    ]
     if not photos:
         return None
 

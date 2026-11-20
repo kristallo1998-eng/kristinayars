@@ -26,7 +26,7 @@
       idx = (n + photos.length) % photos.length;
       const src = photos[idx];
       // меняем и <source> (WebP), и <img> — иначе браузер оставит первое фото
-      if (source) source.srcset = src.replace(/\.jpg$/i, ".webp");
+      if (source) source.srcset = src.replace(/\.jpg(\?|$)/i, ".webp$1");
       main.src = src;
       thumbs.forEach((t, k) => t.classList.toggle("active", k === idx));
       if (counter) counter.textContent = `${idx + 1}/${photos.length}`;

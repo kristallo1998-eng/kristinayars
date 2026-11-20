@@ -20,12 +20,15 @@ ROOT = Path(__file__).resolve().parent.parent
 # Типовой размер фото товара (для width/height — чтобы не было «прыжков» вёрстки)
 PHOTO_W, PHOTO_H = 533, 640
 
+# Версия URL фото: меняем при перевыпуске картинок, чтобы браузеры не брали старые из кэша
+PHOTO_V = "?v=2"
+
 
 @lru_cache(maxsize=None)
 def image_size(rel_path):
     """Размеры файла изображения — для атрибутов width/height."""
     try:
-        with Image.open(ROOT / rel_path) as im:
+        with Image.open(ROOT / rel_path.split("?")[0].split("#")[0]) as im:
             return im.size
     except Exception:
         return (PHOTO_W, PHOTO_H)
@@ -259,7 +262,7 @@ def build_products(items):
                 "gender": gender,
                 "colors": [color],
                 "desc": clean_desc(it["description"]),
-                "photos": photos,
+                "photos": [p + PHOTO_V for p in photos],
                 "chart": [table] if table else [],
                 "url": it.get("market_url", ""),
                 "pin": pins.get(str(it["id"]), ""),

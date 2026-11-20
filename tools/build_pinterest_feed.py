@@ -123,7 +123,7 @@ def main():
             continue
         made = []
         for i, ph in enumerate(photos, start=1):
-            src = ROOT / ph
+            src = ROOT / ph.split("?")[0]
             dst = PT_DIR / f"{p['id']}_{i}.jpg"
             if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
                 made.append(dst)

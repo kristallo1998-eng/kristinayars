@@ -677,7 +677,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/cart.js?v=7"></script>
   <script src="../js/order.js?v=9"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=9"></script>
+  <script src="../js/product.js?v=10"></script>
   <script src="../js/ui.js?v=4"></script>
 </body>
 </html>

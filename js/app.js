@@ -49,7 +49,7 @@ const productUrl = p => `product/${p.id}`;
 /* ---------- каталог ---------- */
 
 // Современным браузерам — WebP, остальным — JPEG
-const webp = src => src.replace(/\.jpg$/, ".webp");
+const webp = src => src.replace(/\.jpg(\?|$)/, ".webp$1");
 
 // Меняем фото в галерее: обновляем и <source>, и <img>
 function setPhoto(img, src) {
