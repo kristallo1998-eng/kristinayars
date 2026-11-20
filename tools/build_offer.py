@@ -223,7 +223,7 @@ def offer_page(s):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)} — {esc(s["brand"])}">
   <meta name="twitter:description" content="{esc(meta_desc)}">
-  <meta name="twitter:image" content="{esc(site('images/og.jpg'))}">
+  <meta name="twitter:image" content="{esc(site("images/og.jpg"))}">
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
@@ -257,7 +257,14 @@ def offer_page(s):
         <div class="card"><h3>Срок изготовления</h3><p>2–3 рабочих дня после подтверждения заказа и предоплаты</p></div>
         <div class="card"><h3>Предоплата</h3><p>50% при подтверждении заказа, остаток — при передаче изделия</p></div>
         <div class="card"><h3>Индивидуальный пошив</h3><p>По вашим меркам — +2 000 ₽ к цене изделия</p></div>
-        <div class="card"><h3>Доставка</h3><p>СДЭК, Почта России, Яндекс Доставка — 500 ₽; Яндекс-курьер по СПб и ЛО — за счёт покупателя; самовывоз — бесплатно</p></div>
+        <div class="card">
+          <h3>Доставка</h3>
+          <ul>
+            <li>СДЭК, Почта России, Яндекс Доставка — 500 ₽</li>
+            <li>Яндекс-курьер по СПб и ЛО — за счёт покупателя</li>
+            <li>Самовывоз — бесплатно</li>
+          </ul>
+        </div>
         <div class="card"><h3>Возврат и гарантия</h3><p>Возврат 7 дней, гарантия 3 месяца с передачи изделия</p></div>
       </div>
 
