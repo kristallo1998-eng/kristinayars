@@ -33,7 +33,7 @@ SITE_FILES = [
     "yml-feed.xml",
 ]
 # файлы подтверждения прав в вебмастерах (по коду из панели)
-VERIFY_FILES = sorted(ROOT.glob("google*.html"))
+VERIFY_FILES = sorted(ROOT.glob("google*.html")) + sorted(ROOT.glob("zen*.html"))
 SITE_DIRS = [
     "js",
     "css",
