@@ -227,7 +227,7 @@ def order_page(s):
           <p class="faq-a">Пришлите чек или сообщение об оплате в мессенджер, на который вы оформили заказ: мы подтвердим заказ в течение рабочего дня и сразу сформируем чек самозанятого.</p></div>
       </div>
 
-      <p class="note">Вопросы по заказу: <a href="https://t.me/kristinayars">Telegram</a> ·
+      <p class="note">Вопросы по заказу: <a href="https://t.me/KRISTINAYARS_bot">Telegram</a> ·
         <a href="https://vk.com/kristinayars">VK</a> · {esc(s["phone"])} · {esc(s["email"])}.
         Условия продажи — в <a href="../offer/">публичной оферте</a>.</p>
     </article>
@@ -236,8 +236,7 @@ def order_page(s):
   <footer class="footer">
     <p>{esc(s["brand"])} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
-       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Канал</a> ·
+       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> ·
        <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">

@@ -291,15 +291,14 @@ def offer_page(s):
       </section>
 
       <p class="note">Вопросы по заказу: напишите в <a href="https://vk.com/kristinayars">VK</a>
-        или <a href="https://t.me/kristinayars">Telegram</a> — отвечаем ежедневно.</p>
+        или <a href="https://t.me/KRISTINAYARS_bot">Telegram</a> — отвечаем ежедневно.</p>
     </article>
   </main>
 
   <footer class="footer">
     <p>{esc(s["brand"])} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
-       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Канал</a> ·
+       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> ·
        <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">

@@ -476,8 +476,7 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
   <footer class="footer">
     <p>{esc(s["brand"])} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
-       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Канал</a> ·
+       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> ·
        <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">

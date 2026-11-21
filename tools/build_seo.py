@@ -236,8 +236,7 @@ def category_page(cat, products):
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
-       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Канал</a> ·
+       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="../#catalog">Каталог</a> ·
@@ -435,8 +434,7 @@ def faq_page():
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
-       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Канал</a> ·
+       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="/#catalog">Каталог</a> ·
@@ -575,15 +573,14 @@ def not_found_page(products):
     </section>
 
     <p class="note">Не нашли нужное? Напишите в <a href="https://vk.com/kristinayars">VK</a>
-      или <a href="https://t.me/kristinayars">Telegram</a> — подберём модель и расскажем о наличии.
+      или <a href="https://t.me/KRISTINAYARS_bot">Telegram</a> — подберём модель и расскажем о наличии.
       Все категории: {cats}</p>
   </main>
 
   <footer class="footer">
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
-       <a href="https://t.me/kristinayars" target="_blank" rel="noopener noreferrer">Telegram</a> ·
-       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Канал</a> ·
+       <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> ·
        <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
