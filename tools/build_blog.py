@@ -14,8 +14,10 @@
 import hashlib
 import html
 import json
+import re
 import sys
 from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,6 +43,7 @@ FOOTER = """
     <p>{brand} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
        <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
+       <a href="https://dzen.ru/id/68f0e5b17503466fdf756618" target="_blank" rel="noopener noreferrer">Дзен</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="../#catalog">Каталог</a> ·
@@ -570,6 +573,7 @@ def landing_page(cfg, slug, extra_schema=None):
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> ·
        <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
+       <a href="https://dzen.ru/id/68f0e5b17503466fdf756618" target="_blank" rel="noopener noreferrer">Дзен</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="/#catalog">Каталог</a> ·
@@ -589,26 +593,43 @@ def landing_page(cfg, slug, extra_schema=None):
 
 
 def rss(articles):
-    now = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    """Лента для Дзена: корректные даты, полный текст и обложка."""
+    now = format_datetime(datetime.now(timezone.utc))
+    cover = ROOT / "images" / "og.jpg"
+    enclosure = ""
+    if cover.exists():
+        enclosure = (
+            f'\n      <enclosure url="{site("images/og.jpg")}" '
+            f'length="{cover.stat().st_size}" type="image/jpeg" />'
+        )
     items = []
     for a in articles:
         url = site(f"blog/{a['slug']}")
+        pub = format_datetime(
+            datetime.strptime(a["date"], "%Y-%m-%d").replace(
+                hour=12, tzinfo=timezone.utc
+            )
+        )
+        content = re.sub(r' class="[^"]*"', "", body_html(a.get("body", [])))
+        content += f'<p><a href="{url}">Читать полностью</a></p>'
         items.append(f"""    <item>
       <title>{html.escape(a["title"])}</title>
       <link>{url}</link>
       <guid isPermaLink="true">{url}</guid>
-      <description>{html.escape(a["description"])}</description>
-      <pubDate>{a["date"]}</pubDate>
-      <category>{html.escape(a.get("tags", ["статья"])[0])}</category>
+      <description>{html.escape(a["description"], quote=False)}</description>
+      <content:encoded>{html.escape(content, quote=False)}</content:encoded>
+      <pubDate>{pub}</pubDate>
+      <category>{html.escape(a.get("tags", ["статья"])[0])}</category>{enclosure}
     </item>""")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>{BRAND_NAME} — блог</title>
     <link>{site("blog/")}</link>
     <description>Статьи о размерах, материалах, уходе и индивидуальном пошиве одежды.</description>
     <language>ru</language>
     <lastBuildDate>{now}</lastBuildDate>
+    <atom:link href="{site("rss.xml")}" rel="self" type="application/rss+xml" />
 {chr(10).join(items)}
   </channel>
 </rss>
