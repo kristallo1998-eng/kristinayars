@@ -356,7 +356,8 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 }
 .contacts a { color: var(--beige); text-decoration: underline; text-underline-offset: 3px; }
 
-.contacts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 48px; }
+.contacts-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px 48px; }
+.contacts-col:last-child { justify-self: end; }
 .contacts-list { list-style: none; }
 .contacts-list li {
   padding: 8px 0;
@@ -367,6 +368,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .contacts-list a:hover { color: var(--beige); }
 @media (max-width: 760px) {
   .contacts-grid { grid-template-columns: 1fr; gap: 10px; }
+  .contacts-col:last-child { justify-self: start; }
 }
 
 /* Иконки в стиле iOS */

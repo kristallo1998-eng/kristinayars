@@ -3,6 +3,7 @@
 //   телефон, почта, адрес — Lucide (ISC)
 //   VK — Font Awesome Brands (CC BY 4.0)
 //   Telegram — Bootstrap Icons (MIT)
+//   Дзен, Авито — официальные знаки сервисов (фигуры воспроизведены точно)
 // Плитка: градиент + стеклянный блик + светлая кромка.
 
 const ICON_SVG = {
@@ -172,7 +173,9 @@ const ICON_SVG = {
     <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-dzen)"/>
     <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-dzen)"/>
     <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-dzen)" stroke-width="0.85"/>
-    <path fill="#fff" d="M5.4 5.6h4.1l4.5 7.9 4.5-7.9h4.1v12.8h-4.1v-6.4l-4.5 7.8-4.5-7.8v6.4H5.4z"/>
+    <svg x="3" y="3" width="18" height="18" viewBox="0 0 32 32">
+      <path fill="#fff" d="M15.68 0C15.6 6.58 15.17 10.27 12.72 12.72C10.27 15.17 6.58 15.6 0 15.68V16.63C6.58 16.71 10.27 17.14 12.72 19.59C15.13 22 15.59 25.61 15.67 32H16.64C16.72 25.61 17.18 22 19.59 19.59C22 17.18 25.61 16.72 32 16.64V15.67C25.61 15.59 22 15.13 19.59 12.72C17.14 10.27 16.71 6.58 16.63 0H15.68Z"/>
+    </svg>
   </svg>`,
   avito: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <defs>
@@ -193,7 +196,14 @@ const ICON_SVG = {
     <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-avito)"/>
     <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-avito)"/>
     <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-avito)" stroke-width="0.85"/>
-    <path fill="#fff" d="M12 3.4 3.6 19.1h3.5l1.6-3h6.6l1.6 3h3.5L12 3.4Zm0 5.3 2.1 4.1H9.9L12 8.7Z"/>
+    <svg x="3.2" y="3.86" width="17.6" height="16.28" viewBox="0 0 122.4 113.22">
+      <g fill="#fff">
+        <circle cx="36.56" cy="76.51" r="36.56" opacity=".92"/>
+        <circle cx="43.66" cy="21.46" r="13.61" opacity=".72"/>
+        <circle cx="91.46" cy="29.59" r="29.6" opacity=".86"/>
+        <circle cx="100.2" cy="86.42" r="22.2" opacity=".76"/>
+      </g>
+    </svg>
   </svg>`,
   doc: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <defs>
