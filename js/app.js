@@ -387,6 +387,7 @@ function renderStatic() {
     <li>${icon("vk")}<span>VK: <a href="${BRAND.vk}" target="_blank" rel="noopener noreferrer">vk.com/kristinayars</a>
         · <a href="${BRAND.market}" target="_blank" rel="noopener noreferrer">маркет</a></span></li>
     <li>${icon("telegram")}<span>Telegram: <a href="${BRAND.tg}" target="_blank" rel="noopener noreferrer">@kristinayars</a>
+        · <a href="${BRAND.channel}" target="_blank" rel="noopener noreferrer">канал с постами</a>
         · <a href="${BRAND.bot}" target="_blank" rel="noopener noreferrer">бот заказов</a></span></li>
     <li>${icon("pin")}<span>${BRAND.address}</span></li>
     <li>${icon("pinterest")}<span><a href="${BRAND.pinterest}" target="_blank" rel="noopener noreferrer">Pinterest</a> — идеи образов, подборки и новинки</span></li>
