@@ -11,6 +11,7 @@ const BRAND = {
   vk: "https://vk.com/kristinayars",
   tg: "https://t.me/kristinayarss1",
   dzen: "https://dzen.ru/kristinayars",
+  avito: "https://www.avito.ru/brands/16d190df01aaeb2910bee92a17636b5e",
   bot: "https://t.me/KRISTINAYARS_bot",
   market: "https://vk.com/market-174985872?screen=group",
   address: "г. Санкт-Петербург, пос. Парголово, ул. Тихоокеанская, д. 1 к. 2 (самовывоз)",

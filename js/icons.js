@@ -153,6 +153,73 @@ const ICON_SVG = {
     </svg>
   </svg>`,
 
+  dzen: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-dzen" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#4a4a4a"/><stop offset="0.5" stop-color="#1c1c1c"/><stop offset="1" stop-color="#000"/>
+      </linearGradient>
+      <radialGradient id="hl-dzen" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-dzen" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".05"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-dzen)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-dzen)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-dzen)" stroke-width="0.85"/>
+    <path fill="#fff" d="M5.4 5.6h4.1l4.5 7.9 4.5-7.9h4.1v12.8h-4.1v-6.4l-4.5 7.8-4.5-7.8v6.4H5.4z"/>
+  </svg>`,
+  avito: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-avito" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#7fe9ff"/><stop offset="0.5" stop-color="#1ba7e8"/><stop offset="1" stop-color="#0a72b8"/>
+      </linearGradient>
+      <radialGradient id="hl-avito" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-avito" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-avito)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-avito)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-avito)" stroke-width="0.85"/>
+    <path fill="#fff" d="M12 3.4 3.6 19.1h3.5l1.6-3h6.6l1.6 3h3.5L12 3.4Zm0 5.3 2.1 4.1H9.9L12 8.7Z"/>
+  </svg>`,
+  doc: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="bg-doc" x1="0.15" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stop-color="#e8d8bc"/><stop offset="0.5" stop-color="#c9ad83"/><stop offset="1" stop-color="#9b7b50"/>
+      </linearGradient>
+      <radialGradient id="hl-doc" cx="0.3" cy="0.1" r="0.9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="0.45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rim-doc" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="0.55" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#bg-doc)"/>
+    <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="5.5" fill="url(#hl-doc)"/>
+    <rect x="0.7" y="0.7" width="22.6" height="22.6" rx="5.3" fill="none" stroke="url(#rim-doc)" stroke-width="0.85"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 3.8h7l4 4v12.4H7z"/>
+      <path d="M14 3.8V8h4"/>
+      <path d="M9.6 12h5.8M9.6 15.4h5.8"/>
+    </g>
+  </svg>`,
 };
 
 // Иконка для блока контактов

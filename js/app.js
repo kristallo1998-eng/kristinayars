@@ -381,17 +381,30 @@ function closeModal() {
 function renderStatic() {
   $("about-text").textContent = BRAND.about;
   $("about-founder").textContent = BRAND.founder;
+
+  const social = (ico, href, label) =>
+    `<li>${icon(ico)}<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a></li>`;
+
   $("contacts-list").innerHTML = `
-    <li>${icon("phone")}<span><a href="tel:${BRAND.phone.replace(/[^+\d]/g, "")}">${BRAND.phone}</a></span></li>
-    <li>${icon("mail")}<span><a href="mailto:${BRAND.email}">${BRAND.email}</a></span></li>
-    <li>${icon("vk")}<span>VK: <a href="${BRAND.vk}" target="_blank" rel="noopener noreferrer">vk.com/kristinayars</a>
-        · <a href="${BRAND.market}" target="_blank" rel="noopener noreferrer">маркет</a></span></li>
-    <li>${icon("telegram")}<span>Telegram-канал: <a href="${BRAND.tg}" target="_blank" rel="noopener noreferrer">@kristinayarss1</a>
-        · <a href="${BRAND.bot}" target="_blank" rel="noopener noreferrer">бот заказов</a>
-        · <a href="${BRAND.dzen}" target="_blank" rel="noopener noreferrer">Дзен</a></span></li>
-    <li>${icon("pin")}<span>${BRAND.address}</span></li>
-    <li>${icon("pinterest")}<span><a href="${BRAND.pinterest}" target="_blank" rel="noopener noreferrer">Pinterest</a> — идеи образов, подборки и новинки</span></li>
-    <li>${icon("mail")}<span><a href="/offer/">Публичная оферта</a> — условия продажи, доставки и возврата</span></li>`;
+    <div class="contacts-col">
+      <ul class="contacts-list">
+        <li>${icon("phone")}<span><small>Телефон</small><a href="tel:${BRAND.phone.replace(/[^+\d]/g, "")}">${BRAND.phone}</a></span></li>
+        <li>${icon("mail")}<span><small>Почта</small><a href="mailto:${BRAND.email}">${BRAND.email}</a></span></li>
+        <li>${icon("pin")}<span><small>Адрес</small><span class="contact-value">${BRAND.address}</span></span></li>
+        <li>${icon("doc")}<span><small>Документы</small><a href="/offer/">Публичная оферта</a></span></li>
+      </ul>
+    </div>
+    <div class="contacts-col">
+      <ul class="contacts-list">
+        ${social("vk", BRAND.vk, "Группа ВК")}
+        ${social("vk", BRAND.market, "Маркет")}
+        ${social("telegram", BRAND.tg, "Группа Telegram")}
+        ${social("telegram", BRAND.bot, "Бот Telegram")}
+        ${social("dzen", BRAND.dzen, "Дзен")}
+        ${social("avito", BRAND.avito, "Авито")}
+        ${social("pinterest", BRAND.pinterest, "Pinterest")}
+      </ul>
+    </div>`;
 }
 
 /* ---------- SEO ---------- */
