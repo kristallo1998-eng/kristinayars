@@ -199,7 +199,7 @@ function cartButton() {
   btn.id = "cart-btn";
   btn.className = "cart-btn";
   btn.type = "button";
-  btn.setAttribute("aria-label", "Корзина");
+  btn.setAttribute("aria-label", `Корзина, товаров: ${cartCount()}`);
   btn.innerHTML =
     '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M3 4h2l2.4 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.7L21 8H6"/>' +
@@ -220,6 +220,7 @@ function cartPaint() {
     const n = cartCount();
     cnt.textContent = n;
     cnt.classList.toggle("cart-count-on", n > 0);
+    document.getElementById("cart-btn")?.setAttribute("aria-label", `Корзина, товаров: ${n}`);
   }
   const box = document.getElementById("cart-panel");
   if (!box) return;

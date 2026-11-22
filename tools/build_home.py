@@ -13,10 +13,14 @@ import json
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 from build_data import build_products, load_items  # noqa: E402
+
+IMG_ROOT = ROOT / "images"
 
 CATS = {
     "suits": "Спортивные костюмы",
@@ -59,7 +63,6 @@ def money(v):
 def card(p, index=0):
     photos = p.get("photos") or []
     src = photos[0] if photos else ""
-    webp = src.replace(".jpg", ".webp")
     ph = COLORS.get(p["colors"][0], "#ddd")
     dots = "".join(f'<i data-bg="{COLORS[c]}"></i>' for c in p["colors"])
     badge = (
@@ -68,12 +71,23 @@ def card(p, index=0):
     # первые карточки грузим сразу — они видны без прокрутки (ускоряет отрисовку)
     loading = "eager" if index < 6 else "lazy"
     fetch = ' fetchpriority="high"' if index == 0 else ""
-    img = (
-        f'<picture><source srcset="{webp}" type="image/webp">'
-        f'<img src="{src}" alt="{esc(p["name"])}" loading="{loading}" decoding="async"{fetch}></picture>'
-        if src
-        else ""
-    )
+    data_photos = esc(json.dumps(photos, ensure_ascii=False))
+    if src:
+        thumb_jpg = src.replace(".jpg", "_t.jpg")
+        thumb_webp = src.replace(".jpg", "_t.webp")
+        thumb = IMG_ROOT / thumb_webp
+        if thumb.exists():
+            with Image.open(thumb) as im:
+                w, h = im.size
+        else:
+            w, h = 400, 480
+        img = (
+            f'<picture><source srcset="{thumb_webp}" type="image/webp">'
+            f'<img src="{thumb_jpg}" alt="{esc(p["name"])}" loading="{loading}" decoding="async"{fetch} '
+            f'width="{w}" height="{h}" data-photos=\'{data_photos}\'></picture>'
+        )
+    else:
+        img = ""
     return f"""      <article class="pcard" data-id="{p["id"]}">
         <div class="pcard-img" data-ph="{ph}">
           <span class="ph-label">KRISTINAYARS</span>
@@ -106,9 +120,7 @@ def main():
 
     import re
 
-    cards_block = (
-        "<!-- CARDS:START -->\n" + cards + "\n<!-- CARDS:END -->"
-    )
+    cards_block = "<!-- CARDS:START -->\n" + cards + "\n<!-- CARDS:END -->"
     if "<!-- CARDS:START -->" in text:
         text = re.sub(
             r"<!-- CARDS:START -->.*?<!-- CARDS:END -->",

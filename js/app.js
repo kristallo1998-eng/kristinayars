@@ -51,6 +51,9 @@ const productUrl = p => `product/${p.id}`;
 // Современным браузерам — WebP, остальным — JPEG
 const webp = src => src.replace(/\.jpg(\?|$)/, ".webp$1");
 
+// Уменьшенная копия для плитки каталога (создаётся tools/build_thumbs.py)
+const thumb = src => src.replace(/\.jpg(\?|$)/, "_t.jpg$1");
+
 // Меняем фото в галерее: обновляем и <source>, и <img>
 function setPhoto(img, src) {
   const source = img.closest("picture")?.querySelector("source");
@@ -62,14 +65,15 @@ function imgTag(p, cls, eager) {
   // Фото берём из выгрузки VK; при отсутствии — цветная заглушка.
   const photos = p.photos || [];
   const src = photos[0] || `images/${p.id}.jpg`;
+  const t = thumb(src);
   const loading = eager ? "eager" : "lazy";
   const fetch = eager ? ' fetchpriority="high"' : "";
   return `<div class="${cls}" data-ph="${COLORS[p.colors[0]]?.hex || "#ddd"}">
     <span class="ph-label">KRISTINAYARS</span>
     <picture>
-      <source srcset="${webp(src)}" type="image/webp">
-      <img src="${src}" alt="${p.name}" loading="${loading}" decoding="async"${fetch}
-           data-photos='${JSON.stringify(photos)}'>
+      <source srcset="${webp(t)}" type="image/webp">
+      <img src="${t}" alt="${p.name}" loading="${loading}" decoding="async"${fetch}
+           width="400" height="480" data-photos='${JSON.stringify(photos)}'>
     </picture>
     ${photos.length > 1 ? `<span class="pcard-badge">1/${photos.length}</span>` : ""}
   </div>`;
@@ -101,6 +105,13 @@ function render() {
     </article>
   `).join("");
 
+  bindCards();
+}
+
+/* Навешиваем обработчики на уже готовые карточки (серверные или js-карточки).
+   Вынесено отдельно, чтобы при загрузке страницы не перерисовывать весь каталог:
+   в HTML уже есть все 58 карточек, а их замена давала CLS 0.62. */
+function bindCards() {
   for (const el of $("grid").querySelectorAll(".pcard"))
     el.onclick = e => {
       if (e.target.closest("a")) return;   // ссылки внутри карточки не открывают модалку
@@ -495,6 +506,12 @@ window.addEventListener("scroll", closeMenu, { passive: true });
 
 buildSelects();
 renderStatic();
-render();
+// Серверные карточки уже лежат в HTML — заменяем их только после действий пользователя.
+if ($("grid").querySelector(".pcard")) {
+  bindCards();
+  $("count").textContent = `Найдено: ${PRODUCTS.length} из ${PRODUCTS.length}`;
+} else {
+  render();
+}
 syncMeta();
 injectSchema();
