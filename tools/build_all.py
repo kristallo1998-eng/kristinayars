@@ -27,6 +27,8 @@ SITE_FILES = [
     "sitemap.xml",
     "_headers",
     "site.webmanifest",
+    "favicon.ico",
+    "favicon.png",
     "pinterest-catalog.csv",
     "pinterest-catalog.tsv",
     "gmc-feed.xml",
