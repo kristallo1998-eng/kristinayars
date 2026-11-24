@@ -16,7 +16,7 @@
 | Bing Webmaster — код | ✅ подтверждён через API (`IsVerified: true`) |
 | Яндекс.Метрика — счётчик 114216743 | ✅ на всех 76 страницах (вебвизор, карта кликов) |
 | DNS-записи зоны (CNAME на Pages) | ✅ сделано |
-| Редирект `kristinayars.ru` → `www` (301) | ✅ правило создано, путь сохраняется |
+| Редирект `kristinayars.ru` → `www` (301) | ✅ Bulk Redirect в Cloudflare, путь и query сохраняются |
 | Адрес сайта | ✅ `https://www.kristinayars.ru` (основной, в canonical и sitemap) |
 | Коды вебмастеров | ✅ Яндекс, Google, Bing — вписаны |
 | Sitemap в панелях | ✅ добавлен и активен во всех трёх |
