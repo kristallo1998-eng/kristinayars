@@ -47,6 +47,7 @@ def curl(url, ua=NORMAL, extra=None, follow=True):
     cmd = [
         "curl",
         "-s",
+        "--compressed",  # Cloudflare отдаёт сжатый ответ даже без Accept-Encoding
         "--max-time",
         "30",
         "-A",
@@ -138,15 +139,25 @@ def main():
     def norm(html):
         """Убираем рандомизированную обфускацию email Cloudflare."""
         html = re.sub(r'data-cfemail="[^"]*"', "", html)
-        html = re.sub(r'/cdn-cgi/l/email-protection#[0-9a-f]+', "EMAIL", html)
-        html = re.sub(r'\[email&#160;protected\]', "EMAIL", html)
+        html = re.sub(r"/cdn-cgi/l/email-protection#[0-9a-f]+", "EMAIL", html)
+        html = re.sub(r"\[email&#160;protected\]", "EMAIL", html)
         html = re.sub(r'class="__cf_email__"[^>]*', "", html)
         return re.sub(r"\s+", " ", html)
 
-    normal_hash = hashlib.md5(norm(home).encode()).hexdigest()
+    def fetch_stable(ua):
+        """Повторяем при неполном ответе — Cloudflare иногда отдаёт усечённый body."""
+        last = ""
+        for _ in range(3):
+            _, body, _ = curl(SITE, ua=ua)
+            if len(body) > 10000:
+                return body
+            last = body
+        return last
+
+    normal_hash = hashlib.md5(norm(fetch_stable(NORMAL)).encode()).hexdigest()
     for name, ua in BOTS.items():
         c, body, final = curl(SITE, ua=ua)
-        h = hashlib.md5(norm(body).encode()).hexdigest()
+        h = hashlib.md5(norm(fetch_stable(ua)).encode()).hexdigest()
         say(c == "200", f"{name}Bot получает 200", f"код {c}")
         say(h == normal_hash, f"{name}Bot видит тот же контент (нет клоакинга)")
 
