@@ -50,7 +50,15 @@ Google Merchant Center: **Content API for Shopping включён**, серви�
 (переменные из `.secrets/merchant_center.env` и общий service account).
 Legacy API периодически отдаёт `410 content_api_sunset` — повторная отправка
 всё равно размещает товары; при систематических ошибках — миграция
-на Merchant API v1.
+на Merchant API v1 (нужна регистрация GCP-проекта в GMC через
+`developerRegistration:registerGcp`). В фиде и API передаётся одно значение
+`size` (`38-58`): Content API разрешает только одно значение на товар,
+иначе GMC показывает «Too many values [size]».
+
+В разметке товаров добавлены `category` с Google Product Taxonomy,
+`shippingDetails` (500 ₽ по РФ) и `hasMerchantReturnPolicy` (7 дней,
+возврат почтой) — так закрываются предупреждения URL Inspection.
+Отчёт проверки: GSC → URL Inspection → rich results.
 
 Ключевые события и размерности настраиваются через
 `.venv/bin/python tools/ga4_admin.py setup` (без новых ключей).
