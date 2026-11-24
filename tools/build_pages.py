@@ -702,6 +702,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <meta name="theme-color" content="#2E2D2B">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="{esc(page_url)}">
+  <link rel="alternate" type="application/rss+xml" title="{BRAND_NAME} — блог" href="{site("rss.xml")}">
 
   <meta property="og:type" content="product">
   <meta property="og:site_name" content="{BRAND_NAME}">

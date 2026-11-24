@@ -26,6 +26,30 @@ from build_data import CATS, ROOT  # noqa: E402
 from build_pages import esc, site  # noqa: E402
 
 BRAND_NAME = "KRISTINAYARS"
+# Обложки для RSS: чтобы Дзен не видел 20 одинаковых картинок, берём
+# релевантное фото товара из каталога (только для ленты, не для страниц статей).
+RSS_COVERS = {
+    "kak-vybrat-razmer": 14473589,
+    "futer-3-nitka": 14473318,
+    "uhod-za-futerom": 14473342,
+    "poshiv-po-merkam": 3730656,
+    "sportivnyy-kostyum-iz-futera": 14473255,
+    "hudi-na-zakaz": 14473310,
+    "kak-vybrat-razmer-kostyuma": 14473594,
+    "svitshot-oversayz": 14473788,
+    "kostyum-v-ofis": 4818053,
+    "skolko-stoit-sportivnyy-kostyum": 14473631,
+    "futer-penye-i-diagonal": 14473786,
+    "shtany-palatso": 14473707,
+    "zhaket-na-zakaz": 3562360,
+    "uhod-za-sheryu-i-kashemirom": 4052628,
+    "uhod-za-kozhanoy-kurtkoy": 3730657,
+    "osenniy-garderob": 14864083,
+    "ukorochennyy-svitshot-s-chem-nosit": 14473748,
+    "kak-stirat-hudi-iz-futera": 14473323,
+    "kostyum-po-rostu": 14473619,
+    "hudi-ili-svitshot": 14472840,
+}
 NAV = """
     <nav class="nav-links">
       <a href="../#catalog">Каталог</a>
@@ -592,26 +616,47 @@ def landing_page(cfg, slug, extra_schema=None):
 """
 
 
-def rss(articles):
+def rss(articles, products):
     """Лента для Дзена: корректные даты, полный текст и обложка."""
-    now = format_datetime(datetime.now(timezone.utc))
-    cover = ROOT / "images" / "og.jpg"
-    enclosure = ""
-    if cover.exists():
-        enclosure = (
-            f'\n      <enclosure url="{site("images/og.jpg")}" '
-            f'length="{cover.stat().st_size}" type="image/jpeg" />'
-        )
+    now_dt = datetime.now(timezone.utc)
+    now = format_datetime(now_dt)
+    products_by_id = {p["id"]: p for p in products}
+
+    def absolute_link(href):
+        if href.startswith(("http://", "https://", "mailto:", "#")):
+            return href
+        while href.startswith("../"):
+            href = href[3:]
+        return site(href)
+
     items = []
     for a in articles:
         url = site(f"blog/{a['slug']}")
-        pub = format_datetime(
-            datetime.strptime(a["date"], "%Y-%m-%d").replace(
-                hour=12, tzinfo=timezone.utc
-            )
+        pub_dt = datetime.strptime(a["date"], "%Y-%m-%d").replace(
+            hour=12, tzinfo=timezone.utc
         )
+        pub = format_datetime(min(pub_dt, now_dt))
         content = re.sub(r' class="[^"]*"', "", body_html(a.get("body", [])))
+        content = re.sub(
+            r'href="([^"]+)"',
+            lambda m: f'href="{absolute_link(m.group(1))}"',
+            content,
+        )
         content += f'<p><a href="{url}">Читать полностью</a></p>'
+        image = a.get("image", "images/og.jpg")
+        product = products_by_id.get(RSS_COVERS.get(a["slug"]))
+        if product and product.get("photos"):
+            image = product["photos"][0]
+        cover = ROOT / image
+        if not cover.exists():
+            image = "images/og.jpg"
+            cover = ROOT / image
+        enclosure = ""
+        if cover.exists():
+            enclosure = (
+                f'\n      <enclosure url="{site(image)}" '
+                f'length="{cover.stat().st_size}" type="image/jpeg" />'
+            )
         items.append(f"""    <item>
       <title>{html.escape(a["title"])}</title>
       <link>{url}</link>
@@ -654,7 +699,7 @@ def main():
     )
     (ROOT / "sizes.html").write_text(landing_page(SIZES, "sizes"), encoding="utf-8")
 
-    (ROOT / "rss.xml").write_text(rss(articles), encoding="utf-8")
+    (ROOT / "rss.xml").write_text(rss(articles, products), encoding="utf-8")
 
     print(f"Статей: {len(articles)} → {blog_dir}")
     print("Посадочные страницы: materials.html, sizes.html")
