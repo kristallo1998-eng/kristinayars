@@ -33,6 +33,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -119,6 +120,9 @@ def build_product(p: dict[str, Any], colors: dict[str, Any]) -> dict[str, Any]:
         "targetCountry": "RU",
         "channel": "online",
         "availability": "preorder",
+        # Для preorder Merchant Center требует дату готовности к отправке.
+        # На сайте указано «под заказ, 2–3 рабочих дня» — берём +3 дня.
+        "availabilityDate": (date.today() + timedelta(days=3)).isoformat(),
         "condition": "new",
         "price": {"value": str(p.get("price", "")), "currency": "RUB"},
         "brand": BRAND,
