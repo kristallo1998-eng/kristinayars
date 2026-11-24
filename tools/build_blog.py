@@ -332,7 +332,7 @@ def article_page(a, all_articles=None, products=None):
 {FOOTER.format(brand=BRAND_NAME)}
 
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=3"></script>
+  <script src="../js/analytics.js?v=4"></script>
   <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
@@ -420,7 +420,7 @@ def blog_index(articles):
 {FOOTER.format(brand=BRAND_NAME)}
 
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=3"></script>
+  <script src="../js/analytics.js?v=4"></script>
   <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
@@ -584,7 +584,7 @@ def landing_page(cfg, slug, extra_schema=None):
   </footer>
 
   <script src="js/brand.js?v=2"></script>
-  <script src="js/analytics.js?v=3"></script>
+  <script src="js/analytics.js?v=4"></script>
   <script src="js/ui.js?v=4"></script>
   <script src="js/nav.js?v=1"></script>
 </body>

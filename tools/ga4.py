@@ -23,12 +23,12 @@ API = "https://analyticsdata.googleapis.com/v1beta/properties/"
 SCOPES = ["https://www.googleapis.com/auth/analytics.readonly"]
 
 
-def token():
+def token(scope=None):
     from google.auth.transport.requests import Request
     from google.oauth2 import service_account
 
     creds = service_account.Credentials.from_service_account_file(
-        str(CREDS), scopes=SCOPES
+        str(CREDS), scopes=[scope] if scope else SCOPES
     )
     creds.refresh(Request())
     return creds.token
@@ -92,6 +92,14 @@ def summary(days):
     print(f"  средняя длительность: {float(v[4] or 0) / 60:.1f} мин")
 
 
+def events(days):
+    data = report(["eventCount", "totalUsers"], ["eventName"], days=days, limit=30)
+    print(f"События за {days} дней:")
+    for row in data.get("rows", []):
+        name, count, users = values(row)
+        print(f"  {count:>6} · {users:>5} юзеров · {name}")
+
+
 def pages(days):
     data = report(
         ["screenPageViews", "sessions", "totalUsers"],
@@ -114,5 +122,7 @@ if __name__ == "__main__":
         summary(days)
     elif cmd == "pages":
         pages(days)
+    elif cmd == "events":
+        events(days)
     else:
-        sys.exit("Команды: summary, pages")
+        sys.exit("Команды: summary, pages, events")

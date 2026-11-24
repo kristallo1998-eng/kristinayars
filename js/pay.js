@@ -295,7 +295,7 @@
     el.addEventListener("change", () => {
       paintDelivery();
       paint();
-      if (window.ymGoal) ymGoal("order_delivery");
+      if (window.ymGoal) ymGoal("order_delivery", { delivery: el.value });
     });
   });
 

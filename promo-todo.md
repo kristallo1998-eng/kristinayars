@@ -25,13 +25,37 @@
 | Bing API: обход и sitemap | ✅ 124 страниц, sitemap прочитан (90 URL), ошибок 0 в `GetCrawlIssues` |
 | Bing API: статистика запросов | ⏳ пока 0 показов/кликов — сайт новый |
 | Яндекс API: отчёты | ⏳ `HOST_NOT_LOADED` — данные ещё не загружены |
+| Google Search Console API | ⏳ тот же service account пока не добавлен в GSC — реальные запросы недоступны |
+| GA4: ключевые события | ✅ 6 событий через Admin API, демо-события удалены |
+| GA4: параметры событий | ✅ товар/цена/категория/фильтры/размер — в Метрику и GA4 |
 
 Проверка Bing: `python3 tools/bing_webmaster.py` (ключ из `tools/.secrets/bing_webmaster.env`).
 
 Доступ к GA4: сервисный аккаунт `kristinayars-gsc@...` добавлен в ресурс как
-Просмотрщик; ID свойства `565283085` в `tools/.secrets/ga4.env`.
-Отчёты: `.venv/bin/python tools/ga4.py summary 30` и `pages 30`
-(зависимости в `tools/requirements-ga4.txt`).
+**Редактор**; включён Google Analytics Admin API. ID свойства `565283085`
+в `tools/.secrets/ga4.env`. Отчёты: `.venv/bin/python tools/ga4.py summary 30`
+и `pages 30` (зависимости в `tools/requirements-ga4.txt`).
+
+Чтобы я видел реальные поисковые запросы из Google: в Search Console →
+«Настройки» → «Пользователи и разрешения» добавьте тот же email
+`kristinayars-gsc@totemic-life-515100-f0.iam.gserviceaccount.com` с правом
+**«Просмотр»** (не «Полный доступ»). Тогда отчёт по запросам можно будет
+тянуть API без новых ключей.
+
+Google Merchant Center: `GMC_MERCHANT_ID` уже в `.secrets/merchant_center.env`,
+но **Content API for Shopping выключен** в проекте `totemic-life-515100-f0`.
+Чтобы загрузить 58 товаров в GMC, включите
+<https://console.cloud.google.com/apis/library/shoppingcontent.googleapis.com?project=totemic-life-515100-f0>
+и подтвердите в GMC, что сервисный аккаунт добавлен в «Account access».
+После этого: `tools/.gmc-venv/bin/python tools/gmc_sync.py --apply`.
+
+Ключевые события и размерности настраиваются через
+`.venv/bin/python tools/ga4_admin.py setup` (без новых ключей).
+Ключевые: `product_view`, `quicklook`, `order_start`, `cart_add`,
+`order_tg`, `order_vk`; демо-события `close_convert_lead` и
+`qualify_lead` удалены. Параметры событий (`product_id`, `category`, `price`,
+`filter`, `size`, `height`, `delivery` и др.) зарегистрированы как
+пользовательские размерности и уходят также в Яндекс.Метрику.
 
 ---
 

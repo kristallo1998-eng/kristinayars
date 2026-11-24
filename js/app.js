@@ -112,12 +112,18 @@ function render() {
    Вынесено отдельно, чтобы при загрузке страницы не перерисовывать весь каталог:
    в HTML уже есть все 58 карточек, а их замена давала CLS 0.62. */
 function bindCards() {
-  for (const el of $("grid").querySelectorAll(".pcard"))
+  for (const el of $("grid").querySelectorAll(".pcard")) {
+    const p = PRODUCTS.find(x => x.id === +el.dataset.id);
+    const more = el.querySelector(".pcard-more");
+    if (more) more.onclick = () => ymGoal("product_open", productParams(p));
+    const pay = el.querySelector(".pcard-pay");
+    if (pay) pay.onclick = () => ymGoal("order_start", productParams(p));
     el.onclick = e => {
       if (e.target.closest("a")) return;   // ссылки внутри карточки не открывают модалку
-      ymGoal("quicklook");
+      ymGoal("quicklook", productParams(p));
       openModal(+el.dataset.id);
     };
+  }
 
   bindHoverGallery();
 }
@@ -372,7 +378,10 @@ function openModal(id) {
   // таблица размеров открывается отдельно поверх
   const tile = $("modal-body").querySelector(".chart-tile, .chart-link");
   if (tile) {
-    tile.onclick = () => openChart(tile.dataset.chart);
+    tile.onclick = () => {
+      ymGoal("size_table_open", productParams(p));
+      openChart(tile.dataset.chart);
+    };
   }
 
   // блок заказа: размер, рост, индивидуальный пошив
@@ -444,7 +453,11 @@ function injectSchema() {
 
 /* ---------- init ---------- */
 
-$("f-search").oninput = e => { state.q = e.target.value.trim().toLowerCase(); render(); ymGoal("search"); };
+$("f-search").oninput = e => {
+  state.q = e.target.value.trim().toLowerCase();
+  render();
+  if (state.q) ymGoal("search", { search_term_length: state.q.length, results: filtered().length });
+};
 $("f-search-btn").onclick = () => {
   const w = $("search-wrap"), i = $("f-search");
   const open = !w.classList.contains("open");
@@ -467,10 +480,11 @@ $("f-search-btn").onclick = () => {
 $("f-search").onkeydown = e => {
   if (e.key === "Escape") { $("f-search-btn").click(); $("f-search").value = ""; state.q = ""; render(); }
 };
-$("f-sort").onchange = e => { state.sort = e.target.value; render(); };
-$("f-cats").onchange = e => { state.cat = e.target.value; render(); };
-$("f-gender").onchange = e => { state.gender = e.target.value; render(); };
-$("f-colors").onchange = e => { state.color = e.target.value; render(); };
+const filterUsed = (filter, value) => ymGoal("filter_use", { filter: filter, filter_value: String(value), results: filtered().length });
+$("f-sort").onchange = e => { state.sort = e.target.value; render(); filterUsed("sort", state.sort); };
+$("f-cats").onchange = e => { state.cat = e.target.value; render(); filterUsed("category", state.cat); };
+$("f-gender").onchange = e => { state.gender = e.target.value; render(); filterUsed("gender", state.gender); };
+$("f-colors").onchange = e => { state.color = e.target.value; render(); filterUsed("color", state.color); };
 $("f-reset").onclick = () => {
   state.cat = "all"; state.gender = "all"; state.color = "";
   state.sort = "default"; state.q = "";

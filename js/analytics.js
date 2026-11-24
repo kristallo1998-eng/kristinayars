@@ -38,16 +38,31 @@ ym(114216743, 'init', {
   trackLinks: true
 });
 
-// Цели: событие уходит в Метрику и в GA4.
-// Список целей — в целях Метрики: заявка, поиск, смена вида, быстрый просмотр,
-// шэринг, сохранение в Pinterest, просмотр товара, ошибка 404.
-window.ymGoal = function (goal) {
+// Цели: событие уходит в Метрику и в GA4 с одинаковыми параметрами.
+// Параметры (товар, категория, цена, фильтр и т.д.) нужны, чтобы видеть
+// не только факт клика, но и какой товар/фильтр привёл к заявке.
+window.trackEvent = function (goal, params) {
+  var p = params || {};
   try {
-    if (typeof ym === "function") ym(114216743, "reachGoal", goal);
+    if (typeof ym === "function") ym(114216743, "reachGoal", goal, p);
   } catch (e) { /* метрика недоступна — не мешаем сайту */ }
   try {
-    if (typeof window.gtag === "function") window.gtag("event", goal);
+    if (typeof window.gtag === "function") window.gtag("event", goal, p);
   } catch (e) { /* GA4 недоступна — не мешаем сайту */ }
+};
+window.ymGoal = window.trackEvent;
+
+// Сводные параметры карточки: один вызов — везде одинаковые названия полей.
+window.productParams = function (p) {
+  if (!p) return {};
+  return {
+    product_id: String(p.id || ""),
+    product_name: p.name || "",
+    category: p.cat || "",
+    gender: p.gender || "",
+    price: Number(p.price || 0),
+    currency: "RUB",
+  };
 };
 
 // Цель «просмотр 404» — на странице ошибки (класс body).

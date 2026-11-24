@@ -107,6 +107,7 @@ function mountOrder(root, p, base) {
         "&size=" + encodeURIComponent(sizeSel.value) +
         "&height=" + encodeURIComponent(heightSel.value) +
         (mtChk.checked ? "&mt=1" : "");
+      pay.onclick = () => ymGoal("order_start", { ...productParams(p), size: sizeSel.value, height: heightSel.value });
     }
     const cartBtn = box.querySelector("[data-order-cart]");
     if (cartBtn) {
@@ -122,15 +123,15 @@ function mountOrder(root, p, base) {
           height: heightSel.value,
           custom: mtChk.checked,
         });
-        ymGoal("cart_add");
+        ymGoal("cart_add", { ...productParams(p), size: sizeSel.value, height: heightSel.value });
       };
     }
   };
 
-  sizeSel.onchange = () => { sync(); ymGoal("order_size"); };
-  heightSel.onchange = () => { sync(); ymGoal("order_height"); };
-  mtChk.onchange = () => { sync(); ymGoal("order_custom"); };
-  vk.addEventListener("click", () => ymGoal("order_vk"));
-  tg.addEventListener("click", () => ymGoal("order_tg"));
+  sizeSel.onchange = () => { sync(); ymGoal("order_size", productParams(p)); };
+  heightSel.onchange = () => { sync(); ymGoal("order_height", productParams(p)); };
+  mtChk.onchange = () => { sync(); ymGoal("order_custom", productParams(p)); };
+  vk.addEventListener("click", () => ymGoal("order_vk", { ...productParams(p), size: sizeSel.value, height: heightSel.value }));
+  tg.addEventListener("click", () => ymGoal("order_tg", { ...productParams(p), size: sizeSel.value, height: heightSel.value }));
   sync();
 }

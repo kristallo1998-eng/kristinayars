@@ -412,7 +412,7 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)} — {esc(s["brand"])}">
   <meta name="twitter:description" content="{esc(meta_desc)}">
-  <meta name="twitter:image" content="{esc(site('images/og.jpg'))}">
+  <meta name="twitter:image" content="{esc(site("images/og.jpg"))}">
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
@@ -489,7 +489,7 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
   </footer>
 
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=3"></script>
+  <script src="../js/analytics.js?v=4"></script>
   <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
