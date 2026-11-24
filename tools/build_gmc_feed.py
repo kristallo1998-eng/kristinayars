@@ -107,7 +107,7 @@ def build_item(root_ch, p):
     if p["cat"] != "acc":
         # В фиде Merchant Center — одно значение size на товар.
         item(it, "size", f"{SIZES[0]}-{SIZES[-1]}")
-        item(it, "size_system", "RU")
+        # size_system=RU не поддерживается GMC — оставляем без значения.
     return it
 
 

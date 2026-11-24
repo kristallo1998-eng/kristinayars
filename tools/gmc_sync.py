@@ -142,7 +142,8 @@ def build_product(p: dict[str, Any], colors: dict[str, Any]) -> dict[str, Any]:
     # Content API принимает только одно значение size на товар.
     if p.get("cat") not in ("acc",):
         body["sizes"] = [f"{SIZES[0]}-{SIZES[-1]}"]
-        body["sizeSystem"] = "RU"
+        # GMC не принимает код RU в size_system (только US/UK/EU/...),
+        # поэтому вместо неверного значения оставляем атрибут незаполненным.
     if cat:
         body["productTypes"] = [f"Одежда > {cat}"]
 
@@ -252,7 +253,7 @@ def main() -> int:
     fail = 0
     for b in bodies:
         last = None
-        for attempt in range(3):
+        for attempt in range(6):
             try:
                 res = (
                     service.products()
