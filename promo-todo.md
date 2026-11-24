@@ -25,7 +25,7 @@
 | Bing API: обход и sitemap | ✅ 150 страниц, в индексе 10, sitemap прочитан (90 URL), ошибок 0 в `GetCrawlIssues` |
 | Bing API: статистика запросов | ⏳ показы появились (2), кликов пока 0 — сайт новый |
 | Яндекс API: отчёты | ⏳ `HOST_NOT_LOADED` — данные ещё не загружены |
-| Google Search Console API | ⏳ тот же service account пока не добавлен в GSC — реальные запросы недоступны |
+| Google Search Console API | ✅ service account добавлен с правом «Просмотр», запросы читаются через API |
 | GA4: ключевые события | ✅ 6 событий через Admin API, демо-события удалены |
 | GA4: параметры событий | ✅ товар/цена/категория/фильтры/размер — в Метрику и GA4 |
 
@@ -36,11 +36,11 @@
 в `tools/.secrets/ga4.env`. Отчёты: `.venv/bin/python tools/ga4.py summary 30`
 и `pages 30` (зависимости в `tools/requirements-ga4.txt`).
 
-Чтобы я видел реальные поисковые запросы из Google: в Search Console →
-«Настройки» → «Пользователи и разрешения» добавьте тот же email
-`kristinayars-gsc@totemic-life-515100-f0.iam.gserviceaccount.com` с правом
-**«Просмотр»** (не «Полный доступ»). Тогда отчёт по запросам можно будет
-тянуть API без новых ключей.
+Реальные поисковые запросы из Google читаются через
+`.venv/bin/python tools/gsc.py summary 30`, `queries 30`, `pages 30`
+(тот же service account, без новых ключей). Email для доступа:
+`kristinayars-gsc@totemic-life-515100-f0.iam.gserviceaccount.com`,
+роль «Просмотр» в GSC → «Настройки» → «Пользователи и разрешения».
 
 Google Merchant Center: `GMC_MERCHANT_ID` уже в `.secrets/merchant_center.env`,
 но **Content API for Shopping выключен** в проекте `totemic-life-515100-f0`.
@@ -276,6 +276,11 @@ Google Merchant Center: `GMC_MERCHANT_ID` уже в `.secrets/merchant_center.en
 
 ### Когда появится статистика (2–3 недели после индексации)
 
+- [x] **Google Search Console → запросы:** доступ через API есть
+      (`tools/gsc.py`). Первые запросы: «как стирать футер с начесом»,
+      «как ухаживать за кожаной курткой», «классический» — по 1 показу.
+      Заголовок статьи про футер подогнан под запрос «как стирать футер
+      с начесом».
 - [ ] **Яндекс.Вебмастер → «Поисковые запросы»:** смотрю, по каким
       запросам вас находят и на каких позициях, и вписываю эти формулировки
       в заголовки товаров.
