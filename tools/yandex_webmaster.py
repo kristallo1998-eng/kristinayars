@@ -31,7 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN_FILE = ROOT / "tools" / ".ym-token"
 OUT = ROOT / "data" / "queries.csv"
-API = "https://api.webmaster.yandex.ru/v4"
+API = "https://api.webmaster.yandex.net/v4"
+SECRETS_FILE = ROOT / "tools" / ".secrets" / "yandex_webmaster.env"
 
 
 def site_url():
@@ -40,14 +41,39 @@ def site_url():
     return (m.group(1) if m else "https://kristinayars.ru").rstrip("/")
 
 
+def _secret(name):
+    """Значение из окружения или из tools/.secrets/yandex_webmaster.env."""
+    val = os.environ.get(name, "").strip()
+    if val:
+        return val
+    if SECRETS_FILE.exists():
+        for line in SECRETS_FILE.read_text(encoding="utf-8").splitlines():
+            if line.strip().startswith(name + "="):
+                return line.split("=", 1)[1].strip().strip("\"'")
+    return ""
+
+
 def token():
-    if TOKEN_FILE.exists():
-        return TOKEN_FILE.read_text(encoding="utf-8").strip()
-    env = os.environ.get("YANDEX_WM_TOKEN")
-    if env:
-        return env.strip()
-    print("Нет токена. Выполните: python3 tools/yandex_webmaster.py token")
-    sys.exit(1)
+    t = (
+        _secret("YANDEX_WEBMASTER_TOKEN")
+        or _secret("YANDEX_WM_TOKEN")
+        or (
+            TOKEN_FILE.read_text(encoding="utf-8").strip()
+            if TOKEN_FILE.exists()
+            else ""
+        )
+    )
+    if not t:
+        print("Нет токена. Выполните: python3 tools/yandex_webmaster.py token")
+        sys.exit(1)
+    return t
+
+
+def host_id():
+    """ID сайта в Вебмастере, например https:www.kristinayars.ru:443."""
+    return _secret("YANDEX_WEBMASTER_HOST") or re.sub(
+        r"^https://([^/:]+).*", r"https:\1:443", site_url()
+    )
 
 
 def api(path, method="GET", body=None):
@@ -68,7 +94,13 @@ def api(path, method="GET", body=None):
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:400]
-        print(f"Ошибка API {e.code}: {detail}")
+        if "HOST_NOT_LOADED" in detail:
+            print(
+                "Сайт подтверждён в Вебмастере, но Яндекс ещё не загрузил данные "
+                "по нему. Отчёты появятся через несколько дней после индексации."
+            )
+        else:
+            print(f"Ошибка API {e.code}: {detail}")
         sys.exit(1)
     except Exception as exc:
         print(f"Не удалось выполнить запрос: {exc}")
@@ -77,6 +109,8 @@ def api(path, method="GET", body=None):
 
 def user_id():
     data = api("/user")
+    if "user_id" in data:
+        return data["user_id"], data
     users = data.get("users", [])
     if not users:
         print("Нет доступных сайтов. Проверьте токен и права в Вебмастере.")
@@ -95,86 +129,68 @@ def cmd_token():
 
 
 def cmd_sitemap():
-    uid, user = user_id()
-    print(f"Сайт: {user.get('displayName', uid)}")
-    data = api(f"/user/{uid}/sitemap")
-    subs = data.get("sitemap", [])
+    uid, _ = user_id()
+    hid = host_id()
+    print(f"Сайт: {hid}")
+    data = api(f"/user/{uid}/hosts/{hid}/sitemaps")
+    subs = data.get("sitemaps", [])
     if not subs:
         print("Сабмитов нет.")
     for s in subs:
         print(
-            f"  {s.get('sitemap_url')}  ошибок: {s.get('errors_count', 0)}  "
-            f"в индексе: {s.get('sitemap_id', '')[:8]}…"
+            f"  {s.get('url', '')}  ошибок: {s.get('errors_count', 0)}  "
+            f"статус: {s.get('status', '')}"
         )
     print("\nДобавляем sitemap.xml в отправку…")
-    sm_url = site_url()
-    enc = urllib.parse.quote(f"{sm_url}/sitemap.xml", safe="")
-    r = api(f"/user/{uid}/sitemap/{enc}/add", method="POST")
+    r = api(
+        f"/user/{uid}/hosts/{hid}/user-added-sitemaps",
+        method="POST",
+        body={"url": f"{site_url()}/sitemap.xml"},
+    )
     print("Ответ:", r or "принято")
 
 
 def cmd_queries(days=30):
     uid, _ = user_id()
+    hid = host_id()
     date_to = date.today()
     date_from = date_to - timedelta(days=days)
-    qs = f"date_from={date_from}&date_to={date_to}"
-
-    top = api(f"/user/{uid}/search-queries/top?{qs}").get("queries", [])
+    qs = f"?order_by=TOTAL_SHOWS&limit=500&date_from={date_from}&date_to={date_to}"
+    data = api(f"/user/{uid}/hosts/{hid}/search-queries/popular{qs}")
+    top = data.get("queries", [])
     if not top:
         print("Данных по запросам нет (или ещё нет статистики).")
         return
     print(f"Топ запросов за {days} дней: {len(top)}")
 
-    # позиции по этим запросам
-    positions = api(
-        f"/user/{uid}/search-queries/positions?{qs}",
-        method="POST",
-        body={"queries": [q["query"] for q in top[:100]]},
-    ).get("positions", [])
-
-    pos_by_query = {}
-    for p in positions:
-        q = p.get("query", "")
-        urls = p.get("positions", [])
-        our = None
-        for u in urls:
-            if "kristinayars.ru" in u.get("url", ""):
-                our = u.get("position")
-                break
-        if our is not None:
-            pos_by_query[q] = our
+    rows = []
+    for q in top:
+        ind = q.get("indicators", {})
+        rows.append(
+            [
+                q.get("query_text", ""),
+                round(ind.get("TOTAL_SHOWS", 0)),
+                round(ind.get("TOTAL_CLICKS", 0)),
+                round(ind.get("AVG_SHOW_POSITION", 0), 1),
+            ]
+        )
 
     OUT.parent.mkdir(exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["запрос", "показов", "кликов", "ctr", "позиция"])
-        for q in top:
-            w.writerow(
-                [
-                    q.get("query", ""),
-                    q.get("show", 0),
-                    q.get("clicks", 0),
-                    round(q.get("ctr", 0) * 100, 2),
-                    pos_by_query.get(q.get("query", ""), ""),
-                ]
-            )
+        w.writerow(["запрос", "показов", "кликов", "ср. позиция"])
+        w.writerows(rows)
     print(f"Отчёт: {OUT.relative_to(ROOT)}")
 
-    print("\nЗапросы, где сайт уже в топ-10 (используйте их в заголовках):")
-    for q in top:
-        p = pos_by_query.get(q.get("query", ""))
-        if p and p <= 10:
-            print(f"  {p:>3}. {q['query']}  показов: {q.get('show', 0)}")
-
-    print("\nЗапросы без позиции — их стоит продвигать:")
-    for q in top:
-        if q.get("query", "") not in pos_by_query:
-            print(f"      {q['query']}  показов: {q.get('show', 0)}")
+    print("\nТоп-20 запросов по показам:")
+    for q, shows, clicks, pos in rows[:20]:
+        print(f"  {shows:>7} показов · {clicks:>5} кликов · поз. {pos:>5} · {q}")
 
 
 def cmd_summary():
     uid, _ = user_id()
-    data = api(f"/user/{uid}/summary")
+    hid = host_id()
+    data = api(f"/user/{uid}/hosts/{hid}/summary")
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
 
