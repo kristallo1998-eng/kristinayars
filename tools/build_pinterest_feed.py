@@ -35,9 +35,18 @@ BRAND = "KRISTINAYARS"
 PT_W, PT_H = 1000, 1250
 PT_DIR = ROOT / "images" / "pt"
 
-# Google Product Category — вершина «Одежда и аксессуары» (ID 1604).
+# Google Product Category — полные пути таксономии Google: Pinterest понижает
+# видимость элементов, где указаны только уровни 1–2 (например, «Apparel & Accessories»).
+GPC = {
+    "suits": "Apparel & Accessories > Clothing > Outfit Sets",
+    "hoodies": "Apparel & Accessories > Clothing > Shirts & Tops",
+    "tees": "Apparel & Accessories > Clothing > Shirts & Tops",
+    "pants": "Apparel & Accessories > Clothing > Pants",
+    "outer": "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets",
+    "classic": "Apparel & Accessories > Clothing > Suits > Pant Suits",
+    "acc": "Apparel & Accessories > Clothing Accessories > Neckties",
+}
 # Product Type — короткая подкатегория нашей витрины.
-GPC = "Apparel & Accessories"
 PRODUCT_TYPE = {
     "suits": "Outfit Sets",
     "hoodies": "Hoodies & Sweatshirts",
@@ -163,7 +172,9 @@ def main():
                 "availability": "preorder",
                 "price": f"{int(p['price'])}.00 RUB",
                 "brand": BRAND,
-                "google_product_category": GPC,
+                "google_product_category": GPC.get(
+                    p["cat"], "Apparel & Accessories > Clothing"
+                ),
                 "condition": "new",
                 "product_type": PRODUCT_TYPE.get(p["cat"], "Clothing"),
             }
