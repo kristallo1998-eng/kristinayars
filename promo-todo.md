@@ -13,7 +13,7 @@
 | NS переключены на Cloudflare, зона активна | ✅ `jaxson` / `mckinley.ns.cloudflare.com` |
 | Сертификат для kristinayars.ru | ✅ выпущен (Let's Encrypt) |
 | Google Search Console — код | ✅ в meta-теге и файлом в корне |
-| Bing Webmaster — код | ✅ `msvalidate.01` вписан |
+| Bing Webmaster — код | ✅ подтверждён через API (`IsVerified: true`) |
 | Яндекс.Метрика — счётчик 114216743 | ✅ на всех 76 страницах (вебвизор, карта кликов) |
 | DNS-записи зоны (CNAME на Pages) | ✅ сделано |
 | Редирект `kristinayars.ru` → `www` (301) | ✅ правило создано, путь сохраняется |
@@ -22,6 +22,11 @@
 | Sitemap в панелях | ✅ добавлен и активен во всех трёх |
 | HTTPS-сертификаты обоих адресов | ✅ выпущены Cloudflare |
 | Отчёт по запросам из Вебмастера | ⏳ через 2–3 недели после индексации |
+| Bing API: обход и sitemap | ✅ 124 страниц, sitemap прочитан (90 URL), ошибок 0 в `GetCrawlIssues` |
+| Bing API: статистика запросов | ⏳ пока 0 показов/кликов — сайт новый |
+| Яндекс API: отчёты | ⏳ `HOST_NOT_LOADED` — данные ещё не загружены |
+
+Проверка Bing: `python3 tools/bing_webmaster.py` (ключ из `tools/.secrets/bing_webmaster.env`).
 
 ---
 
