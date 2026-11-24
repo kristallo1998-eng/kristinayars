@@ -49,6 +49,42 @@ GPC_PATH = {
     "acc": "Apparel & Accessories > Clothing Accessories",
 }
 
+# Полезные статьи по категории: точечные внутренние ссылки с карточек товара.
+GUIDES = {
+    "suits": [
+        ("kak-vybrat-razmer-kostyuma", "Как выбрать размер спортивного костюма"),
+        ("kostyum-po-rostu", "Костюм по росту: 152–190 см"),
+        ("skolko-stoit-sportivnyy-kostyum", "Сколько стоит костюм на заказ"),
+    ],
+    "hoodies": [
+        ("hudi-ili-svitshot", "Худи или свитшот: что выбрать"),
+        ("svitshot-oversayz", "Свитшот оверсайз: как выбрать размер"),
+        ("kak-stirat-hudi-iz-futera", "Как стирать худи из футера"),
+    ],
+    "pants": [
+        ("shtany-palatso", "Штаны палаццо: крой и длина"),
+        ("kak-vybrat-razmer", "Как выбрать размер по меркам"),
+    ],
+    "outer": [
+        ("uhod-za-kozhanoy-kurtkoy", "Уход за кожаной курткой"),
+        ("uhod-za-sheryu-i-kashemirom", "Уход за шерстью и кашемиром"),
+        ("osenniy-garderob", "Осенний гардероб: что выбрать"),
+    ],
+    "classic": [
+        ("kostyum-v-ofis", "Костюм в офис: как подобрать размер"),
+        ("zhaket-na-zakaz", "Жакет на заказ: ткань и посадка"),
+        ("uhod-za-sheryu-i-kashemirom", "Уход за шерстью и кашемиром"),
+    ],
+    "tees": [
+        ("kak-vybrat-razmer", "Как выбрать размер по меркам"),
+        ("futer-penye-i-diagonal", "Футер пенье и диагональ"),
+    ],
+    "acc": [
+        ("poshiv-po-merkam", "Индивидуальный пошив по меркам"),
+        ("kak-vybrat-razmer", "Как выбрать размер по меркам"),
+    ],
+}
+
 
 def site(path=""):
     return SITE_URL.rstrip("/") + "/" + str(path).lstrip("/")
@@ -640,6 +676,10 @@ def product_page(p, title=None, meta_desc=None, related=None):
     cat_links = " · ".join(
         f'<a href="../category/{c}">{esc(CATS[c])}</a>' for c in CATS
     )
+    guide_links = "\n".join(
+        f'        <li><a href="../blog/{slug}">{esc(label)} →</a></li>'
+        for slug, label in GUIDES.get(p["cat"], [])
+    )
 
     related_block = ""
     if related:
@@ -756,11 +796,8 @@ def product_page(p, title=None, meta_desc=None, related=None):
       <h2 class="post-h2">Как выбрать и носить</h2>
       <ul class="post-list">
         <li><a href="../sizes">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li>
-        <li><a href="../blog/kak-vybrat-razmer">Как выбрать размер: мерки, обхваты и рост →</a></li>
-        <li><a href="../blog/poshiv-po-merkam">Индивидуальный пошив по меркам: как это работает →</a></li>
         <li><a href="../blog/uhod-za-futerom">Уход за одеждой из футера: стирка и сушка →</a></li>
-        <li><a href="../blog/futer-3-nitka">Футер 3-нитка: что это за ткань →</a></li>
-        <li><a href="../blog/sportivnyy-kostyum-iz-futera">Спортивный костюм из футера: как выбрать →</a></li>
+{guide_links}
       </ul>
     </section>
   </main>
