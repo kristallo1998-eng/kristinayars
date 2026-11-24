@@ -28,6 +28,11 @@
 
 Проверка Bing: `python3 tools/bing_webmaster.py` (ключ из `tools/.secrets/bing_webmaster.env`).
 
+Доступ к GA4: сервисный аккаунт `kristinayars-gsc@...` добавлен в ресурс как
+Просмотрщик; ID свойства `565283085` в `tools/.secrets/ga4.env`.
+Отчёты: `.venv/bin/python tools/ga4.py summary 30` и `pages 30`
+(зависимости в `tools/requirements-ga4.txt`).
+
 ---
 
 ## Шаг 0. Сделано без вас (можно закрыть)
