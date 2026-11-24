@@ -4,13 +4,14 @@
     python3 tools/build_pinterest_feed.py
 
 На выходе:
-    images/pt/<id>_1.jpg … — фото в пропорции 2:3 (1000×1500) для витрины Pinterest
+    images/pt/<id>_1.jpg … — фото в пропорции 4:5 (1000×1250) для витрины Pinterest
     pinterest-catalog.csv   — фид для «Источники данных → предоставление URL-адреса»
     pinterest-catalog.tsv   — тот же фид с разделителем TAB
 
 Требования Pinterest к каталогу:
   * Title, Description, Link, Image Link, Availability, Price — обязательные;
-  * картинка от 100×100 px (рекомендуем 2:3), JPEG/PNG, до 5 МБ;
+  * картинка от 100×100 px (выбираем 4:5, чтобы не резало верх и низ в предпросмотре),
+    JPEG/PNG, до 5 МБ;
   * Description — до 500 символов, без оборванных предложений;
   * Price — с кодом валюты.
 """
@@ -29,10 +30,9 @@ from build_data import ROOT, build_products, load_items  # noqa: E402
 SITE_URL = "https://www.kristinayars.ru"
 BRAND = "KRISTINAYARS"
 
-# Пропорция 2:3 — рекомендованный формат карточек Pinterest.
-# 900×1350 и качество 74: картинка заметно легче, но Pinterest такие кадры
-# принимает без замечаний (минимум 100×100, рекомендуется 2:3).
-PT_W, PT_H = 900, 1350
+# Пропорция 4:5: в предпросмотре каталога Pinterest 2:3 обрезает верх и низ.
+# Исходные фото 5:6, поэтому 4:5 сохраняет изделие целиком и заполняет окно.
+PT_W, PT_H = 1000, 1250
 PT_DIR = ROOT / "images" / "pt"
 
 # Google Product Category — вершина «Одежда и аксессуары» (ID 1604).
@@ -66,7 +66,7 @@ COLUMNS = [
 
 
 def pt_image(src: Path, dst: Path):
-    """Фото 2:3 без полей: Pinterest отображает такое изображение в размер окна."""
+    """Фото 4:5 без полей: верх и низ изделия остаются в кадре."""
     try:
         im = Image.open(src).convert("RGB")
     except Exception:
