@@ -82,9 +82,9 @@ def category_page(cat, products):
     title_label, lead = CAT_TEXT.get(cat, (CATS[cat], ""))
     prices = [p["price"] for p in products] or [0]
     short = CAT_SHORT.get(cat, title_label)
-    title = f"{short} — купить в Санкт-Петербурге | {BRAND_NAME}"
+    title = f"{short} — купить в Санкт-Петербурге | Кристинаярс"
     desc = (
-        f"{title_label} от {BRAND_NAME}: {len(products)} моделей, цены от "
+        f"{title_label} от Кристинаярс (KRISTINAYARS): {len(products)} моделей, цены от "
         f"{money(min(prices))}. {lead}. Размерный ряд 38–58, рост 152–190 см."
     )
     if len(desc) > 160:

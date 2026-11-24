@@ -399,7 +399,9 @@ def product_meta(products):
     дубли, поэтому добавляем цвет, цену и, если нужно, артикул.
     Длины: title 30–70 символов, description 70–160.
     """
-    SUFFIX = " | " + BRAND_NAME
+    # Кириллическое написание бренда в titles: запросы «кристинаярс»,
+    # «кристина ярс» должны находить карточки так же, как латиницу.
+    SUFFIX = " | Кристинаярс"
     titles, descs, used_t, used_d = {}, {}, set(), set()
     for p in products:
         color = _variant(p)
