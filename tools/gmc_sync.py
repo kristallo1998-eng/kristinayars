@@ -32,6 +32,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -245,15 +246,29 @@ def main() -> int:
     ok = 0
     fail = 0
     for b in bodies:
-        try:
-            res = (
-                service.products().insert(merchantId=args.merchant_id, body=b).execute()
-            )
-            oid = res.get("id") or res.get("offerId") or b["offerId"]
-            print(f"OK  {b['offerId']} -> {oid}")
-            ok += 1
-        except Exception as e:
-            print(f"ERR {b['offerId']}: {e}", file=sys.stderr)
+        last = None
+        for attempt in range(3):
+            try:
+                res = (
+                    service.products()
+                    .insert(merchantId=args.merchant_id, body=b)
+                    .execute()
+                )
+                oid = res.get("id") or res.get("offerId") or b["offerId"]
+                print(f"OK  {b['offerId']} -> {oid}")
+                ok += 1
+                last = None
+                break
+            except Exception as e:
+                last = e
+                # Legacy Content API иногда отдаёт 410 content_api_sunset точечно;
+                # короткий повтор обычно проходит без миграции на Merchant API.
+                if "content_api_sunset" in str(e) or " 410 " in str(e):
+                    time.sleep(0.5 * (attempt + 1))
+                    continue
+                break
+        if last is not None:
+            print(f"ERR {b['offerId']}: {last}", file=sys.stderr)
             fail += 1
     print(f"\nГотово: отправлено {ok}, ошибок {fail} из {len(bodies)}")
     return 1 if fail else 0

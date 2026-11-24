@@ -26,6 +26,7 @@
 | Bing API: статистика запросов | ⏳ показы появились (2), кликов пока 0 — сайт новый |
 | Яндекс API: отчёты | ⏳ `HOST_NOT_LOADED` — данные ещё не загружены |
 | Google Search Console API | ✅ service account добавлен с правом «Просмотр», запросы читаются через API |
+| Google Merchant Center | ✅ Content API включён, каталог загружается через `tools/gmc_sync.py` |
 | GA4: ключевые события | ✅ 6 событий через Admin API, демо-события удалены |
 | GA4: параметры событий | ✅ товар/цена/категория/фильтры/размер — в Метрику и GA4 |
 
@@ -42,12 +43,14 @@
 `kristinayars-gsc@totemic-life-515100-f0.iam.gserviceaccount.com`,
 роль «Просмотр» в GSC → «Настройки» → «Пользователи и разрешения».
 
-Google Merchant Center: `GMC_MERCHANT_ID` уже в `.secrets/merchant_center.env`,
-но **Content API for Shopping выключен** в проекте `totemic-life-515100-f0`.
-Чтобы загрузить 58 товаров в GMC, включите
-<https://console.cloud.google.com/apis/library/shoppingcontent.googleapis.com?project=totemic-life-515100-f0>
-и подтвердите в GMC, что сервисный аккаунт добавлен в «Account access».
-После этого: `tools/.gmc-venv/bin/python tools/gmc_sync.py --apply`.
+Google Merchant Center: **Content API for Shopping включён**, сервисный
+аккаунт имеет доступ. Все 58 товаров загружены и сверены с каталогом
+через `products().list`. Команда:
+`tools/.gmc-venv/bin/python tools/gmc_sync.py --apply`
+(переменные из `.secrets/merchant_center.env` и общий service account).
+Legacy API периодически отдаёт `410 content_api_sunset` — повторная отправка
+всё равно размещает товары; при систематических ошибках — миграция
+на Merchant API v1.
 
 Ключевые события и размерности настраиваются через
 `.venv/bin/python tools/ga4_admin.py setup` (без новых ключей).
