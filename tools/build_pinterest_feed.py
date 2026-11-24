@@ -132,7 +132,7 @@ def main():
                 made.append(dst)
         if not made:
             continue
-        url = f"{SITE_URL}/product/{p['id']}.html"
+        url = f"{SITE_URL}/product/{p['id']}"
         main_img = f"{SITE_URL}/images/pt/{made[0].name}"
         extra = ",".join(f"{SITE_URL}/images/pt/{m.name}" for m in made[1:])
         rows.append(
@@ -144,7 +144,7 @@ def main():
                 "image_link": main_img,
                 "additional_image_link": extra,
                 "availability": "preorder",
-                "price": f"{int(p['price'])}.00",
+                "price": f"{int(p['price'])}.00 RUB",
                 "brand": BRAND,
                 "google_product_category": GPC,
                 "condition": "new",
