@@ -11,14 +11,16 @@
 Требования Pinterest к каталогу:
   * Title, Description, Link, Image Link, Availability, Price — обязательные;
   * картинка от 100×100 px (рекомендуем 2:3), JPEG/PNG, до 5 МБ;
-  * Description — до 500 символов, Price — с кодом валюты.
+  * Description — до 500 символов, без оборванных предложений;
+  * Price — с кодом валюты.
 """
 
 import csv
+import re
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -63,51 +65,66 @@ COLUMNS = [
 ]
 
 
-def border_color(im):
-    """Цвет фона студии — по пикселям по краям кадра."""
-    px = im.convert("RGB").load()
-    w, h = im.size
-    samples = []
-    for x in range(0, w, max(1, w // 12)):
-        samples.append(px[x, 0])
-        samples.append(px[x, h - 1])
-    for y in range(0, h, max(1, h // 12)):
-        samples.append(px[0, y])
-        samples.append(px[w - 1, y])
-    r = sum(c[0] for c in samples) // len(samples)
-    g = sum(c[1] for c in samples) // len(samples)
-    b = sum(c[2] for c in samples) // len(samples)
-    return (r, g, b)
-
-
 def pt_image(src: Path, dst: Path):
-    """Фото 2:3 с мягкой подложкой цвета студии — без обрезки изделия."""
+    """Фото 2:3 без полей: Pinterest отображает такое изображение в размер окна."""
     try:
         im = Image.open(src).convert("RGB")
     except Exception:
         return False
-    bg = border_color(im)
-    canvas = Image.new("RGB", (PT_W, PT_H), bg)
-    scale = PT_W / im.width
-    size = (PT_W, max(1, round(im.height * scale)))
-    if size[1] > PT_H:
-        scale = PT_H / im.height
-        size = (max(1, round(im.width * scale)), PT_H)
-    im = im.resize(size, Image.LANCZOS)
-    canvas.paste(im, ((PT_W - size[0]) // 2, (PT_H - size[1]) // 2))
-    canvas.save(dst, "JPEG", quality=74, optimize=True, progressive=True)
+    im = ImageOps.fit(im, (PT_W, PT_H), method=Image.LANCZOS, centering=(0.5, 0.5))
+    im.save(dst, "JPEG", quality=78, optimize=True, progressive=True)
     return True
 
 
 def clean_description(desc: str, name: str) -> str:
-    """Текст для карточки: без служебных строк, до 500 символов."""
-    text = (desc or "").replace("Информация о товаре", "")
-    parts = [p.strip("•• \t") for p in text.split("\n") if p.strip("•• \t")]
-    out = " · ".join(parts)
-    if not out:
-        out = name
-    if len(out) > 490:
-        out = out[:487].rsplit(" ", 1)[0] + "…"
+    """Короткое, но законченное описание до 500 символов — без «…»."""
+    sections = {"Детали": [], "Состав ткани": [], "О модели": []}
+    current = None
+    for raw in (desc or "").splitlines():
+        line = raw.strip().strip("•").strip()
+        if not line:
+            continue
+        if line in sections:
+            current = line
+        elif current:
+            sections[current].append(line)
+
+    details = sections["Детали"][:3]
+    fabric = " ".join(sections["Состав ткани"][:2])
+    model_line = next((l for l in sections["О модели"] if "обхват" in l.lower()), "")
+    nums = re.findall(r"(\d+)\s*см", model_line)
+    model = ""
+    if len(nums) >= 4:
+        model = (
+            f"Модель: грудь {nums[0]} см, талия {nums[1]} см, "
+            f"бёдра {nums[2]} см, рост {nums[3]} см"
+        )
+    elif model_line:
+        model = model_line
+    custom = next((l for l in sections["О модели"] if "Индивидуальный пошив" in l), "")
+    short_name = name.split("—")[0].strip() or name
+
+    def compose(detail_lines, with_model=True):
+        parts = [short_name]
+        if detail_lines:
+            parts.append(" · ".join(detail_lines))
+        if fabric:
+            parts.append("Состав: " + fabric)
+        if with_model and model:
+            parts.append(model)
+        parts.append("Размеры 38–58, рост 152–190 см")
+        if custom:
+            parts.append(custom)
+        return ". ".join(parts) + "."
+
+    out = compose(details)
+    while len(out) > 500 and len(details) > 1:
+        details = details[:-1]
+        out = compose(details)
+    if len(out) > 500 and model:
+        out = compose(details, with_model=False)
+    if len(out) > 500:
+        out = out[:497].rsplit(" ", 1)[0] + "."
     return out
 
 
