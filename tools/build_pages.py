@@ -35,6 +35,20 @@ BRAND_NAME = "KRISTINAYARS"
 GENDER_LABEL = {"f": "Женское", "m": "Мужское", "u": "Унисекс"}
 BULLET = "\u2022"
 
+# Категории Google Product Taxonomy для merchant listing в rich-результатах.
+GPC_TAXONOMY = (
+    "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt"
+)
+GPC_PATH = {
+    "suits": "Apparel & Accessories > Clothing > Outfit Sets",
+    "hoodies": "Apparel & Accessories > Clothing > Activewear",
+    "pants": "Apparel & Accessories > Clothing > Pants",
+    "outer": "Apparel & Accessories > Clothing > Outerwear",
+    "classic": "Apparel & Accessories > Clothing > Suits",
+    "tees": "Apparel & Accessories > Clothing > Shirts & Tops",
+    "acc": "Apparel & Accessories > Clothing Accessories",
+}
+
 
 def site(path=""):
     return SITE_URL.rstrip("/") + "/" + str(path).lstrip("/")
@@ -156,7 +170,14 @@ def product_jsonld(p, page_url):
             "description": (schema_desc(p) or p["name"])[:300],
             "image": images,
             "sku": str(p["id"]),
-            "category": CATS[p["cat"]],
+            "category": [
+                {
+                    "@type": "CategoryCode",
+                    "inCodeSet": GPC_TAXONOMY,
+                    "codeValue": GPC_PATH.get(p["cat"], "Apparel & Accessories"),
+                },
+                CATS[p["cat"]],
+            ],
             "brand": {"@type": "Brand", "name": BRAND_NAME},
             "offers": {
                 "@type": "Offer",
@@ -175,6 +196,35 @@ def product_jsonld(p, page_url):
                 "acceptedPaymentMethod": {
                     "@type": "PaymentMethod",
                     "name": "СБП по QR / перевод на счёт",
+                },
+                "shippingDetails": {
+                    "@type": "OfferShippingDetails",
+                    "shippingRate": {
+                        "@type": "MonetaryAmount",
+                        "value": "500",
+                        "currency": "RUB",
+                    },
+                    "shippingDestination": {
+                        "@type": "DefinedRegion",
+                        "addressCountry": "RU",
+                    },
+                    "deliveryTime": {
+                        "@type": "ShippingDeliveryTime",
+                        "handlingTime": {
+                            "@type": "QuantitativeValue",
+                            "minValue": 2,
+                            "maxValue": 3,
+                            "unitCode": "DAY",
+                        },
+                    },
+                },
+                "hasMerchantReturnPolicy": {
+                    "@type": "MerchantReturnPolicy",
+                    "applicableCountry": "RU",
+                    "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                    "merchantReturnDays": 7,
+                    "returnMethod": "https://schema.org/ReturnByMail",
+                    "returnFees": "https://schema.org/ReturnShippingFees",
                 },
             },
             "material": material_of(p),

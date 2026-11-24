@@ -138,9 +138,10 @@ def build_product(p: dict[str, Any], colors: dict[str, Any]) -> dict[str, Any]:
         body["gender"] = g
     if color_name:
         body["color"] = color_name
-    # Одежда отшивается под заказ в размерном ряду 38–58
+    # Одежда отшивается под заказ в размерном ряду 38–58.
+    # Content API принимает только одно значение size на товар.
     if p.get("cat") not in ("acc",):
-        body["sizes"] = list(SIZES)
+        body["sizes"] = [f"{SIZES[0]}-{SIZES[-1]}"]
         body["sizeSystem"] = "RU"
     if cat:
         body["productTypes"] = [f"Одежда > {cat}"]

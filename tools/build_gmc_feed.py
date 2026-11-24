@@ -105,8 +105,8 @@ def build_item(root_ch, p):
     if color:
         item(it, "color", color)
     if p["cat"] != "acc":
-        for s in SIZES:
-            item(it, "size", s)
+        # В фиде Merchant Center — одно значение size на товар.
+        item(it, "size", f"{SIZES[0]}-{SIZES[-1]}")
         item(it, "size_system", "RU")
     return it
 

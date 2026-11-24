@@ -26,7 +26,7 @@
 | Bing API: статистика запросов | ⏳ показы появились (2), кликов пока 0 — сайт новый |
 | Яндекс API: отчёты | ⏳ `HOST_NOT_LOADED` — данные ещё не загружены |
 | Google Search Console API | ✅ service account добавлен с правом «Просмотр», запросы читаются через API |
-| Google Merchant Center | ✅ Content API включён, каталог загружается через `tools/gmc_sync.py` |
+| Google Merchant Center | ✅ 58/58 товаров одобрены для бесплатных показов в РФ (`SurfacesAcrossGoogle`), `availabilityDate` добавлен |
 | GA4: ключевые события | ✅ 6 событий через Admin API, демо-события удалены |
 | GA4: параметры событий | ✅ товар/цена/категория/фильтры/размер — в Метрику и GA4 |
 
