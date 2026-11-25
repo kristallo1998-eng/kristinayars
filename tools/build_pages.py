@@ -252,6 +252,12 @@ def product_jsonld(p, page_url):
                             "maxValue": 3,
                             "unitCode": "DAY",
                         },
+                        "transitTime": {
+                            "@type": "QuantitativeValue",
+                            "minValue": 1,
+                            "maxValue": 5,
+                            "unitCode": "DAY",
+                        },
                     },
                 },
                 "hasMerchantReturnPolicy": {
@@ -261,6 +267,11 @@ def product_jsonld(p, page_url):
                     "merchantReturnDays": 7,
                     "returnMethod": "https://schema.org/ReturnByMail",
                     "returnFees": "https://schema.org/ReturnShippingFees",
+                    "returnShippingFeesAmount": {
+                        "@type": "MonetaryAmount",
+                        "value": "500",
+                        "currency": "RUB",
+                    },
                 },
             },
             "material": material_of(p),
