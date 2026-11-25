@@ -4,14 +4,15 @@
     python3 tools/build_pinterest_feed.py
 
 На выходе:
-    images/pt/<id>_1.jpg … — фото в пропорции 4:5 (1000×1250) для витрины Pinterest
+    images/pt/<id>_1_v2.jpg … — фото в пропорции 2:3 (1000×1500) для витрины Pinterest
+    (суффикс версии меняется при обновлении фото, чтобы Pinterest перечитал URLs)
     pinterest-catalog.csv   — фид для «Источники данных → предоставление URL-адреса»
     pinterest-catalog.tsv   — тот же фид с разделителем TAB
 
 Требования Pinterest к каталогу:
   * Title, Description, Link, Image Link, Availability, Price — обязательные;
-  * картинка от 100×100 px (выбираем 4:5, чтобы не резало верх и низ в предпросмотре),
-    JPEG/PNG, до 5 МБ;
+  * картинка от 100×100 px (выбираем 2:3 = 1000×1500, как рекомендует Pinterest:
+    верх и низ изделия остаются, обрезаются только края), JPEG/PNG, до 5 МБ;
   * Description — до 500 символов, без оборванных предложений;
   * Price — с кодом валюты.
 """
@@ -30,9 +31,11 @@ from build_data import ROOT, build_products, load_items  # noqa: E402
 SITE_URL = "https://www.kristinayars.ru"
 BRAND = "KRISTINAYARS"
 
-# Пропорция 4:5: в предпросмотре каталога Pinterest 2:3 обрезает верх и низ.
-# Исходные фото 5:6, поэтому 4:5 сохраняет изделие целиком и заполняет окно.
-PT_W, PT_H = 1000, 1250
+# Пропорция 2:3 (1000×1500) — рекомендация Pinterest для товарных пинов.
+# Исходные фото 5:6: при cover-масштабировании обрезаются только края,
+# верх и низ изделия остаются в кадре, полей нет.
+PT_W, PT_H = 1000, 1500
+PT_VER = "v2"
 PT_DIR = ROOT / "images" / "pt"
 
 # Google Product Category — полные пути таксономии Google: Pinterest понижает
@@ -75,7 +78,7 @@ COLUMNS = [
 
 
 def pt_image(src: Path, dst: Path):
-    """Фото 4:5 без полей: верх и низ изделия остаются в кадре."""
+    """Фото 2:3 без полей: верх и низ остаются, обрезаются только края."""
     try:
         im = Image.open(src).convert("RGB")
     except Exception:
@@ -150,7 +153,7 @@ def main():
         made = []
         for i, ph in enumerate(photos, start=1):
             src = ROOT / ph.split("?")[0]
-            dst = PT_DIR / f"{p['id']}_{i}.jpg"
+            dst = PT_DIR / f"{p['id']}_{i}_{PT_VER}.jpg"
             if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
                 made.append(dst)
                 continue
