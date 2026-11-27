@@ -343,7 +343,7 @@ def patch_footers(s):
         if rel == Path("index.html"):
             contacts_href = "#contacts"
         elif depth == 0:
-            contacts_href = "index.html#contacts"
+            contacts_href = "./#contacts"
         else:
             contacts_href = f"{prefix}#contacts"
         text = path.read_text(encoding="utf-8")
