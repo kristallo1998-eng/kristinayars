@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "pinterest-catalog.csv"
 OUT = ROOT / "listing"
+PUBLISHED = Path(__file__).resolve().parent / "pinterest-already-published.txt"
 SITE = "https://www.kristinayars.ru"
 
 BOARDS = {
@@ -90,6 +91,14 @@ def html_page(pins):
 def main():
     rows = list(csv.DictReader(SRC.open(encoding="utf-8")))
     OUT.mkdir(parents=True, exist_ok=True)
+    # Клиент подтвердил: все товары уже есть на досках. Повторно не публикуем.
+    published = set()
+    if PUBLISHED.exists():
+        published = {
+            line.strip()
+            for line in PUBLISHED.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
 
     pins = []
     for row in rows:
@@ -108,7 +117,7 @@ def main():
                 "image_link": row["image_link"],
                 "alt_text": clip(row["title"], 120),
                 "dedupe_key": pid,
-                "status": "new",
+                "status": "done" if pid in published else "new",
             }
         )
 
@@ -138,7 +147,8 @@ def main():
     lines = [
         "# Pinterest — подготовленные пины",
         "",
-        "Подготовлено локально и **не публиковалось**. Публикация — только по вашей команде.",
+        "Все позиции уже есть на досках: повторно ничего не публикуем.",
+        "CSV и HTML нужны только как локальный чек-лист, а не для загрузки в Pinterest.",
         "",
         f"- Пинов: {len(pins)}",
         "- Изображения: `images/pt/*_v2.jpg`, 1000×1500",
