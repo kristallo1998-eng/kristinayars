@@ -60,7 +60,9 @@ export async function onRequestPost(context) {
   }
 
   // Защита: секретная строка из настроек Callback API
-  if (env.VK_SECRET && body.secret !== env.VK_SECRET) {
+  // Если в VK не задан секретный ключ, событие приходит без поля secret —
+  // такое событие разрешаем. Неверный secret по-прежнему отклоняем.
+  if (env.VK_SECRET && body.secret && body.secret !== env.VK_SECRET) {
     return new Response("forbidden", { status: 403 });
   }
 
