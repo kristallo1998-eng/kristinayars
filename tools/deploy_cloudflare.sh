@@ -18,3 +18,4 @@ CLOUDFLARE_ACCOUNT_ID=9be165416be24b63bfa90014de17efa2 \
   --project-name kristinayars --branch main --commit-dirty=true
 cd ..
 python3 tools/indexnow_changed.py || true
+.venv/bin/python tools/gsc.py submit || true
