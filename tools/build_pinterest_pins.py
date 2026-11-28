@@ -58,6 +58,8 @@ def main():
                 "link": link,
                 "image_link": row["image_link"],
                 "alt_text": clip(row["title"], 120),
+                "dedupe_key": pid,
+                "status": "new",
             }
         )
 
@@ -72,6 +74,8 @@ def main():
                 "link",
                 "image_link",
                 "alt_text",
+                "dedupe_key",
+                "status",
             ],
         )
         w.writeheader()
@@ -88,6 +92,7 @@ def main():
         "- Изображения: `images/pt/*_v2.jpg`, 1000×1500",
         f"- CSV с готовыми пинами: `{csv_path.relative_to(ROOT)}`",
         "- Все ссылки содержат UTM `pinterest / organic / catalog`.",
+        "- `dedupe_key` — артикул товара, `status` — отметка о публикации (`new`/`done`).",
         "",
         "## Доски",
         "",
