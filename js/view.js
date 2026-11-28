@@ -51,6 +51,13 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + rects + '</svg>';
   }
 
+  function setViewMeta(view) {
+    var sel = document.getElementById("f-view");
+    if (sel && sel.value !== view) sel.value = view;
+    var ico = document.getElementById("view-ico");
+    if (ico) ico.innerHTML = viewIcon(view);
+  }
+
   function applyView(view) {
     var allowed = viewsList().map(function (o) { return o.v; });
     if (allowed.indexOf(view) === -1) view = defaultView();
@@ -59,14 +66,14 @@
       grid.classList.remove("view-1", "view-2", "view-3", "view-4", "view-5", "view-6", "view-list");
       grid.classList.add(view === "list" ? "view-list" : "view-" + view);
     }
-    var sel = document.getElementById("f-view");
-    if (sel && sel.value !== view) sel.value = view;
-    var ico = document.getElementById("view-ico");
-    if (ico) ico.innerHTML = viewIcon(view);
+    setViewMeta(view);
   }
 
-  // Пересобираем список вариантов под текущий экран и применяем вид по умолчанию
-  function buildViewSelect(keep) {
+  // Пересобираем список вариантов под текущий экран.
+  // initial=true — только подписи/иконка, без смены класса сетки:
+  // серверная разметка уже имеет нужное число колонок, а переключение
+  // класса после первой отрисовки давало CLS 0.61 на десктопе.
+  function buildViewSelect(keep, initial) {
     var sel = document.getElementById("f-view");
     if (!sel) return;
     var list = viewsList();
@@ -78,13 +85,14 @@
       sel.appendChild(opt);
     });
     var view = keep && list.some(function (o) { return o.v === keep; }) ? keep : defaultView();
-    applyView(view);
+    if (initial) setViewMeta(view);
+    else applyView(view);
   }
 
   function init() {
     var sel = document.getElementById("f-view");
     if (!sel) return;
-    buildViewSelect();
+    buildViewSelect(null, true);
     sel.onchange = function () { applyView(this.value); ymGoal("catalog_view"); };
     sel.oninput = function () { applyView(this.value); };
     var onChange = function () { buildViewSelect(); };
