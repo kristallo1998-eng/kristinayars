@@ -47,7 +47,10 @@ window.trackEvent = function (goal, params) {
     if (typeof ym === "function") ym(114216743, "reachGoal", goal, p);
   } catch (e) { /* метрика недоступна — не мешаем сайту */ }
   try {
-    if (typeof window.gtag === "function") window.gtag("event", goal, p);
+    if (typeof window.gtag === "function") {
+      // beacon помогает доставить событие перед переходом на t.me / vk.me
+      window.gtag("event", goal, Object.assign({}, p, { transport_type: "beacon" }));
+    }
   } catch (e) { /* GA4 недоступна — не мешаем сайту */ }
 };
 window.ymGoal = window.trackEvent;

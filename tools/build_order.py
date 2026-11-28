@@ -250,7 +250,7 @@ def order_page(s):
 
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=7"></script>
-  <script src="../js/pay.js?v=8"></script>
+  <script src="../js/pay.js?v=9"></script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=4"></script>
   <script src="../js/ui.js?v=4"></script>

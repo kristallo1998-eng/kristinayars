@@ -314,5 +314,31 @@
     });
   }
 
+  // Событие перед переходом в мессенджер: это не подтверждённая оплата,
+  // а факт отправки заказа. Webhook подтвердит его уже на стороне Telegram.
+  function trackSubmit(channel) {
+    var items = currentItems();
+    if (!items.length) return;
+    if (window.ymGoal) {
+      ymGoal("order_submit", {
+        channel: channel,
+        items: items.length,
+        value: total(),
+        currency: "RUB",
+        delivery: typeof delivery === "function" ? delivery().key : "",
+      });
+    }
+  }
+  if (tg) tg.addEventListener("click", () => trackSubmit("telegram"));
+  if (vk) vk.addEventListener("click", () => trackSubmit("vk"));
+
   paint();
+
+  if (window.ymGoal) {
+    ymGoal("order_start", {
+      items: currentItems().length,
+      value: total(),
+      currency: "RUB",
+    });
+  }
 })();
