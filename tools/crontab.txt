@@ -1,0 +1,18 @@
+# Бесплатная SEO-автоматизация KRISTINAYARS
+# Установить: crontab -e  (вставить строки ниже), затем проверить: crontab -l
+# Логи и отчёты: listing/automation/ (не попадают в git)
+
+SHELL=/bin/bash
+PATH=/home/kristina/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+# Ежедневно в 09:00 — срок домена и SSL
+0 9 * * * cd /home/kristina/sites/kristinayars && .venv/bin/python tools/automation.py domain >> listing/automation/cron.log 2>&1
+
+# Ежедневно в 09:15 — проверка собранного сайта
+15 9 * * * cd /home/kristina/sites/kristinayars && .venv/bin/python tools/automation.py check >> listing/automation/cron.log 2>&1
+
+# Ежедневно в 09:30 — повтор отправки sitemap в Яндекс (3 попытки с задержками)
+30 9 * * * cd /home/kristina/sites/kristinayars && .venv/bin/python tools/automation.py yandex >> listing/automation/cron.log 2>&1
+
+# Каждый понедельник в 10:00 — сводный отчёт GSC + GA4 + Merchant Center
+0 10 * * 1 cd /home/kristina/sites/kristinayars && .venv/bin/python tools/automation.py report >> listing/automation/cron.log 2>&1
