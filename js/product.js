@@ -21,7 +21,9 @@
     };
     const sync = () => {
       if (clamp.classList.contains("open")) { btn.hidden = false; return; }
-      btn.hidden = clamp.scrollHeight <= clamp.clientHeight + 1;
+      btn.hidden = clamp.classList.contains("clamp-fill")
+        ? false
+        : clamp.scrollHeight <= clamp.clientHeight + 1;
     };
 
     btn.addEventListener("click", () => setOpen(!clamp.classList.contains("open")));

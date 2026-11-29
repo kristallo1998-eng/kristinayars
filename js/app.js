@@ -204,9 +204,9 @@ function specStrip(p) {
   const cells = [
     ["Размеры", "38–58"],
     ["Рост", "152–190 см"],
+    ["Цвет", color || "уточним в сообщении"],
     ["Пошив", "2–3 дня"],
     ["Индивидуальный пошив", "+2 000 ₽"],
-    ["Цвет", color || "уточним в сообщении"],
   ];
   return `<div class="spec-strip">${cells.map(([label, value]) =>
     `<div><span>${label}</span><b>${value}</b></div>`).join("")}</div>`;
@@ -226,7 +226,9 @@ function initDescMore(btnId, clampId) {
   };
   const sync = () => {
     if (clamp.classList.contains("open")) { btn.hidden = false; return; }
-    btn.hidden = clamp.scrollHeight <= clamp.clientHeight + 1;
+    btn.hidden = clamp.classList.contains("clamp-fill")
+      ? false
+      : clamp.scrollHeight <= clamp.clientHeight + 1;
   };
 
   btn.addEventListener("click", () => setOpen(!clamp.classList.contains("open")));
@@ -312,16 +314,6 @@ function openModal(id) {
           ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
               `<picture><source srcset="${webp(src)}" type="image/webp">
                 <img src="${src}" alt="${p.name} — фото ${i + 1}" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
-          ${chart.length ? `
-            <div class="chart-box">
-              <button class="chart-link" type="button" data-chart="${chart[0]}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-                  <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>
-                </svg>
-                Таблица размеров — открыть полностью
-              </button>
-            </div>` : ""}
         </div>
         <div class="vA-info">
           <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>
@@ -329,10 +321,20 @@ function openModal(id) {
           <div class="vA-price">${fmtPrice(p.price)}</div>
           ${specStrip(p)}
           ${descNav}
-          <div class="desc-clamp" id="m-desc-clamp">${descHtml}</div>
-          <button class="desc-more" type="button" id="m-desc-more"
-                  aria-controls="m-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
+          <div class="desc-clamp clamp-fill" id="m-desc-clamp">${descHtml}</div>
         </div>
+      </div>
+      <div class="vA-photo-actions">
+        ${chart.length ? `
+        <button class="chart-link" type="button" data-chart="${chart[0]}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>
+          </svg>
+          Таблица размеров — открыть полностью
+        </button>` : ""}
+        <button class="desc-more" type="button" id="m-desc-more"
+                aria-controls="m-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
       </div>
       <div class="vA-bar">
         ${orderBlockHtml(p, "modal", true, "")}

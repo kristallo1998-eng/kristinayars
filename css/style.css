@@ -412,12 +412,12 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .vA-photo .chart-box { margin-top: 12px; }
 .chart-link {
   display: flex; align-items: center; gap: 8px; width: 100%;
-  background: rgba(255,250,244,.05); border: 1px solid var(--line);
+  background: transparent; border: none;
   color: var(--cream); border-radius: 0; padding: 10px 12px;
-  font-size: 13px; cursor: pointer; text-align: left;
-  transition: border-color .15s, background .15s;
+  font-size: 13px; cursor: pointer; text-align: left; white-space: nowrap;
+  transition: color .15s;
 }
-.chart-link:hover { border-color: var(--beige); background: rgba(255,250,244,.09); }
+.chart-link:hover { color: var(--beige); }
 .chart-link svg { flex: 0 0 auto; opacity: .8; }
 .vA-info .modal-name { font-size: 23px; line-height: 1.22; margin: 6px 0 6px; }
 .vA-price { font-size: 24px; font-weight: 700; color: var(--beige); margin-bottom: 14px; }
@@ -713,11 +713,11 @@ a.pcard-img { display: flex; }
 .pdp-desc-nav a {
   flex: 0 0 auto; white-space: nowrap;
   padding: 6px 14px; border-radius: 0;
-  border: 1px solid var(--line); color: var(--beige);
+  border: none; color: var(--beige);
   font-size: 13px; text-decoration: none;
-  transition: border-color .15s, background .15s;
+  transition: color .15s;
 }
-.pdp-desc-nav a:hover { border-color: var(--beige); background: rgba(255,250,244,.06); }
+.pdp-desc-nav a:hover { color: var(--cream); }
 .pdp-desc-h {
   color: var(--cream); font-size: 15px; margin: 20px 0 8px;
   letter-spacing: .01em; scroll-margin-top: 84px;
@@ -1244,21 +1244,27 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
    Все новые отступы равны эталону сетки каталога — 10px. */
 .spec-strip {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin: 0 0 10px;
 }
+.spec-strip > div:last-child { grid-column: 1 / -1; }
 .spec-strip > div {
-  min-width: 0; min-height: 64px; padding: 10px;
-  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  min-width: 0; min-height: auto; padding: 4px 6px;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
   overflow: hidden;
-  background: var(--card); border: 1px solid var(--line); border-radius: 0;
+  background: transparent; border: none; border-radius: 0;
 }
 .spec-strip span {
   font-size: 10px; line-height: 1.2; letter-spacing: .03em;
   text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere;
 }
 .spec-strip b { font-size: 13px; line-height: 1.3; color: var(--cream); font-weight: 600; }
+.spec-strip > div:last-child {
+  min-height: 20px; padding: 2px 10px; flex-direction: row; align-items: center; justify-content: center; gap: 6px; text-align: center;
+}
+.spec-strip > div:last-child span { white-space: nowrap; font-size: 9px; }
+.spec-strip > div:last-child b { white-space: nowrap; font-size: 12px; }
 
 .desc-clamp {
   position: relative; height: 180px; overflow: hidden; margin-bottom: 10px;
@@ -1276,27 +1282,39 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .desc-more {
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 0; padding: 10px 12px; margin-bottom: 10px;
-  border: 1px solid var(--line); border-radius: 0;
-  background: rgba(255,250,244,.05); color: var(--cream);
+  border: none; border-radius: 0;
+  background: transparent; color: var(--cream);
   font-size: 13px; line-height: 1.6; text-align: center; cursor: pointer;
-  transition: border-color .15s, background .15s;
+  transition: color .15s;
 }
 .desc-more[hidden] { display: none; }
-.desc-more:hover { border-color: var(--beige); background: rgba(255,250,244,.09); }
+.desc-more:hover { color: var(--beige); }
 
 /* Страница товара: карточка → заказ → похожие → кнопки → helping-блоки */
 .pdp-main { padding: 10px; }
 .crumbs { margin-bottom: 10px; }
-.pdp-grid { grid-template-columns: minmax(300px, .75fr) minmax(0, 1.25fr); gap: 10px; }
+.pdp-grid { grid-template-columns: minmax(300px, .75fr) minmax(0, 1.25fr); gap: 10px; align-items: stretch; grid-template-areas:
+  "media info"
+  "actions actions"; }
+.pdp-media { grid-area: media; }
+.pdp-info { grid-area: info; display: flex; flex-direction: column; min-width: 0; }
+.pdp-info .desc-clamp { flex: 1 1 auto; }
+.pdp-info .desc-more { margin: auto 0 0; width: 100%; }
+.pdp-actions { grid-area: actions; display: grid; grid-template-columns: minmax(300px, .75fr) minmax(0, 1.25fr); gap: 10px; align-items: stretch; }
+.pdp-actions-left { display: flex; flex-direction: column; min-width: 0; }
+.pdp-actions-left .chart-box { flex: 1; display: flex; flex-direction: column; margin: 0; }
+.pdp-actions-left .chart-tile { flex: 1; display: flex; flex-direction: column; border: none; background: transparent; }
+.pdp-actions-left .chart-tile img { background: transparent; }
+.pdp-actions-left .chart-hint { background: transparent; border-top: none; padding: 8px 0; }
+.pdp-actions-right { display: flex; flex-direction: column; min-width: 0; }
+.pdp-actions-right #pdp-order { flex: 1; display: flex; }
+.pdp-actions-right #pdp-order .order { width: 100%; margin: 0; height: 100%; }
 .pdp-media, .pdp-info, .pdp-chart, #pdp-order { min-width: 0; }
-.pdp-chart, #pdp-order { align-self: stretch; }
-#pdp-order { display: flex; align-items: stretch; }
-#pdp-order .order { width: 100%; margin: 0; }
 .pdp-desc-nav { margin: 10px 0; }
 .pdp-desc-h { margin: 10px 0; }
 .desc-list { margin-bottom: 10px; }
 .pdp-related { margin-top: 10px; }
-.pdp-related .post-h2 { margin-bottom: 10px; }
+.pdp-related .post-h2 { margin: 0 0 10px; }
 .pdp-related-more { margin-top: 10px; }
 .pdp-cta { margin-top: 10px; }
 .pdp-help {
@@ -1315,7 +1333,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 
 /* Мини-окно: те же 10px по краям и между блоками */
 .modal-window { padding: 10px; }
-.vA-top { gap: 10px; }
+.vA-top { gap: 10px; align-items: stretch; }
+.vA-info { display: flex; flex-direction: column; min-width: 0; }
 .vA-price { margin-bottom: 10px; }
 .thumbs { gap: 10px; }
 .chart-view { padding: 10px; }
@@ -1323,16 +1342,17 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .vA-info .chart-box, .chart-box { margin-top: 10px; }
 .vA-bar { margin-top: 10px; padding-top: 10px; }
 .modal-rel { margin-top: 10px; }
-/* Мини-окно: размер / рост / цвет / пошив в ряд, индивидуальный пошив — отдельной строкой */
+/* Мини-окно */
 .vA-info .spec-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.vA-info .spec-strip > div { min-height: 58px; padding: 8px 6px; }
-.vA-info .spec-strip > div:nth-child(1) { order: 1; }
-.vA-info .spec-strip > div:nth-child(2) { order: 2; }
-.vA-info .spec-strip > div:nth-child(5) { order: 3; }
-.vA-info .spec-strip > div:nth-child(3) { order: 4; }
-.vA-info .spec-strip > div:nth-child(4) { order: 5; grid-column: 1 / -1; }
-.vA-info .desc-clamp { height: 170px; }
-.vA-info .desc-more { margin-bottom: 0; }
+.vA-info .spec-strip > div { min-height: auto; padding: 4px 6px; }
+.vA-info .spec-strip > div:last-child { min-height: 18px; padding: 2px 8px; flex-direction: row; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-align: center; }
+.vA-info .spec-strip > div:last-child span { white-space: nowrap; font-size: 9px; }
+.vA-info .spec-strip > div:last-child b { white-space: nowrap; font-size: 12px; }
+.vA-info .desc-clamp { height: 170px; flex: 1 1 auto; }
+.vA-photo-actions { display: flex; gap: 10px; align-items: stretch; margin: 10px 0; width: 100%; }
+.vA-photo-actions .chart-link { flex: 1 1 0; min-width: 0; width: 100%; justify-content: center; text-align: center; white-space: normal; font-size: 12px; line-height: 1.3; padding: 8px 10px; border: none; background: transparent; color: var(--cream); cursor: pointer; }
+.vA-photo-actions .chart-link:hover { color: var(--beige); }
+.vA-photo-actions .desc-more { margin: 0; flex: 1 1 0; min-width: 0; width: 100%; white-space: normal; font-size: 12px; line-height: 1.3; padding: 8px 10px; }
 
 /* Таблица размеров слева под фото: ширина фото, высота формы заказа */
 .pdp-chart { display: flex; }
@@ -1347,12 +1367,18 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .chart-link, .chart-hint, .desc-more { justify-content: center; text-align: center; }
 
 @media (max-width: 860px) {
-  .pdp-grid { grid-template-columns: 1fr; }
+  .pdp-grid { grid-template-columns: 1fr; grid-template-areas: none; }
+  .pdp-media, .pdp-info { grid-area: auto; }
 }
 
 @media (max-width: 760px) {
-  .pdp-info .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdp-info .spec-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pdp-info .spec-strip > div:last-child { grid-column: 1 / -1; }
   .pdp-help { grid-template-columns: 1fr; }
+  .pdp-actions { grid-template-columns: 1fr; }
+  .pdp-actions-left { order: 2; }
+  .pdp-actions-right { order: 1; }
+  .pdp-info .desc-more { margin: 10px 0 0; }
+  .pdp-actions-left .chart-box { margin: 0; }
   .desc-clamp { height: 170px; }
 }

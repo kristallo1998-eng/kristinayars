@@ -157,9 +157,9 @@ def spec_strip(color_names):
     cells = [
         ("Размеры", "38–58"),
         ("Рост", "152–190 см"),
+        ("Цвет", color_names or "уточним в сообщении"),
         ("Пошив", "2–3 дня"),
         ("Индивидуальный пошив", "+2 000 ₽"),
-        ("Цвет", color_names or "уточним в сообщении"),
     ]
     return (
         '<div class="spec-strip">'
@@ -758,7 +758,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=46">
+  <link rel="stylesheet" href="../css/style.css?v=82">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
@@ -808,13 +808,19 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="pdp-price">{money(p["price"])}</div>
         {spec_strip(color_names)}
         {desc_nav(p["desc"])}
-        <div class="desc-clamp" id="pdp-desc-clamp">{desc_html(p["desc"])}</div>
+        <div class="desc-clamp clamp-fill" id="pdp-desc-clamp">{desc_html(p["desc"])}</div>
         <button class="desc-more" type="button" id="pdp-desc-more"
                 aria-controls="pdp-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
       </div>
+    </div>
 
-      <div class="pdp-chart">{chart}</div>
-      <div id="pdp-order"></div>
+    <div class="pdp-actions">
+      <div class="pdp-actions-left">
+        {chart}
+      </div>
+      <div class="pdp-actions-right">
+        <div id="pdp-order"></div>
+      </div>
     </div>
 
     {related_block}
@@ -848,7 +854,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/cart.js?v=7"></script>
   <script src="../js/order.js?v=11"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=13"></script>
+  <script src="../js/product.js?v=14"></script>
   <script src="../js/ui.js?v=4"></script>
 </body>
 </html>
