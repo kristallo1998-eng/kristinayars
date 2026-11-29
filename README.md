@@ -39,6 +39,7 @@ python3 tools/build_pages.py      # страницы товаров + js/schema.
 python3 tools/build_blog.py       # блог, посадочные страницы, RSS
 python3 tools/build_seo.py        # категории, FAQ, 404, манифест, sitemap, robots.txt
 python3 tools/build_images.py     # пережать фото и собрать WebP
+python3 tools/build_vk_previews.py # превью 1200×630 для ссылок в ВК
 python3 tools/seo_check.py        # аудит: title, description, дубли, alt, разметка
 python3 tools/indexnow.py         # оповестить поисковики об изменениях (IndexNow)
 python3 tools/check_site.py       # проверка сайта снаружи (коды, ссылки, скорость)

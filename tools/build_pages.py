@@ -727,6 +727,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <meta property="og:image:width" content="{pw if img else 1200}">
   <meta property="og:image:height" content="{ph if img else 630}">
   <meta property="og:image:alt" content="{esc(p["name"])}">
+  <meta property="vk:image" content="{esc(site("images/vk/%s.jpg" % p["id"]))}">
   <meta property="product:price:amount" content="{p["price"]}">
   <meta property="product:price:currency" content="RUB">
 

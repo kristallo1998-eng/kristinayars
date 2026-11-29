@@ -409,6 +409,7 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="vk:image" content="{esc(site("images/vk/default.jpg"))}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)} — {esc(s["brand"])}">
   <meta name="twitter:description" content="{esc(meta_desc)}">

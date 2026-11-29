@@ -185,6 +185,7 @@ def category_page(cat, products):
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="vk:image" content="{esc(site("images/vk/default.jpg"))}">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
@@ -391,6 +392,7 @@ def faq_page():
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="vk:image" content="{esc(site("images/vk/default.jpg"))}">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
@@ -527,6 +529,7 @@ def not_found_page(products):
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="vk:image" content="{esc(site("images/vk/default.jpg"))}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
   <meta name="twitter:description" content="Страница не найдена. Вернитесь в каталог KRISTINAYARS или напишите нам.">

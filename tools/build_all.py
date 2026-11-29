@@ -111,6 +111,7 @@ def main():
         "build_gmc_feed.py",
         "build_yml_feed.py",
         "build_og.py",
+        "build_vk_previews.py",
         "build_blog.py",
         "build_seo.py",
         "build_offer.py",
