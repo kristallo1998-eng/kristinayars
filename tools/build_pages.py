@@ -800,7 +800,6 @@ def product_page(p, title=None, meta_desc=None, related=None):
           {counter}
         </div>
         {thumbs}
-        {chart}
       </div>
 
       <div class="pdp-info">
@@ -812,6 +811,8 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="desc-clamp" id="pdp-desc-clamp">{desc_html(p["desc"])}</div>
         <button class="desc-more" type="button" id="pdp-desc-more"
                 aria-controls="pdp-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
+
+        {chart}
 
         <div id="pdp-order"></div>
       </div>
@@ -848,7 +849,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/cart.js?v=7"></script>
   <script src="../js/order.js?v=11"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=12"></script>
+  <script src="../js/product.js?v=13"></script>
   <script src="../js/ui.js?v=4"></script>
 </body>
 </html>

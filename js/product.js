@@ -17,7 +17,7 @@
       clamp.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", String(open));
       btn.textContent = open ? "Свернуть" : "Читать полностью";
-      if (!open) sync();
+      if (!open) { clamp.scrollTop = 0; sync(); }
     };
     const sync = () => {
       if (clamp.classList.contains("open")) { btn.hidden = false; return; }
