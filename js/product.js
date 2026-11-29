@@ -7,6 +7,29 @@
   const p = JSON.parse(raw.textContent);
   ymGoal("product_view", productParams(p));
 
+  // «Читать полностью»: кнопка появляется только если описание обрезано
+  function initDescMore(btnId, clampId) {
+    const btn = document.getElementById(btnId);
+    const clamp = document.getElementById(clampId);
+    if (!btn || !clamp) return { open() {} };
+
+    const setOpen = (open) => {
+      clamp.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Свернуть" : "Читать полностью";
+      if (!open) sync();
+    };
+    const sync = () => {
+      if (clamp.classList.contains("open")) { btn.hidden = false; return; }
+      btn.hidden = clamp.scrollHeight <= clamp.clientHeight + 1;
+    };
+
+    btn.addEventListener("click", () => setOpen(!clamp.classList.contains("open")));
+    requestAnimationFrame(sync);
+    window.addEventListener("resize", sync, { passive: true });
+    return { open: () => { if (!btn.hidden) setOpen(true); } };
+  }
+
   /* ---------- галерея фото ---------- */
   const main = document.getElementById("pdp-main");
   if (main) {
@@ -90,6 +113,17 @@
     orderBox.innerHTML = orderBlockHtml(p, "pdp", false, "../");
     mountOrder(orderBox, p, "../");
   }
+
+  // Описание: якоря раскрывают полный текст и прокручивают к разделу
+  const descToggle = initDescMore("pdp-desc-more", "pdp-desc-clamp");
+  document.querySelectorAll(".pdp-desc-nav a").forEach(a => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      descToggle.open();
+      const t = document.querySelector(a.getAttribute("href"));
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
 
   // Таблица размеров
   const tile = document.querySelector(".chart-tile");

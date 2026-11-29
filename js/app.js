@@ -198,6 +198,43 @@ function descSections(desc) {
   return out;
 }
 
+/* Характеристики лентой под ценой — как и на странице товара */
+function specStrip(p) {
+  const color = (p.colors || []).map(c => COLORS[c]?.name).filter(Boolean).join(", ");
+  const cells = [
+    ["Размеры", "38–58"],
+    ["Рост", "152–190 см"],
+    ["Пошив", "2–3 дня"],
+    ["Индивидуальный пошив", "+2 000 ₽"],
+    ["Цвет", color || "уточним в сообщении"],
+  ];
+  return `<div class="spec-strip">${cells.map(([label, value]) =>
+    `<div><span>${label}</span><b>${value}</b></div>`).join("")}</div>`;
+}
+
+/* «Читать полностью»: кнопка появляется только если описание действительно обрезано */
+function initDescMore(btnId, clampId) {
+  const btn = document.getElementById(btnId);
+  const clamp = document.getElementById(clampId);
+  if (!btn || !clamp) return { open() {} };
+
+  const setOpen = (open) => {
+    clamp.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "Свернуть" : "Читать полностью";
+    if (!open) sync();
+  };
+  const sync = () => {
+    if (clamp.classList.contains("open")) { btn.hidden = false; return; }
+    btn.hidden = clamp.scrollHeight <= clamp.clientHeight + 1;
+  };
+
+  btn.addEventListener("click", () => setOpen(!clamp.classList.contains("open")));
+  requestAnimationFrame(sync);
+  window.addEventListener("resize", sync, { passive: true });
+  return { open: () => { if (!btn.hidden) setOpen(true); } };
+}
+
 /* Логотип Pinterest: красный круг с белой «P» */
 const PIN_LOGO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +  '<circle cx="12" cy="12" r="12" fill="#E60023"/>' +
   '<path fill="#fff" d="M9.3 19.9c.2-1 .4-2 .6-2.9l1.2-5.2H9.2c-.3 0-.5-.2-.4-.5l.6-2.7h1.7' +
@@ -290,15 +327,11 @@ function openModal(id) {
           <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>
           <div class="modal-name">${p.name}</div>
           <div class="vA-price">${fmtPrice(p.price)}</div>
+          ${specStrip(p)}
           ${descNav}
-          <div class="v-desc-2col">${descHtml}</div>
-          <div class="vA-specs">
-            <span>Размеры: 38–58</span>
-            <span>Рост: 152–190 см</span>
-            <span>Под заказ · 2–3 дня</span>
-            <span>Индивидуальный пошив: +2 000 ₽</span>
-            <span>Цвет: ${p.colors.map(c => COLORS[c]?.name).join(", ")}</span>
-          </div>
+          <div class="desc-clamp" id="m-desc-clamp">${descHtml}</div>
+          <button class="desc-more" type="button" id="m-desc-more"
+                  aria-controls="m-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
         </div>
       </div>
       <div class="vA-bar">
@@ -313,6 +346,8 @@ function openModal(id) {
       </div>
       ${relatedBlock(p)}
     </div>`;
+
+  const mDescToggle = initDescMore("m-desc-more", "m-desc-clamp");
 
   // галерея: клик по миниатюре, стрелки и свайп/драг меняют главное фото
   const main = $("modal-img").querySelector("img");
@@ -334,6 +369,7 @@ function openModal(id) {
   $("modal-body").querySelectorAll(".pdp-desc-nav a").forEach(a => {
     a.onclick = (e) => {
       e.preventDefault();
+      mDescToggle.open();
       const t = $("modal-body").querySelector(a.getAttribute("href"));
       if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
     };

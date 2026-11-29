@@ -1239,3 +1239,92 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .ky-lb-prev { left: 6px; }
   .ky-lb-next { right: 6px; }
 }
+
+/* ВАРИАНТ 2 — лента характеристик под ценой, описание фиксированной высоты.
+   Все новые отступы равны эталону сетки каталога — 10px. */
+.spec-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.spec-strip > div {
+  min-width: 0; min-height: 58px; padding: 10px;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 0;
+}
+.spec-strip span {
+  font-size: 11px; line-height: 1.25; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted);
+}
+.spec-strip b { font-size: 13px; line-height: 1.3; color: var(--cream); font-weight: 600; }
+
+.desc-clamp {
+  position: relative; height: 180px; overflow: hidden; margin-bottom: 10px;
+}
+.desc-clamp::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
+  background: linear-gradient(to bottom, transparent, var(--dark));
+  pointer-events: none;
+}
+.desc-clamp.open { height: auto; overflow: visible; }
+.desc-clamp.open::after { display: none; }
+.desc-clamp .desc-list { margin-bottom: 10px; }
+.desc-clamp .desc-list.desc-group + .desc-list.desc-group { margin-top: 10px; }
+.desc-more {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 34px; padding: 8px 14px; margin-bottom: 10px;
+  border: 1px solid var(--line); border-radius: 0;
+  background: rgba(255,250,244,.05); color: var(--beige);
+  font-size: 13px; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.desc-more[hidden] { display: none; }
+.desc-more:hover { border-color: var(--beige); background: rgba(255,250,244,.09); }
+
+/* Страница товара: карточка → заказ → похожие → кнопки → helping-блоки */
+.pdp-main { padding: 10px; }
+.crumbs { margin-bottom: 10px; }
+.pdp-grid { gap: 10px; }
+.pdp-desc-nav { margin: 10px 0; }
+.pdp-desc-h { margin: 10px 0; }
+.desc-list { margin-bottom: 10px; }
+.pdp-related { margin-top: 10px; }
+.pdp-related .post-h2 { margin-bottom: 10px; }
+.pdp-related-more { margin-top: 10px; }
+.pdp-cta { margin-top: 10px; }
+.pdp-help {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 10px; align-items: start;
+}
+.pdp-help > * {
+  min-width: 0; padding: 10px;
+  background: var(--card); border: 1px solid var(--line);
+}
+.pdp-help .post-h2 { margin: 0 0 10px; font-size: 18px; }
+.pdp-help .pdp-faq { margin: 0; }
+.pdp-help .pdp-faq .post-h2 { margin: 0 0 10px; }
+.pdp-help .post-list { margin: 0; }
+.pdp-help .pdp-faq-list li { padding: 8px 0; }
+
+/* Мини-окно: те же 10px по краям и между блоками */
+.modal-window { padding: 10px; }
+.vA-top { gap: 10px; }
+.vA-price { margin-bottom: 10px; }
+.thumbs { gap: 10px; }
+.chart-view { padding: 10px; }
+.chart-window { padding: 10px; }
+.vA-info .chart-box, .chart-box { margin-top: 10px; }
+.vA-bar { margin-top: 10px; padding-top: 10px; }
+.modal-rel { margin-top: 10px; }
+.vA-info .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vA-info .spec-strip > div:last-child { grid-column: 1 / -1; }
+.vA-info .desc-clamp { height: 170px; }
+.vA-info .desc-more { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  .pdp-info .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdp-info .spec-strip > div:last-child { grid-column: 1 / -1; }
+  .pdp-help { grid-template-columns: 1fr; }
+  .desc-clamp { height: 170px; }
+}

@@ -152,6 +152,25 @@ def desc_nav(desc):
     return '<div class="pdp-desc-nav">' + "".join(links) + "</div>"
 
 
+def spec_strip(color_names):
+    """Характеристики лентой под ценой — всегда в одном и том же месте."""
+    cells = [
+        ("Размеры", "38–58"),
+        ("Рост", "152–190 см"),
+        ("Пошив", "2–3 дня"),
+        ("Индивидуальный пошив", "+2 000 ₽"),
+        ("Цвет", color_names or "уточним в сообщении"),
+    ]
+    return (
+        '<div class="spec-strip">'
+        + "".join(
+            f"<div><span>{esc(label)}</span><b>{esc(value)}</b></div>"
+            for label, value in cells
+        )
+        + "</div>"
+    )
+
+
 def schema_desc(p):
     """Описание для JSON-LD: пункты описания, а не служебный подзаголовок."""
     parts = []
@@ -788,32 +807,30 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="pdp-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
         <h1 class="pdp-name">{esc(p["name"])}</h1>
         <div class="pdp-price">{money(p["price"])}</div>
+        {spec_strip(color_names)}
         {desc_nav(p["desc"])}
-        {desc_html(p["desc"])}
-        <div class="modal-specs">
-          <div>Размеры: 38–58 · Рост: 152–190 см</div>
-          <div>Под заказ · изготовление: 2–3 дня</div>
-          <div>Индивидуальный пошив: +2 000 ₽</div>
-          {f"<div>Цвет: {esc(color_names)}</div>" if color_names else ""}
-        </div>
-
-        {faq_block}
+        <div class="desc-clamp" id="pdp-desc-clamp">{desc_html(p["desc"])}</div>
+        <button class="desc-more" type="button" id="pdp-desc-more"
+                aria-controls="pdp-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
 
         <div id="pdp-order"></div>
-
-        {cta_block(p, page_url)}
       </div>
     </div>
 
     {related_block}
 
-    <section class="pdp-guides">
-      <h2 class="post-h2">Как выбрать и носить</h2>
-      <ul class="post-list">
-        <li><a href="../sizes">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li>
-        <li><a href="../blog/uhod-za-futerom">Уход за одеждой из футера: стирка и сушка →</a></li>
+    {cta_block(p, page_url)}
+
+    <section class="pdp-help">
+      <div class="pdp-guides">
+        <h2 class="post-h2">Как выбрать и носить</h2>
+        <ul class="post-list">
+          <li><a href="../sizes">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li>
+          <li><a href="../blog/uhod-za-futerom">Уход за одеждой из футера: стирка и сушка →</a></li>
 {guide_links}
-      </ul>
+        </ul>
+      </div>
+      {faq_block}
     </section>
   </main>
 
@@ -831,7 +848,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <script src="../js/cart.js?v=7"></script>
   <script src="../js/order.js?v=11"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=11"></script>
+  <script src="../js/product.js?v=12"></script>
   <script src="../js/ui.js?v=4"></script>
 </body>
 </html>
