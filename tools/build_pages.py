@@ -811,11 +811,10 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="desc-clamp" id="pdp-desc-clamp">{desc_html(p["desc"])}</div>
         <button class="desc-more" type="button" id="pdp-desc-more"
                 aria-controls="pdp-desc-clamp" aria-expanded="false" hidden>Читать полностью</button>
-
-        {chart}
-
-        <div id="pdp-order"></div>
       </div>
+
+      <div class="pdp-chart">{chart}</div>
+      <div id="pdp-order"></div>
     </div>
 
     {related_block}
