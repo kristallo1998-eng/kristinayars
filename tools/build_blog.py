@@ -309,7 +309,7 @@ def article_page(a, all_articles=None, products=None):
   <meta property="og:image" content="{esc(site(a.get("image", "images/og.jpg")))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="vk:image" content="{esc(site("images/vk/blog/%s.jpg" % a["slug"]))}">
+  <meta property="vk:image" content="{esc(site("images/vk/blog/%s.jpg?v=2" % a["slug"]))}">
   <meta property="article:published_time" content="{a["date"]}">
   <meta property="article:section" content="{esc(tags)}">
 
@@ -412,7 +412,7 @@ def blog_index(articles):
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="vk:image" content="{esc(site("images/vk/default.jpg"))}">
+  <meta property="vk:image" content="{esc(site("images/vk/default.jpg?v=2"))}">
 
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../images/favicon.ico" sizes="any">
@@ -558,7 +558,7 @@ def landing_page(cfg, slug, extra_schema=None):
   <meta property="og:image" content="{esc(site("images/og.jpg"))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="vk:image" content="{esc(site("images/vk/default.jpg"))}">
+  <meta property="vk:image" content="{esc(site("images/vk/default.jpg?v=2"))}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
