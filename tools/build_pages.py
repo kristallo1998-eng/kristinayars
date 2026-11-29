@@ -193,9 +193,46 @@ def material_of(p):
     return None
 
 
+def product_intro(p):
+    """Уникальное вступление к товару: название, ткань, цвет, размеры.
+
+    Даёт каждой карточке собственный текст по ключевым запросам
+    («модель», «ткань», «цвет», «пошив по меркам»), а не только описание из VK.
+    """
+    material = material_of(p)
+    color_names = ", ".join(
+        COLORS[c]["name"].lower() for c in p["colors"] if c in COLORS
+    )
+    text = f"Модель «{p['name']}» — {CATS[p['cat']].lower()} {BRAND_NAME}"
+    if material:
+        text += f" из ткани {material.lower()}"
+    if color_names:
+        text += f". Цвет: {color_names}"
+    return (
+        text
+        + ". Размерный ряд 38–58, рост 152–190 см; индивидуальный пошив "
+        + "по вашим меркам — +2 000 ₽."
+    )
+
+
 def product_faq(p):
-    """Ответы на вопросы, общие для всех карточек каталога."""
+    """Ответы на вопросы: первый — по ткани конкретной модели, остальные общие."""
+    material = material_of(p)
+    short = p["name"].split(" — ")[0]
+    about_material = {
+        "q": f"Из чего сшита модель «{short}»?",
+        "a": (
+            f"Основная ткань — {material}. Полный состав и детали кроя приведены "
+            "в описании выше. Если нужен аналог в другом цвете или размере — напишите нам."
+        )
+        if material
+        else (
+            "Состав ткани и детали кроя приведены в описании выше. "
+            "Если нужен аналог в другом цвете или размере — напишите нам."
+        ),
+    }
     return [
+        about_material,
         {
             "q": "Как выбрать размер?",
             "a": "Ориентируйтесь на обхваты груди, талии и бёдер и на рост модели, указанный в карточке. Размерный ряд — 38–58, рост — 152–190 см.",
@@ -828,6 +865,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
 
     <section class="pdp-help">
       <div class="pdp-guides">
+        <p class="about-text">{esc(product_intro(p))}</p>
         <h2 class="post-h2">Как выбрать и носить</h2>
         <ul class="post-list">
           <li><a href="../sizes">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li>

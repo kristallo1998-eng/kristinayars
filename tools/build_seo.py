@@ -77,22 +77,84 @@ CAT_SHORT = {
     "classic": "Классика",
 }
 
+# Ключевые фразы под запросы: одна категория = один кластер.
+# intro используется и в description (≤160 символов), и в первом абзаце страницы.
+CAT_SEO = {
+    "suits": (
+        "Спортивные костюмы KRISTINAYARS в Санкт-Петербурге: футер-пенье, "
+        "трёхниточка, укороченные свитшоты. Размеры 38–58, рост 152–190 см, пошив по меркам.",
+        [
+            ("kak-vybrat-razmer-kostyuma", "как выбрать размер костюма"),
+            ("skolko-stoit-sportivnyy-kostyum", "сколько стоит костюм на заказ"),
+        ],
+    ),
+    "hoodies": (
+        "Худи и свитшоты KRISTINAYARS в Санкт-Петербурге: оверсайз из футера-пенье, "
+        "укороченные модели. Размеры 38–58, рост 152–190 см, пошив по меркам.",
+        [
+            ("hudi-ili-svitshot", "худи или свитшот"),
+            ("svitshot-oversayz", "свитшот оверсайз"),
+        ],
+    ),
+    "pants": (
+        "Спортивные штаны KRISTINAYARS в Санкт-Петербурге: джоггеры и штаны палаццо "
+        "из футера. Размеры 38–58, рост 152–190 см, пошив по меркам.",
+        [
+            ("shtany-palatso", "штаны палаццо: крой и длина"),
+            ("kak-vybrat-razmer", "как выбрать размер по меркам"),
+        ],
+    ),
+    "outer": (
+        "Верхняя одежда KRISTINAYARS в Санкт-Петербурге: пальто, куртки из шерпы "
+        "и кожи. Размеры 38–58, рост 152–190 см, пошив по меркам.",
+        [
+            ("uhod-za-kozhanoy-kurtkoy", "уход за кожаной курткой"),
+            ("osenniy-garderob", "осенний гардероб"),
+        ],
+    ),
+    "classic": (
+        "Классика KRISTINAYARS в Санкт-Петербурге: жакеты, брючные костюмы, юбки "
+        "и брюки из шерсти. Размеры 38–58, пошив по меркам.",
+        [
+            ("kostyum-v-ofis", "костюм в офис"),
+            ("zhaket-na-zakaz", "жакет на заказ"),
+        ],
+    ),
+    "tees": (
+        "Футболки KRISTINAYARS в Санкт-Петербурге: хлопок 95%, прямой крой, "
+        "размеры 38–58 и рост 152–190 см. Пошив по меркам.",
+        [
+            ("kak-vybrat-razmer", "как выбрать размер"),
+            ("poshiv-po-merkam", "пошив по меркам"),
+        ],
+    ),
+    "acc": (
+        "Аксессуары KRISTINAYARS в Санкт-Петербурге: галстуки-бабочки ручной работы. "
+        "Самовывоз в Парголово или доставка по России.",
+        [
+            ("poshiv-po-merkam", "индивидуальный пошив"),
+            ("kostyum-v-ofis", "аксессуары к костюму"),
+        ],
+    ),
+}
+
 
 def category_page(cat, products):
     title_label, lead = CAT_TEXT.get(cat, (CATS[cat], ""))
+    intro, guides = CAT_SEO.get(cat, (CAT_TEXT.get(cat, (CATS[cat], ""))[0], []))
     prices = [p["price"] for p in products] or [0]
     short = CAT_SHORT.get(cat, title_label)
     title = f"{short} — купить в Санкт-Петербурге | {BRAND_NAME}"
-    desc = (
-        f"{title_label} от {BRAND_NAME}: {len(products)} моделей, цены от "
-        f"{money(min(prices))}. {lead}. Размерный ряд 38–58, рост 152–190 см."
-    )
+    desc = intro
     if len(desc) > 160:
         cut = desc[:160]
         if " " in cut:
             cut = cut[: cut.rfind(" ")]
         desc = cut.rstrip(" ,.;—-–")
     url = site(f"category/{cat}")
+    guide_links = " · ".join(
+        f'<a href="../blog/{slug}">{esc(label)} →</a>' for slug, label in guides
+    )
 
     cards = []
     for p in products:
@@ -223,11 +285,12 @@ def category_page(cat, products):
       <span class="crumbs-now">{esc(title_label)}</span>
     </nav>
 
-    <h1 class="pdp-name">{esc(title_label)}</h1>
-    <p class="about-text">{esc(lead.capitalize())}. {plural(len(products), "модель", "модели", "моделей")}
-      в каталоге, цены от {money(min(prices))}. Размерный ряд 38–58, рост 152–190 см.</p>
+    <h1 class="pdp-name">{esc(title_label)} — купить в Санкт-Петербурге</h1>
+    <p class="about-text">{esc(intro)} {plural(len(products), "модель", "модели", "моделей")}
+      в каталоге, цены от {money(min(prices))}. {esc(lead.capitalize())}.</p>
     <p class="note">Индивидуальный пошив по вашим меркам — +2 000 ₽. Изготовление 2–3 дня,
       доставка СДЭК, Почта России или Яндекс Доставка, самовывоз в Парголово.</p>
+    <p class="note">Полезное: {guide_links}</p>
 
     <div class="grid seo-grid">{"".join(cards)}</div>
 
