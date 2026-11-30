@@ -94,6 +94,9 @@ except Exception:
     fi
 done
 
+echo "→ Очистка кеша Cloudflare"
+python3 "$ROOT/tools/cf_purge.py" || true
+
 echo "→ IndexNow"
 python3 "$ROOT/tools/indexnow.py" || true
 
