@@ -316,7 +316,7 @@ def category_page(cat, products):
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=7"></script>
-  <script src="../js/analytics.js?v=6"></script>
+  <script src="../js/analytics.js?v=7"></script>
   <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
@@ -514,7 +514,7 @@ def faq_page():
   </footer>
 
   <script src="js/brand.js?v=2"></script>
-  <script src="js/analytics.js?v=6"></script>
+  <script src="js/analytics.js?v=7"></script>
   <script src="js/ui.js?v=4"></script>
   <script src="js/nav.js?v=1"></script>
 </body>
@@ -664,7 +664,7 @@ def not_found_page(products):
     </p>
   </footer>
 
-  <script src="/js/analytics.js?v=6"></script>
+  <script src="/js/analytics.js?v=7"></script>
   <script src="/js/ui.js?v=4"></script>
   <script src="/js/nav.js?v=1"></script>
 </body>

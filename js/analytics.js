@@ -54,21 +54,12 @@ function startAnalytics() {
   (document.head || document.documentElement).appendChild(y);
 }
 
-function scheduleAnalytics() {
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(startAnalytics, { timeout: 6000 });
-  } else {
-    window.setTimeout(startAnalytics, 6000);
-  }
-}
-
-if (document.readyState === 'complete') scheduleAnalytics();
-else window.addEventListener('load', scheduleAnalytics, { once: true });
-
-// Первое действие пользователя — аналитика нужна сразу
+// Загружаем аналитику по первому действию пользователя (не мешает LCP/TBT),
+// с длинным запасным таймером для пассивных просмотров.
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evt) {
   window.addEventListener(evt, startAnalytics, { once: true, passive: true });
 });
+window.setTimeout(startAnalytics, 15000);
 
 // Цели: событие уходит в Метрику и в GA4 с одинаковыми параметрами.
 // Параметры (товар, категория, цена, фильтр и т.д.) нужны, чтобы видеть
