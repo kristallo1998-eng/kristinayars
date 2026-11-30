@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build_data import CATS, COLORS, ROOT, build_products, load_items  # noqa: E402
+from build_data import CATS, COLORS, ROOT, build_products, image_size, load_items  # noqa: E402
 
 BULLET = "•"
 
@@ -159,10 +159,12 @@ def category_page(cat, products):
     cards = []
     for p in products:
         photo = p["photos"][0] if p["photos"] else ""
+        thumb = photo.replace(".jpg", "_t.jpg") if photo else ""
+        w, h = image_size(thumb) if photo else (400, 480)
         ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
         img = (
-            f'<picture><source srcset="../{photo.replace(".jpg", ".webp")}" type="image/webp">'
-            + f'<img src="../{photo}" alt="{esc(p["name"])} — {esc(title_label)}" loading="lazy" decoding="async"></picture>'
+            f'<picture><source srcset="../{photo.replace(".jpg", "_t.webp")}" type="image/webp">'
+            + f'<img src="../{thumb}" alt="{esc(p["name"])} — {esc(title_label)}" width="{w}" height="{h}" loading="lazy" decoding="async"></picture>'
             if photo
             else ""
         )
@@ -314,7 +316,7 @@ def category_page(cat, products):
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=7"></script>
-  <script src="../js/analytics.js?v=4"></script>
+  <script src="../js/analytics.js?v=6"></script>
   <script src="../js/ui.js?v=4"></script>
   <script src="../js/nav.js?v=1"></script>
 </body>
@@ -512,7 +514,7 @@ def faq_page():
   </footer>
 
   <script src="js/brand.js?v=2"></script>
-  <script src="js/analytics.js?v=4"></script>
+  <script src="js/analytics.js?v=6"></script>
   <script src="js/ui.js?v=4"></script>
   <script src="js/nav.js?v=1"></script>
 </body>
@@ -540,10 +542,12 @@ def not_found_page(products):
     prod_cards = ""
     for p in top:
         photo = p["photos"][0] if p["photos"] else ""
+        thumb = photo.replace(".jpg", "_t.jpg") if photo else ""
+        w, h = image_size(thumb) if photo else (400, 480)
         ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
         img = (
-            f'<picture><source srcset="/{photo.replace(".jpg", ".webp")}" type="image/webp">'
-            + f'<img src="/{photo}" alt="{esc(p["name"])}" loading="lazy" decoding="async"></picture>'
+            f'<picture><source srcset="/{photo.replace(".jpg", "_t.webp")}" type="image/webp">'
+            + f'<img src="/{thumb}" alt="{esc(p["name"])}" width="{w}" height="{h}" loading="lazy" decoding="async"></picture>'
             if photo
             else ""
         )
@@ -660,7 +664,7 @@ def not_found_page(products):
     </p>
   </footer>
 
-  <script src="/js/analytics.js?v=4"></script>
+  <script src="/js/analytics.js?v=6"></script>
   <script src="/js/ui.js?v=4"></script>
   <script src="/js/nav.js?v=1"></script>
 </body>

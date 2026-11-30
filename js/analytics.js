@@ -1,5 +1,10 @@
 // KRISTINAYARS — аналитика: Яндекс.Метрика (114216743) и Google Analytics 4
 // (G-L5W9HV5979). Подключается на всех страницах: вебвизор, карта кликов, цели.
+//
+// Важно: сами скрипты (GTM и tag.js) загружаются не сразу, а после первого
+// кадра/простоя или первого действия пользователя — они не тормозят
+// отрисовку и LCP. Очереди (dataLayer и ym.a) работают с первой секунды,
+// поэтому цели, отправленные до загрузки, не теряются.
 
 // --- Google Tag Manager (GTM-5H4ZL74C) --------------------------------------
 // Контейнер GTM уже содержит GA4 G-L5W9HV5979 и расширенные события,
@@ -8,34 +13,61 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  var first = document.getElementsByTagName('script')[0];
-  var s = document.createElement('script');
-  s.async = 1;
-  s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5H4ZL74C';
-  if (first && first.parentNode) first.parentNode.insertBefore(s, first);
-  else document.head.appendChild(s);
 })();
 
-// --- Яндекс.Метрика ---------------------------------------------------------
-(function (m, e, t, r, i, k, a) {
-  m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) };
+// --- Яндекс.Метрика: очередь + параметры счётчика ---------------------------
+(function (m, i) {
+  m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
   m[i].l = 1 * new Date();
-  for (var j = 0; j < document.scripts.length; j++) {
-    if (document.scripts[j].src === r) { return; }
-  }
-  k = e.createElement(t), a = e.getElementsByTagName(t)[0],
-    k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
-})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=114216743', 'ym');
+  m[i](114216743, 'init', {
+    ssr: true,
+    webvisor: true,
+    clickmap: true,
+    ecommerce: "dataLayer",
+    referrer: document.referrer,
+    url: location.href,
+    accurateTrackBounce: true,
+    trackLinks: true
+  });
+})(window, 'ym');
 
-ym(114216743, 'init', {
-  ssr: true,
-  webvisor: true,
-  clickmap: true,
-  ecommerce: "dataLayer",
-  referrer: document.referrer,
-  url: location.href,
-  accurateTrackBounce: true,
-  trackLinks: true
+// --- Отложенная загрузка самих счётчиков ------------------------------------
+var analyticsStarted = false;
+
+function startAnalytics() {
+  if (analyticsStarted) return;
+  analyticsStarted = true;
+
+  // GTM: стандартный старт контейнера
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  var first = document.getElementsByTagName('script')[0];
+  var g = document.createElement('script');
+  g.async = 1;
+  g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5H4ZL74C';
+  if (first && first.parentNode) first.parentNode.insertBefore(g, first);
+  else (document.head || document.documentElement).appendChild(g);
+
+  // Метрика: tag.js подхватит очередь ym.a вместе с init
+  var y = document.createElement('script');
+  y.async = 1;
+  y.src = 'https://mc.yandex.ru/metrika/tag.js?id=114216743';
+  (document.head || document.documentElement).appendChild(y);
+}
+
+function scheduleAnalytics() {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(startAnalytics, { timeout: 6000 });
+  } else {
+    window.setTimeout(startAnalytics, 6000);
+  }
+}
+
+if (document.readyState === 'complete') scheduleAnalytics();
+else window.addEventListener('load', scheduleAnalytics, { once: true });
+
+// Первое действие пользователя — аналитика нужна сразу
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evt) {
+  window.addEventListener(evt, startAnalytics, { once: true, passive: true });
 });
 
 // Цели: событие уходит в Метрику и в GA4 с одинаковыми параметрами.

@@ -90,8 +90,8 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
     max-height: none;
     padding: 0;
     background-image: image-set(
-      url("../images/cover-mobile.webp?v=2") type("image/webp"),
-      url("../images/cover-mobile.jpg?v=2") type("image/jpeg")
+      url("../images/cover-mobile.webp?v=3") type("image/webp"),
+      url("../images/cover-mobile.jpg?v=3") type("image/jpeg")
     );
     background-position: center top;
     background-size: contain;

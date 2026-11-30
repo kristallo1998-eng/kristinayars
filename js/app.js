@@ -50,6 +50,14 @@ const productUrl = p => `product/${p.id}`;
 
 // Современным браузерам — WebP, остальным — JPEG
 const webp = src => src.replace(/\.jpg(\?|$)/, ".webp$1");
+const srcsetFor = src => {
+  const m = (src || "").match(/^(.*)\.jpg(\?.*)?$/i);
+  if (!m) return webp(src);
+  const base = m[1], q = m[2] || "";
+  return [640,960,1280].map(w => `${base}_${w}.webp${q} ${w}w`).concat([`${base}.webp${q} 2000w`]).join(", ");
+};
+const thumbWebp = src => (src||"").replace(/\.jpg(\?.*)?$/i, "_t.webp$1");
+const thumbJpg = src => (src||"").replace(/\.jpg(\?.*)?$/i, "_t.jpg$1");
 
 // Уменьшенная копия для плитки каталога (создаётся tools/build_thumbs.py)
 const thumb = src => src.replace(/\.jpg(\?|$)/, "_t.jpg$1");
@@ -57,7 +65,9 @@ const thumb = src => src.replace(/\.jpg(\?|$)/, "_t.jpg$1");
 // Меняем фото в галерее: обновляем и <source>, и <img>
 function setPhoto(img, src) {
   const source = img.closest("picture")?.querySelector("source");
-  if (source) source.srcset = webp(src);
+  if (source) source.srcset = srcsetFor(src);
+  img.removeAttribute("srcset");
+  img.removeAttribute("sizes");
   img.src = src;
 }
 
@@ -306,14 +316,14 @@ function openModal(id) {
           <div class="modal-img" id="modal-img" data-ph="${COLORS[p.colors[0]]?.hex || "#ddd"}">
             <span class="ph-label">KRISTINAYARS</span>
             <picture>
-              <source srcset="${webp(photos[0] || "")}" type="image/webp">
-              <img src="${photos[0] || ""}" alt="${p.name}" decoding="async">
+              <source srcset="${srcsetFor(photos[0] || "")}" sizes="(max-width: 900px) 100vw, 534px" type="image/webp">
+              <img src="${photos[0] || ""}" alt="${p.name}" sizes="(max-width: 900px) 100vw, 534px" fetchpriority="high" decoding="async">
             </picture>
             ${mNav}
           </div>
           ${photos.length > 1 ? `<div class="thumbs">${photos.map((src, i) =>
-              `<picture><source srcset="${webp(src)}" type="image/webp">
-                <img src="${src}" alt="${p.name} — фото ${i + 1}" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
+              `<picture><source srcset="${thumbWebp(src)}" type="image/webp">
+                <img src="${thumbJpg(src)}" alt="${p.name} — фото ${i + 1}" loading="lazy" decoding="async" class="${i === 0 ? "active" : ""}" data-src="${src}"></picture>`).join("")}</div>` : ""}
         </div>
         <div class="vA-info">
           <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>

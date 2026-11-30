@@ -47,11 +47,24 @@
       : [main.getAttribute("src")];
     let idx = 0;
 
+    // адаптивный srcset для WebP: 640/960/1280 + оригинал
+    const srcsetFor = (src) => {
+      const m = src.match(/^(.*)\.jpg(\?.*)?$/i);
+      if (!m) return "";
+      const base = m[1], q = m[2] || "";
+      const list = [640, 960, 1280].map(w => `${base}_${w}.webp${q} ${w}w`);
+      list.push(`${base}.webp${q} 2000w`);
+      return list.join(", ");
+    };
+
     const show = (n) => {
       idx = (n + photos.length) % photos.length;
       const src = photos[idx];
+      // сбрасываем srcset у <img>, иначе браузер оставит вариант прошлого фото
+      main.removeAttribute("srcset");
+      main.removeAttribute("sizes");
       // меняем и <source> (WebP), и <img> — иначе браузер оставит первое фото
-      if (source) source.srcset = src.replace(/\.jpg(\?|$)/i, ".webp$1");
+      if (source) source.srcset = srcsetFor(src) || src.replace(/\.jpg(\?|$)/i, ".webp$1");
       main.src = src;
       thumbs.forEach((t, k) => t.classList.toggle("active", k === idx));
       if (counter) counter.textContent = `${idx + 1}/${photos.length}`;

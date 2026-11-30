@@ -549,16 +549,43 @@ def product_meta(products):
     return titles, descs
 
 
+IMG_SIZES = "(max-width: 900px) 100vw, 534px"
+
+
+def webp_srcset(img, prefix="../"):
+    """srcset из готовых WebP-вариантов (640/960/1280) + оригинал.
+
+    Меньший файл браузер берёт только тогда, когда он физически нужен
+    экрану; на Retina выбирается оригинал 2000 px — качество не падает.
+    """
+    path, sep, query = img.partition("?")
+    query = (sep + query) if sep else ""
+    stem = path[:-4] if path.lower().endswith(".jpg") else path
+    items = []
+    for w in (640, 960, 1280):
+        rel = f"{stem}_{w}.webp"
+        if (ROOT / rel).exists():
+            items.append(f"{prefix}{rel}{query} {w}w")
+    items.append(f"{prefix}{stem}.webp{query} {image_size(path)[0]}w")
+    return ", ".join(items)
+
+
+def thumb_img(photo):
+    """Миниатюра 400 px для карточек в сетке (не полноразмерное фото)."""
+    return photo.replace(".jpg", "_t.jpg")
+
+
 def related_cards(related):
     """Карточки похожих товаров (та же категория) для страницы товара."""
     cards = []
     for p in related:
         photo = p["photos"][0] if p["photos"] else ""
-        w, h = image_size(photo) if photo else (533, 640)
+        thumb = thumb_img(photo) if photo else ""
+        w, h = image_size(thumb) if photo else (400, 480)
         ph = COLORS.get(p["colors"][0], {}).get("hex", "#565448")
         img = (
-            f'<picture><source srcset="../{photo.replace(".jpg", ".webp")}" type="image/webp">'
-            + f'<img src="../{photo}" alt="{esc(p["name"])}" width="{w}" height="{h}" '
+            f'<picture><source srcset="../{photo.replace(".jpg", "_t.webp")}" type="image/webp">'
+            + f'<img src="../{thumb}" alt="{esc(p["name"])}" width="{w}" height="{h}" '
             'loading="lazy" decoding="async"></picture>'
             if photo
             else ""
@@ -693,9 +720,10 @@ def product_page(p, title=None, meta_desc=None, related=None):
         thumbs = (
             '<div class="thumbs">'
             + "".join(
-                f'<picture><source srcset="../{src.replace(".jpg", ".webp")}" type="image/webp">'
-                f'<img src="../{src}" alt="{esc(p["name"])} — фото {i + 1}" '
+                f'<picture><source srcset="../{src.replace(".jpg", "_t.webp")}" type="image/webp">'
+                f'<img src="../{src.replace(".jpg", "_t.jpg")}" alt="{esc(p["name"])} — фото {i + 1}" '
                 f'width="{image_size(src)[0]}" height="{image_size(src)[1]}" '
+                f'loading="lazy" decoding="async" '
                 f'data-src="../{src}" class="{"active" if i == 0 else ""}"></picture>'
                 for i, src in enumerate(photos)
             )
@@ -712,10 +740,14 @@ def product_page(p, title=None, meta_desc=None, related=None):
 
     chart = ""
     if p["chart"]:
+        ch = p["chart"][0]
+        cw, chh = image_size(ch)
         chart = f"""
         <div class="chart-box">
-          <button class="chart-tile" type="button" data-chart="../{p["chart"][0]}">
-            <img src="../{p["chart"][0]}" alt="Таблица размеров">
+          <button class="chart-tile" type="button" data-chart="../{ch}">
+            <picture><source srcset="../{ch.replace(".jpg", ".webp")}" type="image/webp">
+            <img src="../{ch}" alt="Таблица размеров" width="{cw}" height="{chh}"
+                 loading="lazy" decoding="async"></picture>
             <span class="chart-hint">Таблица размеров — открыть полностью</span>
           </button>
         </div>"""
@@ -795,7 +827,9 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="stylesheet" href="../css/style.css?v=82">
-  <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}"
+        imagesrcset="{webp_srcset(img)}" imagesizes="{IMG_SIZES}"
+        type="image/webp" fetchpriority="high">
   <script type="application/ld+json">{product_jsonld(p, page_url)}</script>
 </head>
 <body class="pdp">
@@ -829,8 +863,9 @@ def product_page(p, title=None, meta_desc=None, related=None):
       <div class="pdp-media">
         <div class="pdp-img" id="pdp-img">
           <picture>
-            <source srcset="../{img.replace(".jpg", ".webp")}" type="image/webp">
-            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" width="{pw}" height="{ph}" decoding="async">
+            <source srcset="{webp_srcset(img)}" sizes="{IMG_SIZES}" type="image/webp">
+            <img id="pdp-main" src="../{img}" alt="{esc(p["name"])}" width="{pw}" height="{ph}"
+                 sizes="{IMG_SIZES}" fetchpriority="high" decoding="async">
           </picture>
           {nav}
           {counter}
@@ -886,12 +921,12 @@ def product_page(p, title=None, meta_desc=None, related=None):
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
   <script src="../js/brand.js?v=2"></script>
-  <script src="../js/analytics.js?v=4"></script>
+  <script src="../js/analytics.js?v=6"></script>
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=7"></script>
   <script src="../js/order.js?v=11"></script>
   <script src="../js/chart.js?v=1"></script>
-  <script src="../js/product.js?v=14"></script>
+  <script src="../js/product.js?v=15"></script>
   <script src="../js/ui.js?v=4"></script>
 </body>
 </html>
