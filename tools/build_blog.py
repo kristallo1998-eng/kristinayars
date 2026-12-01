@@ -49,6 +49,8 @@ RSS_COVERS = {
     "kak-stirat-hudi-iz-futera": 14473323,
     "kostyum-po-rostu": 14473619,
     "hudi-ili-svitshot": 14472840,
+    "futer-ili-hlopok": 14471749,
+    "s-chem-nosit-hudi": 14472765,
 }
 NAV = """
     <nav class="nav-links">
