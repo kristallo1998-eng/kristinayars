@@ -16,9 +16,11 @@ import html
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
+
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -622,8 +624,9 @@ def landing_page(cfg, slug, extra_schema=None):
 
 
 def rss(articles, products):
-    """Лента для Дзена: корректные даты, полный текст и обложка."""
-    now_dt = datetime.now(timezone.utc)
+    """Лента для Дзена: CDATA, служебные category, картинка ≥700 px."""
+    tz = timezone(timedelta(hours=3))
+    now_dt = datetime.now(tz)
     now = format_datetime(now_dt)
     products_by_id = {p["id"]: p for p in products}
 
@@ -634,13 +637,33 @@ def rss(articles, products):
             href = href[3:]
         return site(href)
 
+    def cover_for(a):
+        """Дзен принимает картинки от 700 px по ширине."""
+        product = products_by_id.get(RSS_COVERS.get(a["slug"]))
+        candidates = []
+        if product and product.get("photos"):
+            candidates.extend(product["photos"])
+        candidates.append(a.get("image", "images/og.jpg"))
+        candidates.append("images/og.jpg")
+        for image in candidates:
+            path = ROOT / image
+            if not path.exists():
+                continue
+            try:
+                with Image.open(path) as im:
+                    if im.width >= 700:
+                        return image, path.stat().st_size
+            except OSError:
+                continue
+        return None, 0
+
     items = []
     for a in articles:
         url = site(f"blog/{a['slug']}")
-        pub_dt = datetime.strptime(a["date"], "%Y-%m-%d").replace(
-            hour=12, tzinfo=timezone.utc
-        )
+        pub_dt = datetime.strptime(a["date"], "%Y-%m-%d").replace(hour=12, tzinfo=tz)
         pub = format_datetime(min(pub_dt, now_dt))
+        # Дзен понимает только набор тегов из справки: убираем классы и
+        # делает все ссылки абсолютными.
         content = re.sub(r' class="[^"]*"', "", body_html(a.get("body", [])))
         content = re.sub(
             r'href="([^"]+)"',
@@ -648,31 +671,36 @@ def rss(articles, products):
             content,
         )
         content += f'<p><a href="{url}">Читать полностью</a></p>'
-        image = a.get("image", "images/og.jpg")
-        product = products_by_id.get(RSS_COVERS.get(a["slug"]))
-        if product and product.get("photos"):
-            image = product["photos"][0]
-        cover = ROOT / image
-        if not cover.exists():
-            image = "images/og.jpg"
-            cover = ROOT / image
-        enclosure = ""
-        if cover.exists():
+
+        image, length = cover_for(a)
+        if image:
+            media = (
+                f'<figure><img src="{site(image)}" alt="{html.escape(a["title"], quote=True)}">'
+                f"<figcaption>{html.escape(a['title'])}</figcaption></figure>"
+            )
+            content = content.replace("</p>", "</p>\n" + media, 1)
             enclosure = (
                 f'\n      <enclosure url="{site(image)}" '
-                f'length="{cover.stat().st_size}" type="image/jpeg" />'
+                f'length="{length}" type="image/jpeg" />'
             )
+        else:
+            enclosure = ""
+
+        # Дзен ожидает HTML в CDATA, а не экранированный HTML.
+        cdata = content.replace("]]>", "]]]]><![CDATA[>")
         items.append(f"""    <item>
       <title>{html.escape(a["title"])}</title>
       <link>{url}</link>
       <guid isPermaLink="true">{url}</guid>
       <description>{html.escape(a["description"], quote=False)}</description>
-      <content:encoded>{html.escape(content, quote=False)}</content:encoded>
       <pubDate>{pub}</pubDate>
-      <category>{html.escape(a.get("tags", ["статья"])[0])}</category>{enclosure}
+      <category>format-article</category>
+      <category>index</category>
+      <media:rating scheme="urn:simple">nonadult</media:rating>{enclosure}
+      <content:encoded><![CDATA[{cdata}]]></content:encoded>
     </item>""")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>{BRAND_NAME} — блог</title>
     <link>{site("blog/")}</link>
