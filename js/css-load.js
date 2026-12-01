@@ -1,1 +1,0 @@
-(function(){function a(){var l=document.querySelectorAll('link[data-async-css]');for(var i=0;i<l.length;i++){l[i].rel='stylesheet';l[i].removeAttribute('data-async-css');}}a();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',a);})();
