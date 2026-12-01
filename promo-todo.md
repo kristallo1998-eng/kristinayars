@@ -96,10 +96,20 @@ Google Merchant Center: **Content API for Shopping включён**, серви�
 (переменные из `.secrets/merchant_center.env` и общий service account).
 Legacy API периодически отдаёт `410 content_api_sunset` — повторная отправка
 всё равно размещает товары; при систематических ошибках — миграция
-на Merchant API v1 (нужна регистрация GCP-проекта в GMC через
-`developerRegistration:registerGcp`). В фиде и API передаётся одно значение
-`size` (`38-58`): Content API разрешает только одно значение на товар,
-иначе GMC показывает «Too many values [size]».
+на Merchant API v1. GCP-проект `totemic-life-515100-f0` (номер
+`543761649442`) создан, но в GMC **не зарегистрирован**: вызов
+`developerRegistration:registerGcp` от сервисного аккаунта вернул `403
+PERMISSION_DENIED_INSUFFICIENT_PERMISSIONS`. По правилам Google инициирующий
+аккаунт (в том числе service account) должен иметь тип доступа `ADMIN` в
+Merchant Center. Нужно в GMC → «Настройки» → «Доступ и службы» → «Люди и
+доступ» → «Добавить пользователя» добавить
+`kristinayars-gsc@totemic-life-515100-f0.iam.gserviceaccount.com` с доступом
+«Администратор», после чего повторить регистрацию; либо выполнить
+`registerGcp` из API Explorer под админским Google-аккаунтом с заголовком
+`X-Goog-User-Project: totemic-life-515100-f0`. Проверка через 5 минут.
+Сейчас фид работает через legacy API, 58/58 товаров одобрены.
+В фиде и API передаётся одно значение `size` (`38-58`): Content API разрешает
+только одно значение на товар, иначе GMC показывает «Too many values [size]».
 
 В разметке товаров добавлены `category` с Google Product Taxonomy,
 `shippingDetails` (500 ₽ по РФ) и `hasMerchantReturnPolicy` (7 дней,
