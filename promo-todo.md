@@ -97,17 +97,14 @@ Google Merchant Center: **Content API for Shopping включён**, серви�
 Legacy API периодически отдаёт `410 content_api_sunset` — повторная отправка
 всё равно размещает товары; при систематических ошибках — миграция
 на Merchant API v1. GCP-проект `totemic-life-515100-f0` (номер
-`543761649442`) создан, но в GMC **не зарегистрирован**: вызов
-`developerRegistration:registerGcp` от сервисного аккаунта вернул `403
-PERMISSION_DENIED_INSUFFICIENT_PERMISSIONS`. По правилам Google инициирующий
-аккаунт (в том числе service account) должен иметь тип доступа `ADMIN` в
-Merchant Center. Нужно в GMC → «Настройки» → «Доступ и службы» → «Люди и
-доступ» → «Добавить пользователя» добавить
-`kristinayars-gsc@totemic-life-515100-f0.iam.gserviceaccount.com` с доступом
-«Администратор», после чего повторить регистрацию; либо выполнить
-`registerGcp` из API Explorer под админским Google-аккаунтом с заголовком
-`X-Goog-User-Project: totemic-life-515100-f0`. Проверка через 5 минут.
-Сейчас фид работает через legacy API, 58/58 товаров одобрены.
+`543761649442`) **зарегистрирован в GMC** (01.12.2026): после того как
+сервисному аккаунту дали доступ «Администратор», вызов
+`developerRegistration:registerGcp` вернул `200`. Проверка:
+`tools/.gmc-venv/bin/python tools/gmc_check.py` — GCP в GMC, товары и
+одобрения видны через Merchant API v1 без 401.
+Товары по-прежнему приходят из XML-фида `gmc-feed.xml` (FILE-источники),
+поэтому SRC для записи остаётся legacy/фид: перенос записи в API-источник
+может создать дубли. Merchant API v1 используется для проверки статусов.
 В фиде и API передаётся одно значение `size` (`38-58`): Content API разрешает
 только одно значение на товар, иначе GMC показывает «Too many values [size]».
 
