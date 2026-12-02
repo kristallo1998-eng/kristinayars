@@ -53,10 +53,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
   display: flex; align-items: center; justify-content: center;
   text-align: center;
   background-color: var(--dark);
-  background-image: image-set(
-    url("../images/cover.webp?v=2") type("image/webp"),
-    url("../images/cover.jpg?v=2") type("image/jpeg")
-  );
+  background-image: url("../images/cover.webp?v=5");
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
@@ -65,13 +62,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
   overflow: hidden;
 }
 .hero-bg, .hero-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-bg img { object-fit: contain; object-position: center; }
-.hero::before {
-  content: ""; position: absolute; inset: 0;
-  background: rgba(46, 45, 43, .12);
-  z-index: 1;
-}
-.hero > :not(.hero-bg):not(.visually-hidden) { position: relative; z-index: 2; }
+.hero-bg img { object-fit: contain; object-position: center; z-index: 0; }
 
 /* Кнопки — бежевый акцент (используются в модальном окне) */
 .btn {
@@ -94,10 +85,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
     min-height: 0;
     max-height: none;
     padding: 0;
-    background-image: image-set(
-      url("../images/cover-mobile.webp?v=3") type("image/webp"),
-      url("../images/cover-mobile.jpg?v=3") type("image/jpeg")
-    );
+    background-image: url("../images/cover-mobile.webp?v=5");
     background-position: center top;
     background-size: contain;
     background-repeat: no-repeat;
