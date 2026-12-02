@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /rss.xml
+Allow: /blog/
 Disallow: /404.html
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid
 Host: www.kristinayars.ru

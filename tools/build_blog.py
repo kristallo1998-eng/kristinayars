@@ -658,7 +658,9 @@ def rss(articles, products):
         return None, 0
 
     items = []
-    for a in articles:
+    # Дзен считает актуальными материалы за 2–3 последних дня, поэтому
+    # свежие публикации должны идти первыми, а не в порядке создания.
+    for a in sorted(articles, key=lambda x: x["date"], reverse=True):
         url = site(f"blog/{a['slug']}")
         pub_dt = datetime.strptime(a["date"], "%Y-%m-%d").replace(hour=12, tzinfo=tz)
         pub = format_datetime(min(pub_dt, now_dt))

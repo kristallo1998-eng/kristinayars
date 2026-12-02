@@ -802,6 +802,8 @@ def main():
     (ROOT / "robots.txt").write_text(
         "User-agent: *\n"
         "Allow: /\n"
+        "Allow: /rss.xml\n"
+        "Allow: /blog/\n"
         "Disallow: /404.html\n"
         "Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid\n"
         f"Host: {SITE_URL.rstrip('/').replace('https://', '').replace('http://', '')}\n"
