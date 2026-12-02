@@ -53,6 +53,13 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
   display: flex; align-items: center; justify-content: center;
   text-align: center;
   background-color: var(--dark);
+  background-image: image-set(
+    url("../images/cover.webp?v=2") type("image/webp"),
+    url("../images/cover.jpg?v=2") type("image/jpeg")
+  );
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
   color: var(--cream);
   padding: 40px 24px;
   overflow: hidden;
@@ -87,6 +94,13 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
     min-height: 0;
     max-height: none;
     padding: 0;
+    background-image: image-set(
+      url("../images/cover-mobile.webp?v=3") type("image/webp"),
+      url("../images/cover-mobile.jpg?v=3") type("image/jpeg")
+    );
+    background-position: center top;
+    background-size: contain;
+    background-repeat: no-repeat;
   }
   .hero-bg img { object-position: center top; }
 }
