@@ -77,6 +77,17 @@ CAT_SHORT = {
     "classic": "Классика",
 }
 
+# Готовые title под целевые фразы Вордстата: категория = кластер запросов.
+CAT_TITLE = {
+    "suits": "Спортивные костюмы из футера — купить в СПб | KRISTINAYARS",
+    "hoodies": "Худи оверсайз и свитшоты — купить в СПб | KRISTINAYARS",
+    "pants": "Штаны палаццо и джоггеры — купить в СПб | KRISTINAYARS",
+    "outer": "Пальто и куртки из шерпы — купить в СПб | KRISTINAYARS",
+    "classic": "Жакеты, брючные костюмы и юбки — купить | KRISTINAYARS",
+    "tees": "Футболки из хлопка — купить в СПб | KRISTINAYARS",
+    "acc": "Галстуки-бабочки на заказ — купить | KRISTINAYARS",
+}
+
 # Ключевые фразы под запросы: одна категория = один кластер.
 # intro используется и в description (≤160 символов), и в первом абзаце страницы.
 CAT_SEO = {
@@ -144,7 +155,7 @@ def category_page(cat, products):
     intro, guides = CAT_SEO.get(cat, (CAT_TEXT.get(cat, (CATS[cat], ""))[0], []))
     prices = [p["price"] for p in products] or [0]
     short = CAT_SHORT.get(cat, title_label)
-    title = f"{short} — купить в Санкт-Петербурге | {BRAND_NAME}"
+    title = CAT_TITLE.get(cat) or f"{short} — купить в Санкт-Петербурге | {BRAND_NAME}"
     desc = intro
     if len(desc) > 160:
         cut = desc[:160]

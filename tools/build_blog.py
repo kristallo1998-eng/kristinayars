@@ -76,7 +76,7 @@ FOOTER = """
        <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://dzen.ru/kristinayars" target="_blank" rel="noopener noreferrer">Дзен</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
-    <p class="footer-links">
+<p class="footer-links">
       <a href="../#catalog">Каталог</a> ·
       <a href="/blog/">Блог</a> ·
       <a href="../faq">Вопросы и ответы</a> ·
@@ -609,7 +609,7 @@ def landing_page(cfg, slug, extra_schema=None):
        <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://dzen.ru/kristinayars" target="_blank" rel="noopener noreferrer">Дзен</a> ·
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
-    <p class="footer-links">
+<p class="footer-links">
       <a href="/#catalog">Каталог</a> ·
       <a href="/blog/">Блог</a> ·
       <a href="/faq">Вопросы и ответы</a> ·

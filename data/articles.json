@@ -56,6 +56,11 @@
           "t": "link",
           "x": "Посмотреть все модели в каталоге",
           "href": "../category/suits"
+        },
+        {
+          "t": "link",
+          "x": "Рост 164 см: как подобрать размер",
+          "href": "razmer-na-rost-164"
         }
       ],
       "faq": [
@@ -308,6 +313,11 @@
           "t": "link",
           "x": "Все спортивные костюмы",
           "href": "../category/suits"
+        },
+        {
+          "t": "link",
+          "x": "С чем носить спортивный костюм: 7 образов",
+          "href": "s-chem-nosit-sportivnyy-kostyum"
         }
       ],
       "faq": [
@@ -928,6 +938,11 @@
           "t": "link",
           "x": "Верхняя одежда",
           "href": "../category/outer"
+        },
+        {
+          "t": "link",
+          "x": "Зимний гардероб: капсула из 8 вещей",
+          "href": "zimniy-garderob"
         }
       ],
       "faq": [
@@ -1058,6 +1073,11 @@
           "t": "link",
           "x": "Спортивные костюмы",
           "href": "../category/suits"
+        },
+        {
+          "t": "link",
+          "x": "Зимний гардероб: капсула из 8 вещей",
+          "href": "zimniy-garderob"
         }
       ],
       "faq": [
@@ -1134,6 +1154,11 @@
           "t": "link",
           "x": "Посмотреть свитшоты и худи в каталоге",
           "href": "../category/hoodies"
+        },
+        {
+          "t": "link",
+          "x": "С чем носить спортивный костюм",
+          "href": "s-chem-nosit-sportivnyy-kostyum"
         }
       ],
       "faq": [
@@ -1302,6 +1327,11 @@
           "t": "link",
           "x": "Открыть таблицу размеров и мерки",
           "href": "../sizes"
+        },
+        {
+          "t": "link",
+          "x": "Если ваш рост 164 см: разбор посадки",
+          "href": "razmer-na-rost-164"
         }
       ],
       "faq": [
@@ -1669,6 +1699,11 @@
           "t": "link",
           "x": "Выбрать худи в каталоге",
           "href": "../category/hoodies"
+        },
+        {
+          "t": "link",
+          "x": "С чем носить спортивный костюм",
+          "href": "s-chem-nosit-sportivnyy-kostyum"
         }
       ],
       "faq": [

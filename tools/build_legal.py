@@ -533,9 +533,9 @@ def patch_footers(s):
         else:
             text = text.replace(
                 '<p class="footer-links">',
-                f'    <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
+                f'        <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
                 f'ИНН {esc(s["inn"])} · <a href="{prefix}offer/">Публичная оферта</a>'
-                f'{links}</p>\n    <p class="footer-links">',
+                f'{links}</p>\n<p class="footer-links">',
                 1,
             )
         path.write_text(text, encoding="utf-8")
