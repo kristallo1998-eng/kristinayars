@@ -30,9 +30,10 @@ COUNTER = 114216743
 def token():
     """Отдельный токен Метрики, чтобы не ломать доступ к Вебмастеру."""
     if TOKEN_FILE.exists():
-        value = TOKEN_FILE.read_text(encoding="utf-8").strip()
-        if value:
-            return value
+        for line in TOKEN_FILE.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                return line
     value = os.environ.get("YANDEX_METRIKA_TOKEN", "").strip()
     if value:
         return value
