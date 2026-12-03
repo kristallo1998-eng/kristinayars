@@ -358,8 +358,9 @@ def patch_footers(s):
         text = re.sub(
             r'\n\s*<p class="footer-(?:req|links)">.*?</p>', drop_req, text, flags=re.S
         )
+        indent = "    " if depth == 0 else "        "
         block = (
-            f'    <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
+            f'{indent}<p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
             f'ИНН {esc(s["inn"])} · <a href="{prefix}offer/">Публичная оферта</a> · '
             f'<a href="{contacts_href}">Контакты</a></p>\n'
         )
@@ -381,7 +382,8 @@ def main():
     print("Оферта → offer/index.html")
     changed = patch_footers(s)
     print(f"Реквизиты добавлены в подвал: {len(changed)} страниц")
-    print("⚠ Заполните ФИО и ИНН в data/seller.json и пересоберите сайт.")
+    if not s.get("name") or not s.get("inn"):
+        print("⚠ Заполните ФИО и ИНН в data/seller.json и пересоберите сайт.")
 
 
 if __name__ == "__main__":

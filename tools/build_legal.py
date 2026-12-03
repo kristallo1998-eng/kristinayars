@@ -499,7 +499,6 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
 
 
 LEGAL_LINKS = (
-    ' · <a href="{p}#contacts">Контакты</a>'
     ' · <a href="{p}privacy/">Политика конфиденциальности</a>'
     ' · <a href="{p}personal-data/">Обработка персональных данных</a>'
     ' · <a href="{p}order/">Оплата заказа</a>'
@@ -531,10 +530,13 @@ def patch_footers(s):
             block = old_block.replace("</p>", links + "</p>")
             text = text.replace(old_block, block, 1)
         else:
+            indent = "    " if depth == 0 else "        "
+            contacts = "#contacts" if depth == 0 else f"{prefix}#contacts"
             text = text.replace(
                 '<p class="footer-links">',
-                f'        <p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
+                f'{indent}<p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
                 f'ИНН {esc(s["inn"])} · <a href="{prefix}offer/">Публичная оферта</a>'
+                f' · <a href="{contacts}">Контакты</a>'
                 f'{links}</p>\n<p class="footer-links">',
                 1,
             )
