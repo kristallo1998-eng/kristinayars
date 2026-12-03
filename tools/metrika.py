@@ -82,12 +82,13 @@ def summary(days):
             "date2": d2,
         },
     )
-    v = data["totals"][0]
+    totals = data["totals"]
+    v = totals[0] if totals and isinstance(totals[0], list) else totals
     print(f"Яндекс.Метрика (счётчик {COUNTER}), {d1} — {d2}")
     print(f"  визиты: {v[0]}")
     print(f"  пользователи: {v[1]}")
     print(f"  просмотры: {v[2]}")
-    print(f"  отказы: {float(v[3] or 0) * 100:.1f}%")
+    print(f"  отказы: {float(v[3] or 0):.1f}%")
     print(f"  средняя длительность: {float(v[4] or 0) / 60:.1f} мин")
 
 
@@ -97,8 +98,8 @@ def pages(days):
         "/stat/v1/data",
         {
             "ids": COUNTER,
-            "metrics": "ym:s:visits,ym:s:pageviews",
-            "dimensions": "ym:s:pagePath",
+            "metrics": "ym:pv:pageviews,ym:pv:users",
+            "dimensions": "ym:pv:URLPath",
             "date1": d1,
             "date2": d2,
             "limit": 20,
@@ -108,7 +109,7 @@ def pages(days):
     for row in data.get("data", []):
         dim = row["dimensions"][0].get("name", "")
         met = row["metrics"]
-        print(f"  {met[0]:>5} визитов · {met[1]:>5} просмотров · {dim}")
+        print(f"  {met[0]:>5} просмотров · {met[1]:>5} пользователей · {dim}")
 
 
 if __name__ == "__main__":
