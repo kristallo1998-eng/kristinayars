@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Статистика Яндекс.Метрики через официальный API.
+
+    python3 tools/metrika.py summary 30
+    python3 tools/metrika.py pages 30
+
+Токен берётся из tools/.secrets/yandex_webmaster.env (YANDEX_WEBMASTER_TOKEN).
+У токена обязательно должен быть scope metrika:read — права администратора
+в интерфейсе Метрики сами по себе scope не меняют.
+"""
+
+import json
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, timedelta
+
+from yandex_webmaster import token
+
+API = "https://api-metrika.yandex.net"
+COUNTER = 114216743
+
+
+def get(path, params=None):
+    url = API + path
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": "OAuth " + token(),
+            "User-Agent": "KRISTINAYARS-site/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "ignore")
+        if e.code in (401, 403):
+            raise SystemExit(
+                "Ошибка доступа к Метрике: у токена нет scope metrika:read.\n"
+                "Перевыпустите OAuth-токен с scope=metrika:read и замените "
+                "YANDEX_WEBMASTER_TOKEN в tools/.secrets/yandex_webmaster.env.\n"
+                f"Ответ API: {body[:200]}"
+            )
+        raise SystemExit(f"Метрика: HTTP {e.code}: {body[:200]}")
+
+
+def period(days):
+    end = date.today()
+    return str(end - timedelta(days=days)), str(end)
+
+
+def summary(days):
+    d1, d2 = period(days)
+    data = get(
+        "/stat/v1/data",
+        {
+            "ids": COUNTER,
+            "metrics": "ym:s:visits,ym:s:users,ym:s:pageviews,ym:s:bounceRate,ym:s:avgVisitDurationSeconds",
+            "date1": d1,
+            "date2": d2,
+        },
+    )
+    v = data["totals"][0]
+    print(f"Яндекс.Метрика (счётчик {COUNTER}), {d1} — {d2}")
+    print(f"  визиты: {v[0]}")
+    print(f"  пользователи: {v[1]}")
+    print(f"  просмотры: {v[2]}")
+    print(f"  отказы: {float(v[3] or 0) * 100:.1f}%")
+    print(f"  средняя длительность: {float(v[4] or 0) / 60:.1f} мин")
+
+
+def pages(days):
+    d1, d2 = period(days)
+    data = get(
+        "/stat/v1/data",
+        {
+            "ids": COUNTER,
+            "metrics": "ym:s:visits,ym:s:pageviews",
+            "dimensions": "ym:s:pagePath",
+            "date1": d1,
+            "date2": d2,
+            "limit": 20,
+        },
+    )
+    print(f"Топ страниц Метрики, {d1} — {d2}:")
+    for row in data.get("data", []):
+        dim = row["dimensions"][0].get("name", "")
+        met = row["metrics"]
+        print(f"  {met[0]:>5} визитов · {met[1]:>5} просмотров · {dim}")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "summary"
+    days = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+    if cmd == "summary":
+        summary(days)
+    elif cmd == "pages":
+        pages(days)
+    else:
+        raise SystemExit("Команды: summary, pages")

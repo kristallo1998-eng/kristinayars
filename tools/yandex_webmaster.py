@@ -11,8 +11,8 @@
 Как получить токен (один раз, бесплатно):
   1. Зарегистрировать приложение: https://oauth.yandex.ru/client/new
      → получить Client ID (достаточно публичного, секрет можно не указывать).
-  2. Открыть в браузере (подставить свой Client ID):
-     https://oauth.yandex.ru/authorize?response_type=token&client_id=ВАШ_CLIENT_ID&scope=ym%3Ametrics%20ym%3Aaccess%3Auser
+  2. Открыть в браузере (Client ID лежит в tools/.ym-client-id):
+     https://oauth.yandex.ru/authorize?response_type=token&client_id=5100e9689aae4801a9bd19e8d002afe9&scope=metrika%3Aread%20ym%3Ametrics%20ym%3Aaccess%3Auser
   3. Скопировать значение access_token из адресной строки и выполнить:
      python3 tools/yandex_webmaster.py token
 """
