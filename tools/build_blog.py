@@ -53,12 +53,15 @@ RSS_COVERS = {
     "hudi-ili-svitshot": 14472840,
     "futer-ili-hlopok": 14471749,
     "s-chem-nosit-hudi": 14472765,
+    "razmer-na-rost-164": 14473589,
+    "s-chem-nosit-sportivnyy-kostyum": 14473673,
+    "zimniy-garderob": 14473255,
 }
 NAV = """
     <nav class="nav-links">
       <a href="../#catalog">Каталог</a>
       <a href="../#faq">Вопросы</a>
-      <a href="/">Блог</a>
+      <a href="/blog/">Блог</a>
       <a href="../#delivery">Доставка</a>
       <a href="../#about">О бренде</a>
       <a href="../#contacts">Контакты</a>
@@ -75,7 +78,7 @@ FOOTER = """
        <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
     <p class="footer-links">
       <a href="../#catalog">Каталог</a> ·
-      <a href="/">Блог</a> ·
+      <a href="/blog/">Блог</a> ·
       <a href="../faq">Вопросы и ответы</a> ·
       <a href="../sitemap.xml">Карта сайта</a>
     </p>
@@ -342,7 +345,7 @@ def article_page(a, all_articles=None, products=None):
     <nav class="crumbs">
       <a href="../">Главная</a>
       <span>/</span>
-      <a href="/">Блог</a>
+      <a href="/blog/">Блог</a>
       <span>/</span>
       <span class="crumbs-now">{esc(a["title"])}</span>
     </nav>
@@ -718,7 +721,7 @@ def rss(articles, products):
 
 def main():
     data = json.loads((ROOT / "data" / "articles.json").read_text(encoding="utf-8"))
-    articles = data["articles"]
+    articles = sorted(data["articles"], key=lambda a: a["date"], reverse=True)
     products = json.loads((ROOT / "data" / "vk-items.json").read_text(encoding="utf-8"))
 
     blog_dir = ROOT / "blog"

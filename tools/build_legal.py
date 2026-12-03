@@ -499,6 +499,7 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
 
 
 LEGAL_LINKS = (
+    ' · <a href="{p}#contacts">Контакты</a>'
     ' · <a href="{p}privacy/">Политика конфиденциальности</a>'
     ' · <a href="{p}personal-data/">Обработка персональных данных</a>'
     ' · <a href="{p}order/">Оплата заказа</a>'
