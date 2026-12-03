@@ -4,22 +4,39 @@
     python3 tools/metrika.py summary 30
     python3 tools/metrika.py pages 30
 
-Токен берётся из tools/.secrets/yandex_webmaster.env (YANDEX_WEBMASTER_TOKEN).
+Токен берётся из tools/.metrika-token (или YANDEX_METRIKA_TOKEN).
 У токена обязательно должен быть scope metrika:read — права администратора
-в интерфейсе Метрики сами по себе scope не меняют.
+в интерфейсе Метрики сами по себе scope не меняют. Отдельный файл нужен,
+чтобы токен Метрики не заменял рабочий токен Вебмастера.
 """
 
 import json
+import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
+from pathlib import Path
 
-from yandex_webmaster import token
+from yandex_webmaster import token as webmaster_token
 
+ROOT = Path(__file__).resolve().parent.parent
+TOKEN_FILE = ROOT / "tools" / ".metrika-token"
 API = "https://api-metrika.yandex.net"
 COUNTER = 114216743
+
+
+def token():
+    """Отдельный токен Метрики, чтобы не ломать доступ к Вебмастеру."""
+    if TOKEN_FILE.exists():
+        value = TOKEN_FILE.read_text(encoding="utf-8").strip()
+        if value:
+            return value
+    value = os.environ.get("YANDEX_METRIKA_TOKEN", "").strip()
+    if value:
+        return value
+    return webmaster_token()
 
 
 def get(path, params=None):
@@ -41,8 +58,8 @@ def get(path, params=None):
         if e.code in (401, 403):
             raise SystemExit(
                 "Ошибка доступа к Метрике: у токена нет scope metrika:read.\n"
-                "Перевыпустите OAuth-токен с scope=metrika:read и замените "
-                "YANDEX_WEBMASTER_TOKEN в tools/.secrets/yandex_webmaster.env.\n"
+                "Получите токен с доступом metrika:read и сохраните его в "
+                "tools/.metrika-token (одной строкой).\n"
                 f"Ответ API: {body[:200]}"
             )
         raise SystemExit(f"Метрика: HTTP {e.code}: {body[:200]}")
