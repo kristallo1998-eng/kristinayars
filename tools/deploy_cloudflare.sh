@@ -12,8 +12,12 @@ cd "$(dirname "$0")/.."
 python3 tools/build_all.py --out site | tail -1
 python3 tools/check_site.py site | head -1
 cd site
-CLOUDFLARE_API_TOKEN=$(cat ../tools/.cf-token) \
-CLOUDFLARE_ACCOUNT_ID=9be165416be24b63bfa90014de17efa2 \
+# Node/wrangler не работает через локальный прокси 127.0.0.1:1080,
+# а API Cloudflare доступен напрямую — для деплоя отключаем proxy-переменные.
+env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
+  -u ALL_PROXY -u all_proxy NO_PROXY='*' no_proxy='*' \
+  CLOUDFLARE_API_TOKEN=$(cat ../tools/.cf-token) \
+  CLOUDFLARE_ACCOUNT_ID=9be165416be24b63bfa90014de17efa2 \
   ~/.cache/cf-deploy/node_modules/.bin/wrangler pages deploy . \
   --project-name kristinayars --branch main --commit-dirty=true
 cd ..
