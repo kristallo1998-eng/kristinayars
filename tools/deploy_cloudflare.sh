@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Деплой сайта на Cloudflare Pages.
+# Деплой сайта на Cloudflare Pages + обновление зеркал на GitHub Pages.
 #
 # ВАЖНО: деплой выполняется из каталога site/ с путём ".",
 # иначе wrangler не подхватит functions/ (приёмник заказов
@@ -23,3 +23,11 @@ env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
 cd ..
 python3 tools/indexnow_changed.py || true
 .venv/bin/python tools/gsc.py submit || true
+
+# Зеркала на GitHub Pages (kristallo1998-eng.github.io + /kristinayars/).
+# Чтобы не забывать выкладывать зеркало отдельно после деплоя на Cloudflare.
+if [ -f tools/.gh-token ]; then
+  bash tools/deploy_mirror.sh
+else
+  echo "⚠ GitHub-зеркала пропущены: нет tools/.gh-token" >&2
+fi
