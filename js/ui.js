@@ -351,6 +351,14 @@ document.addEventListener("click", function (e) {
   function show(n) {
     idx = (n + photos.length) % photos.length;
     reset();
+    imgEl.loading = "eager";
+    imgEl.decoding = "async";
+    imgEl.fetchPriority = "high";
+    imgEl.style.imageRendering = "auto";
+    // в lightbox всегда используем оригинальное высококачественное фото,
+    // а не адаптивный _640/_960/_1280 вариант для плитки
+    imgEl.removeAttribute("srcset");
+    imgEl.removeAttribute("sizes");
     imgEl.src = photos[idx];
     countEl.textContent = (idx + 1) + " / " + photos.length;
     lb.classList.toggle("is-single", photos.length < 2);
@@ -501,7 +509,7 @@ document.addEventListener("click", function (e) {
     var el = e.target;
     if (!el || !el.closest) return;
     if (el.closest(".thumbs, .pdp-nav, .pdp-counter, .ky-lb")) return;
-    if (downPt && (Math.abs(e.clientX - downPt.x) > 8 || Math.abs(e.clientY - downPt.y) > 8)) return;
+    if (downPt && (Math.abs(e.clientX - downPt.x) > 30 || Math.abs(e.clientY - downPt.y) > 30)) return;
     var box = el.closest("#pdp-img, #modal-img");
     if (!box) return;
     var img = box.querySelector("img");
