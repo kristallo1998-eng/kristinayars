@@ -53,7 +53,6 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
   display: flex; align-items: center; justify-content: center;
   text-align: center;
   background-color: var(--dark);
-  background-image: url("../images/cover.webp?v=5");
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
@@ -85,7 +84,6 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
     min-height: 0;
     max-height: none;
     padding: 0;
-    background-image: url("../images/cover-mobile.webp?v=5");
     background-position: center top;
     background-size: contain;
     background-repeat: no-repeat;
@@ -231,7 +229,10 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 
 /* GRID */
 .grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  display: grid;
+  /* до инициализации JS: 5 колонок на десктопе, 1 на телефоне —
+     совпадает с видом по умолчанию, поэтому нет скачка раскладки */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 .grid.view-1 { grid-template-columns: 1fr; }
@@ -259,6 +260,7 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .grid.view-6 .pcard-name { display: none; }
 
 @media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
   .grid.view-list .pcard-img { width: 110px; min-width: 110px; }
   /* выбранный вид уважается и на телефоне: колонок столько, сколько выбрано */
   .grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -1375,4 +1377,46 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .pdp-info .desc-more { margin: 10px 0 0; }
   .pdp-actions-left .chart-box { margin: 0; }
   .desc-clamp { height: 170px; }
+}
+
+/* Согласие на cookie/аналитику */
+.ky-cookie {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9999;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: #fff;
+  color: #222;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ky-cookie p { margin: 0 0 10px; }
+.ky-cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ky-cookie button {
+  border: 1px solid #222;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+}
+.ky-cookie button#ky-cookie-reject { background: #fff; color: #222; }
+@media (max-width: 520px) {
+  .ky-cookie { left: 8px; right: 8px; bottom: 8px; }
+}
+.ky-cookie-settings {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
 }

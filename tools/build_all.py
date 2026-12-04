@@ -106,6 +106,7 @@ def main():
     for script in (
         "build_data.py",
         "build_variants.py",
+        "build_hero.py",
         "build_pages.py",
         "build_home.py",
         "build_pinterest_feed.py",
@@ -127,6 +128,11 @@ def main():
             sys.exit(r.returncode)
     if out:
         collect(out)
+        # пост-обработка готовой сборки: инлайн минифицированного CSS,
+        # defer для внешних скриптов и SHA-256 в CSP
+        r = subprocess.run([sys.executable, str(TOOLS / "optimize_site.py"), str(out)])
+        if r.returncode:
+            sys.exit(r.returncode)
     print("Готово.")
 
 

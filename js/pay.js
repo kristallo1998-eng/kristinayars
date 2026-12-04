@@ -189,7 +189,12 @@
       lines.push(`Адрес доставки: ${PICKUP_ADDRESS}`);
     }
     if (d.price) lines.push(`Стоимость доставки: ${money(d.price)}`);
-    lines.push("", `Итого к оплате: ${money(total())}`);
+    lines.push(
+      "",
+      "Согласие на обработку персональных данных, условия оплаты/доставки/возврата: да",
+      `Рекламные рассылки: ${marketing && marketing.checked ? "да" : "нет"}`,
+      `Итого к оплате: ${money(total())}`,
+    );
     return lines.join("\n");
   }
 
@@ -208,10 +213,18 @@
   }
 
   const clearBtn = document.getElementById("op-clear");
+  const consent = document.getElementById("op-consent");
+  const marketing = document.getElementById("op-marketing");
+  const consentHint = document.getElementById("op-consent-hint");
+
+  function canSubmit() {
+    return currentItems().length > 0 && !!consent && consent.checked;
+  }
 
   function paint() {
     const items = currentItems();
     const fromCart = cartItems().length > 0;
+    const canSend = canSubmit();
     if (clearBtn) clearBtn.hidden = !fromCart;
     if (!items.length) {
       itemsBox.innerHTML =
@@ -222,10 +235,17 @@
         .join("")}</div>`;
     }
     sumEl.textContent = items.length ? money(total()) : "—";
-    tg.href = items.length ? shareLink("tg") : "#";
-    vk.href = items.length ? shareLink("vk") : "#";
-    tg.classList.toggle("btn-disabled", !items.length);
-    vk.classList.toggle("btn-disabled", !items.length);
+    tg.href = canSend ? shareLink("tg") : "#";
+    vk.href = canSend ? shareLink("vk") : "#";
+    tg.classList.toggle("btn-disabled", !canSend);
+    vk.classList.toggle("btn-disabled", !canSend);
+    tg.setAttribute("aria-disabled", canSend ? "false" : "true");
+    vk.setAttribute("aria-disabled", canSend ? "false" : "true");
+    if (consentHint) {
+      consentHint.textContent = canSend
+        ? "Согласие отмечено. Нажмите кнопку и отправьте заказ вручную в мессенджере."
+        : "Отметьте согласие выше, чтобы отправить заказ.";
+    }
     paintDelivery();
   }
 
@@ -318,7 +338,7 @@
   // а факт отправки заказа. Webhook подтвердит его уже на стороне Telegram.
   function trackSubmit(channel) {
     var items = currentItems();
-    if (!items.length) return;
+    if (!items.length || !canSubmit()) return;
     if (window.ymGoal) {
       ymGoal("order_submit", {
         channel: channel,
@@ -329,8 +349,19 @@
       });
     }
   }
-  if (tg) tg.addEventListener("click", () => trackSubmit("telegram"));
-  if (vk) vk.addEventListener("click", () => trackSubmit("vk"));
+  if (tg) {
+    tg.addEventListener("click", (e) => {
+      if (!canSubmit()) { e.preventDefault(); return; }
+      trackSubmit("telegram");
+    });
+  }
+  if (vk) {
+    vk.addEventListener("click", (e) => {
+      if (!canSubmit()) { e.preventDefault(); return; }
+      trackSubmit("vk");
+    });
+  }
+  if (consent) consent.addEventListener("change", paint);
 
   paint();
 

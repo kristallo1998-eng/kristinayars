@@ -181,10 +181,24 @@ def order_page(s):
 
             <div class="op-total">К оплате: <b id="op-sum">—</b></div>
             <p class="op-delivery-note" id="op-delivery-note"></p>
+
+            <label class="order-check order-consent">
+              <input type="checkbox" id="op-consent" required>
+              <span>Я ознакомился(а) с <a href="../privacy/">Политикой конфиденциальности</a>, <a href="../offer/">публичной офертой</a>, условиями оплаты, доставки и возврата
+              и <b>даю отдельное согласие</b> на обработку моих персональных данных для оформления,
+              исполнения и расчётов по заказу.<a href="../personal-data/">Подробнее</a>.</span>
+            </label>
+            <label class="order-check order-marketing">
+              <input type="checkbox" id="op-marketing">
+              <span>Дополнительно согласен(а) получать рекламные рассылки KRISTINAYARS.
+              Это необязательно и не влияет на заказ.</span>
+            </label>
+
             <div class="op-actions">
-              <a class="btn btn-outline op-tg" id="op-send-tg" target="_blank" rel="noopener noreferrer">Отправить заказ в Telegram</a>
-              <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener noreferrer">Отправить заказ в VK</a>
+              <a class="btn btn-outline op-tg" id="op-send-tg" target="_blank" rel="noopener noreferrer" aria-disabled="true">Отправить заказ в Telegram</a>
+              <a class="btn btn-outline op-vk" id="op-send-vk" target="_blank" rel="noopener noreferrer" aria-disabled="true">Отправить заказ в VK</a>
             </div>
+            <p class="order-hint" id="op-consent-hint">Отметьте согласие выше, чтобы отправить заказ.</p>
             <p class="order-hint">Оплата — после подтверждения заказа: вы получите сумму и назначение платежа, QR-код и реквизиты справа. Чек самозанятого формируется сразу после поступления оплаты.</p>
           </div>
         </div>
@@ -251,7 +265,7 @@ def order_page(s):
 
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=7"></script>
-  <script src="../js/pay.js?v=9"></script>
+  <script src="../js/pay.js?v=10"></script>
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=7"></script>
   <script src="../js/ui.js?v=4"></script>

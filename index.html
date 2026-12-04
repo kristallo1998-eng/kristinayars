@@ -18,8 +18,8 @@
   <link rel="canonical" href="https://www.kristinayars.ru/">
   <link rel="alternate" type="application/rss+xml" title="KRISTINAYARS — блог" href="https://www.kristinayars.ru/rss.xml">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" as="image" href="images/cover.webp?v=5" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
-  <link rel="preload" as="image" href="images/cover-mobile.webp?v=5" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" media="(min-width: 761px)" imagesrcset="images/cover-1280.avif?v=7 1280w, images/cover-1440.avif?v=7 1440w, images/cover-1920.avif?v=7 1920w, images/cover-2560.avif?v=7 2560w, images/cover-3840.avif?v=7 3840w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" media="(max-width: 760px)" imagesrcset="images/cover-mobile-480.avif?v=7 480w, images/cover-mobile-600.avif?v=7 600w, images/cover-mobile-720.avif?v=7 720w, images/cover-mobile-800.avif?v=7 800w, images/cover-mobile-1080.avif?v=7 1080w, images/cover-mobile-1440.avif?v=7 1440w" imagesizes="100vw" fetchpriority="high">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KRISTINAYARS">
@@ -41,7 +41,7 @@
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=85">
+  <link rel="stylesheet" href="css/style.css?v=88">
 
   <script type="application/ld+json">
   {
@@ -173,9 +173,15 @@
     <!-- HERO -->
     <section class="hero" id="hero">
       <picture class="hero-bg" aria-hidden="true">
-        <source media="(max-width: 760px)" srcset="images/cover-mobile.webp?v=5" type="image/webp">
+        <source media="(max-width: 760px)" type="image/avif" sizes="100vw"
+          srcset="images/cover-mobile-480.avif?v=7 480w, images/cover-mobile-600.avif?v=7 600w, images/cover-mobile-720.avif?v=7 720w, images/cover-mobile-800.avif?v=7 800w, images/cover-mobile-1080.avif?v=7 1080w, images/cover-mobile-1440.avif?v=7 1440w">
+        <source media="(max-width: 760px)" type="image/webp" sizes="100vw"
+          srcset="images/cover-mobile-480.webp?v=7 480w, images/cover-mobile-600.webp?v=7 600w, images/cover-mobile-720.webp?v=7 720w, images/cover-mobile-800.webp?v=7 800w, images/cover-mobile-1080.webp?v=7 1080w, images/cover-mobile-1440.webp?v=7 1440w">
         <source media="(max-width: 760px)" srcset="images/cover-mobile.jpg?v=5">
-        <source srcset="images/cover.webp?v=5" type="image/webp">
+        <source type="image/avif" sizes="100vw"
+          srcset="images/cover-1280.avif?v=7 1280w, images/cover-1440.avif?v=7 1440w, images/cover-1920.avif?v=7 1920w, images/cover-2560.avif?v=7 2560w, images/cover-3840.avif?v=7 3840w">
+        <source type="image/webp" sizes="100vw"
+          srcset="images/cover-1280.webp?v=7 1280w, images/cover-1440.webp?v=7 1440w, images/cover-1920.webp?v=7 1920w, images/cover-2560.webp?v=7 2560w, images/cover-3840.webp?v=7 3840w">
         <img src="images/cover.jpg?v=5" alt="" width="3840" height="1560" fetchpriority="high" decoding="async">
       </picture>
       <h1 class="visually-hidden">KRISTINAYARS — авторская одежда на заказ в Санкт-Петербурге</h1>
@@ -1585,7 +1591,7 @@
   <footer class="footer">
     <p>KRISTINAYARS · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> · <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> · <a href="https://dzen.ru/kristinayars" target="_blank" rel="noopener noreferrer">Дзен</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
-    <p class="footer-req">Черняк Кристина Олеговна, Самозанятый (НПД), ИНН 180805227872 · <a href="offer/">Публичная оферта</a> · <a href="#contacts">Контакты</a> · <a href="privacy/">Политика конфиденциальности</a> · <a href="personal-data/">Обработка персональных данных</a> · <a href="order/">Оплата заказа</a></p>
+    <p class="footer-req">Черняк Кристина Олеговна, Самозанятый (НПД), ИНН 180805227872 · <a href="offer/">Публичная оферта</a> · <a href="#contacts">Контакты</a> · <a href="privacy/">Политика конфиденциальности</a> · <a href="personal-data/">Обработка персональных данных</a> · <a href="order/">Оплата заказа</a> · <button type="button" id="ky-cookie-settings" class="ky-cookie-settings">Cookie</button></p>
 <p class="footer-links">
       Категории: <!--CATEGORIES--><a href="category/suits">Спортивные костюмы</a> · <a href="category/hoodies">Худи и свитшоты</a> · <a href="category/pants">Спортивные штаны</a> · <a href="category/outer">Верхняя одежда</a> · <a href="category/classic">Классика: жакеты, брюки, юбки</a> · <a href="category/tees">Футболки</a> · <a href="category/acc">Аксессуары</a><!--/CATEGORIES--> ·
       <a href="/blog/">Блог</a> ·
@@ -1619,6 +1625,6 @@
   <script src="js/ui.js?v=11"></script>
 
   <!-- Аналитика: Яндекс.Метрика (вебвизор, карта кликов) -->
-  <script src="js/analytics.js?v=7"></script>
+  <script src="js/analytics.js?v=8"></script>
 </body>
 </html>
