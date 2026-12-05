@@ -84,6 +84,24 @@ def collect(out: Path):
     if fn.exists():
         (out / "functions" / "api").mkdir(parents=True, exist_ok=True)
         shutil.copy2(fn, out / "functions" / "api" / "vk-callback.js")
+    # 301 с *.html на «чистые» URL: canonical, sitemap и внутренние ссылки
+    # уже без .html, но Cloudflare Pages отдаёт оба варианта как 200.
+    # Иначе поисковики видят дубли, а GA4/Метрика раздваивают статистику.
+    rules = ["# Сгенерировано tools/build_all.py: *.html → чистый URL"]
+    for html in sorted(out.rglob("*.html")):
+        rel = html.relative_to(out).as_posix()
+        if rel == "404.html" or rel.startswith(("google", "zen")):
+            continue  # служебные файлы должны открываться напрямую
+        if rel.endswith("/index.html"):
+            dst = "/" + rel[: -len("index.html")]
+        elif rel == "index.html":
+            dst = "/"
+        else:
+            dst = "/" + rel[: -len(".html")]
+        rules.append(f"/{rel} {dst} 301")
+    (out / "_redirects").write_text("\n".join(rules) + "\n", encoding="utf-8")
+    print(f"Редиректы: {len(rules) - 1} правил (*.html → чистый URL)")
+
     # метка сборки: меняет хэш HTML, поэтому при каждом деплое файлы
     # загружаются заново (Cloudflare Pages пропускает неизменившиеся файлы,
     # а прерванная загрузка оставляет обрезанный файл)
