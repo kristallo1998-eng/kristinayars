@@ -1,0 +1,22 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://*.google-analytics.com https://*.googletagmanager.com; script-src 'self' https://mc.yandex.ru https://mc.yandex.com https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://www.googletagmanager.com https://*.google-analytics.com https://*.googleadservices.com; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://*.google-analytics.com https://*.googletagmanager.com https://*.googleadservices.com https://www.google.com; style-src 'self' 'sha256-0CskyjQS8eFfvx28IVEbSA3OQN8v5adN3f7fwpVCVzQ=' 'sha256-3sG86HvXhXVNdz078p3yUUJOvKChlyd4uUKi5uZP2q4=' 'sha256-44e2s1vJaol9Bp0naKiKFDwNSJoylpgPpp6rzPC2o14=' 'sha256-BsNvrr9vD2G93GktYgF7HERjrmuAiDuih8FSB1j8ywg=' 'sha256-FZPqyHdgz6HIu5RS/qVDSYq65Qq0xKuubWyA9zKsTTc=' 'sha256-JIVxvs6Rw+rJmgmXElfbuMPe9Pjek6naYMHTLpHx0dI=' 'sha256-Nac0BBX3H7LIY9OpafioJImS9uKKYQV5eqxNJL9ntpI=' 'sha256-V6JcMApp++BaaULpIULnEKmZSfj61oKlGw3BkGpHFbk=' 'sha256-VR9kkZkhfYPbnzTuKRHEbGAMBf26g96iBiDr6360PTI=' 'sha256-WaRJgSXJgFpUTuc3unXer8ZVyvODdevfDJ8/RZAQlgc=' 'sha256-b0xevqtvZCD0FzKTJVBl2ze8jhkKWplCX5kIbu/+YRI=' 'sha256-iE/+allPB2MRlsDt/SZebQJQDpD9tIygjehejg/87eM=' 'sha256-j/QJvrPgYU8PhsBlp4ZtZqklC/tfMps5s/Mi2JzFyyc='; font-src 'self' data:; form-action 'self' https://t.me https://vk.com; frame-src https://mc.yandex.ru https://mc.yandex.com https://*.yandex.ru https://*.yandex.com
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000
+
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/rss.xml
+  X-Robots-Tag: noindex, follow
