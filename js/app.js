@@ -50,11 +50,24 @@ const productUrl = p => `product/${p.id}`;
 
 // Современным браузерам — WebP, остальным — JPEG
 const webp = src => src.replace(/\.jpg(\?|$)/, ".webp$1");
-const srcsetFor = src => {
+// PHOTO_WIDTHS генерируется tools/build_data.py: реальная ширина каждого фото
+// и только те варианты 640/960/1280, которые существуют на диске. Иначе браузер
+// выбирал несуществующий файл (фото VK шириной 533 px) и картинка не грузилась.
+const photoInfo = src => {
   const m = (src || "").match(/^(.*)\.jpg(\?.*)?$/i);
-  if (!m) return webp(src);
-  const base = m[1], q = m[2] || "";
-  return [640,960,1280].map(w => `${base}_${w}.webp${q} ${w}w`).concat([`${base}.webp${q} 2000w`]).join(", ");
+  if (!m) return null;
+  const key = m[1].replace(/^(\.\.\/|\.\/|\/)+/, "");
+  const info = (window.PHOTO_WIDTHS || {})[key];
+  return { base: m[1], q: m[2] || "", info };
+};
+const srcsetFor = src => {
+  const found = photoInfo(src);
+  if (!found) return webp(src);
+  const { base, q, info } = found;
+  if (!info) return `${base}.webp${q}`;
+  const list = (info.v || []).map(w => `${base}_${w}.webp${q} ${w}w`);
+  list.push(`${base}.webp${q} ${info.w}w`);
+  return list.join(", ");
 };
 const thumbWebp = src => (src||"").replace(/\.jpg(\?.*)?$/i, "_t.webp$1");
 const thumbJpg = src => (src||"").replace(/\.jpg(\?.*)?$/i, "_t.jpg$1");

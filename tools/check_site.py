@@ -2,7 +2,7 @@
 """Быстрая проверка собранного сайта (site/) перед деплоем."""
 
 from pathlib import Path
-import sys, re
+import json, sys, re
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,6 +76,25 @@ def main():
         if (SITE / "sitemap.xml").exists()
         else ""
     )
+    # карта ширин фото: браузер не должен получать несуществующие варианты
+    data_js = (
+        (SITE / "js" / "data.js").read_text(encoding="utf-8", errors="ignore")
+        if (SITE / "js" / "data.js").exists()
+        else ""
+    )
+    m = re.search(r"window\.PHOTO_WIDTHS = (\{.*?\});\n", data_js, re.S)
+    if not m:
+        errs.append("нет window.PHOTO_WIDTHS в js/data.js")
+    else:
+        try:
+            widths = json.loads(m.group(1))
+        except ValueError as e:
+            errs.append(f"PHOTO_WIDTHS: некорректный JSON ({e})")
+            widths = {}
+        for key, info in widths.items():
+            for w in info.get("v", []):
+                if not (SITE / f"{key}_{w}.webp").exists():
+                    errs.append(f"PHOTO_WIDTHS: нет файла {key}_{w}.webp")
     urls = len(re.findall(r"<loc>", sm))
     if urls < 10:
         errs.append(f"подозрительно мало URL в sitemap: {urls}")
@@ -275,8 +294,6 @@ def main():
         errs.append(f"<img> без width/height: {no_dims}")
 
     # валидность JSON-LD (микроразметка)
-    import json
-
     bad_jsonld = []
     for page in SITE.rglob("*.html"):
         try:

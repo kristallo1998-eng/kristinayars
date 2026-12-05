@@ -274,6 +274,31 @@ def build_products(items):
     return products
 
 
+def photo_widths(products):
+    """Реальная ширина фото и существующие варианты 640/960/1280 для srcset.
+
+    Фото из VK часто 533 px: вариантов 640/960/1280 для них нет, и браузер
+    не должен получать несуществующие URL.
+    """
+    out = {}
+    for p in products:
+        for photo in p["photos"]:
+            path = photo.split("?")[0]
+            stem = path[:-4] if path.lower().endswith(".jpg") else path
+            if stem in out:
+                continue
+            try:
+                with Image.open(ROOT / path) as im:
+                    width = im.width
+            except Exception:
+                continue
+            variants = [
+                w for w in (640, 960, 1280) if (ROOT / f"{stem}_{w}.webp").exists()
+            ]
+            out[stem] = {"w": width, "v": variants}
+    return out
+
+
 def main():
     items = load_items()
     products = build_products(items)
@@ -285,6 +310,11 @@ def main():
         "const CATS = " + json.dumps(CATS, ensure_ascii=False, indent=2) + ";",
         "",
         "const COLORS = " + json.dumps(COLORS, ensure_ascii=False, indent=2) + ";",
+        "",
+        "// Реальные ширины фото и существующие WebP-варианты для srcset.",
+        "window.PHOTO_WIDTHS = "
+        + json.dumps(photo_widths(products), ensure_ascii=False, sort_keys=True)
+        + ";",
         "",
         "const PRODUCTS = [",
     ]

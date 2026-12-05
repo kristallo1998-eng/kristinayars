@@ -47,13 +47,18 @@
       : [main.getAttribute("src")];
     let idx = 0;
 
-    // адаптивный srcset для WebP: 640/960/1280 + оригинал
+    // адаптивный srcset для WebP: только реально существующие варианты.
+    // PHOTO_WIDTHS генерирует tools/build_data.py (фото VK бывают 533 px —
+    // выдуманные 640/960/1280 давали 404 и пустую картинку).
     const srcsetFor = (src) => {
       const m = src.match(/^(.*)\.jpg(\?.*)?$/i);
       if (!m) return "";
       const base = m[1], q = m[2] || "";
-      const list = [640, 960, 1280].map(w => `${base}_${w}.webp${q} ${w}w`);
-      list.push(`${base}.webp${q} 2000w`);
+      const key = base.replace(/^(\.\.\/|\.\/|\/)+/, "");
+      const info = (window.PHOTO_WIDTHS || {})[key];
+      if (!info) return `${base}.webp${q}`;
+      const list = (info.v || []).map(w => `${base}_${w}.webp${q} ${w}w`);
+      list.push(`${base}.webp${q} ${info.w}w`);
       return list.join(", ");
     };
 
