@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTO_W, PHOTO_H = 533, 640
 
 # Версия URL фото: меняем при перевыпуске картинок, чтобы браузеры не брали старые из кэша
-PHOTO_V = "?v=2"
+PHOTO_V = "?v=3"
 
 
 @lru_cache(maxsize=None)

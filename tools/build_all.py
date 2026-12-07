@@ -125,6 +125,7 @@ def main():
         # сначала варианты WebP, затем данные: в data.js попадает карта
         # реально существующих ширин для srcset
         "build_variants.py",
+        "build_thumbs.py",
         "build_data.py",
         "build_hero.py",
         "build_pages.py",

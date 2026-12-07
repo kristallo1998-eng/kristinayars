@@ -52,6 +52,13 @@ def main():
                     out, "WEBP", quality=WEBP_QUALITY, method=6
                 )
                 made += 1
+            # Полноразмерный WebP: srcset ссылается на <id>_<n>.webp как на
+            # самый крупный кандидат. Если файла нет (например, JPEG заменили),
+            # создаём его, чтобы браузер не получал 404.
+            full = src.with_suffix(".webp")
+            if not full.exists():
+                im.save(full, "WEBP", quality=WEBP_QUALITY, method=6)
+                made += 1
     print(f"Вариантов создано: {made} (всего фото: {len(photos)})")
 
 
