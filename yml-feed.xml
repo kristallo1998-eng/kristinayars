@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2026-12-07 04:52">
+<yml_catalog date="2026-12-08 03:25">
   <shop>
     <name>KRISTINAYARS</name>
     <company>Черняк Кристина Олеговна, самозанятый (НПД)</company>
@@ -21,7 +21,7 @@
     </delivery-options>
     <offers>
       <offer id="14473589" available="true">
-        <url>https://www.kristinayars.ru/product/14473589.html</url>
+        <url>https://www.kristinayars.ru/product/14473589</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -36,7 +36,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473673" available="true">
-        <url>https://www.kristinayars.ru/product/14473673.html</url>
+        <url>https://www.kristinayars.ru/product/14473673</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -51,7 +51,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473619" available="true">
-        <url>https://www.kristinayars.ru/product/14473619.html</url>
+        <url>https://www.kristinayars.ru/product/14473619</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -66,7 +66,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473645" available="true">
-        <url>https://www.kristinayars.ru/product/14473645.html</url>
+        <url>https://www.kristinayars.ru/product/14473645</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -79,7 +79,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473580" available="true">
-        <url>https://www.kristinayars.ru/product/14473580.html</url>
+        <url>https://www.kristinayars.ru/product/14473580</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -94,7 +94,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473255" available="true">
-        <url>https://www.kristinayars.ru/product/14473255.html</url>
+        <url>https://www.kristinayars.ru/product/14473255</url>
         <price>13800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -109,7 +109,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473639" available="true">
-        <url>https://www.kristinayars.ru/product/14473639.html</url>
+        <url>https://www.kristinayars.ru/product/14473639</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -124,7 +124,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473594" available="true">
-        <url>https://www.kristinayars.ru/product/14473594.html</url>
+        <url>https://www.kristinayars.ru/product/14473594</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -139,7 +139,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473285" available="true">
-        <url>https://www.kristinayars.ru/product/14473285.html</url>
+        <url>https://www.kristinayars.ru/product/14473285</url>
         <price>13800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -154,7 +154,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473242" available="true">
-        <url>https://www.kristinayars.ru/product/14473242.html</url>
+        <url>https://www.kristinayars.ru/product/14473242</url>
         <price>13800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -169,7 +169,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473631" available="true">
-        <url>https://www.kristinayars.ru/product/14473631.html</url>
+        <url>https://www.kristinayars.ru/product/14473631</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -182,7 +182,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473654" available="true">
-        <url>https://www.kristinayars.ru/product/14473654.html</url>
+        <url>https://www.kristinayars.ru/product/14473654</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -197,7 +197,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473620" available="true">
-        <url>https://www.kristinayars.ru/product/14473620.html</url>
+        <url>https://www.kristinayars.ru/product/14473620</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -212,7 +212,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14472504" available="true">
-        <url>https://www.kristinayars.ru/product/14472504.html</url>
+        <url>https://www.kristinayars.ru/product/14472504</url>
         <price>14500</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -227,7 +227,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14472603" available="true">
-        <url>https://www.kristinayars.ru/product/14472603.html</url>
+        <url>https://www.kristinayars.ru/product/14472603</url>
         <price>14500</price>
         <currencyId>RUB</currencyId>
         <categoryId>suits</categoryId>
@@ -242,7 +242,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473318" available="true">
-        <url>https://www.kristinayars.ru/product/14473318.html</url>
+        <url>https://www.kristinayars.ru/product/14473318</url>
         <price>7400</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -257,7 +257,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473788" available="true">
-        <url>https://www.kristinayars.ru/product/14473788.html</url>
+        <url>https://www.kristinayars.ru/product/14473788</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -272,7 +272,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473748" available="true">
-        <url>https://www.kristinayars.ru/product/14473748.html</url>
+        <url>https://www.kristinayars.ru/product/14473748</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -287,7 +287,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473745" available="true">
-        <url>https://www.kristinayars.ru/product/14473745.html</url>
+        <url>https://www.kristinayars.ru/product/14473745</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -302,7 +302,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473786" available="true">
-        <url>https://www.kristinayars.ru/product/14473786.html</url>
+        <url>https://www.kristinayars.ru/product/14473786</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -317,7 +317,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473785" available="true">
-        <url>https://www.kristinayars.ru/product/14473785.html</url>
+        <url>https://www.kristinayars.ru/product/14473785</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -332,7 +332,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473740" available="true">
-        <url>https://www.kristinayars.ru/product/14473740.html</url>
+        <url>https://www.kristinayars.ru/product/14473740</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -347,7 +347,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473310" available="true">
-        <url>https://www.kristinayars.ru/product/14473310.html</url>
+        <url>https://www.kristinayars.ru/product/14473310</url>
         <price>7400</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -361,7 +361,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473783" available="true">
-        <url>https://www.kristinayars.ru/product/14473783.html</url>
+        <url>https://www.kristinayars.ru/product/14473783</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -376,7 +376,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473784" available="true">
-        <url>https://www.kristinayars.ru/product/14473784.html</url>
+        <url>https://www.kristinayars.ru/product/14473784</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -391,7 +391,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473736" available="true">
-        <url>https://www.kristinayars.ru/product/14473736.html</url>
+        <url>https://www.kristinayars.ru/product/14473736</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -406,7 +406,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473323" available="true">
-        <url>https://www.kristinayars.ru/product/14473323.html</url>
+        <url>https://www.kristinayars.ru/product/14473323</url>
         <price>7400</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -420,7 +420,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473733" available="true">
-        <url>https://www.kristinayars.ru/product/14473733.html</url>
+        <url>https://www.kristinayars.ru/product/14473733</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -434,7 +434,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14472840" available="true">
-        <url>https://www.kristinayars.ru/product/14472840.html</url>
+        <url>https://www.kristinayars.ru/product/14472840</url>
         <price>7900</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -449,7 +449,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14472765" available="true">
-        <url>https://www.kristinayars.ru/product/14472765.html</url>
+        <url>https://www.kristinayars.ru/product/14472765</url>
         <price>7900</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -464,7 +464,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3557242" available="true">
-        <url>https://www.kristinayars.ru/product/3557242.html</url>
+        <url>https://www.kristinayars.ru/product/3557242</url>
         <price>7300</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -480,7 +480,7 @@
         <adult>false</adult>
       </offer>
       <offer id="2761756" available="true">
-        <url>https://www.kristinayars.ru/product/2761756.html</url>
+        <url>https://www.kristinayars.ru/product/2761756</url>
         <price>7500</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -495,7 +495,7 @@
         <adult>false</adult>
       </offer>
       <offer id="2761760" available="true">
-        <url>https://www.kristinayars.ru/product/2761760.html</url>
+        <url>https://www.kristinayars.ru/product/2761760</url>
         <price>7500</price>
         <currencyId>RUB</currencyId>
         <categoryId>hoodies</categoryId>
@@ -510,7 +510,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473342" available="true">
-        <url>https://www.kristinayars.ru/product/14473342.html</url>
+        <url>https://www.kristinayars.ru/product/14473342</url>
         <price>6400</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -525,7 +525,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473707" available="true">
-        <url>https://www.kristinayars.ru/product/14473707.html</url>
+        <url>https://www.kristinayars.ru/product/14473707</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -540,7 +540,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473721" available="true">
-        <url>https://www.kristinayars.ru/product/14473721.html</url>
+        <url>https://www.kristinayars.ru/product/14473721</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -554,7 +554,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473717" available="true">
-        <url>https://www.kristinayars.ru/product/14473717.html</url>
+        <url>https://www.kristinayars.ru/product/14473717</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -568,7 +568,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473713" available="true">
-        <url>https://www.kristinayars.ru/product/14473713.html</url>
+        <url>https://www.kristinayars.ru/product/14473713</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -582,7 +582,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473691" available="true">
-        <url>https://www.kristinayars.ru/product/14473691.html</url>
+        <url>https://www.kristinayars.ru/product/14473691</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -596,7 +596,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473351" available="true">
-        <url>https://www.kristinayars.ru/product/14473351.html</url>
+        <url>https://www.kristinayars.ru/product/14473351</url>
         <price>6400</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -611,7 +611,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473336" available="true">
-        <url>https://www.kristinayars.ru/product/14473336.html</url>
+        <url>https://www.kristinayars.ru/product/14473336</url>
         <price>6400</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -626,7 +626,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14473062" available="true">
-        <url>https://www.kristinayars.ru/product/14473062.html</url>
+        <url>https://www.kristinayars.ru/product/14473062</url>
         <price>6600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -641,7 +641,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14472983" available="true">
-        <url>https://www.kristinayars.ru/product/14472983.html</url>
+        <url>https://www.kristinayars.ru/product/14472983</url>
         <price>6600</price>
         <currencyId>RUB</currencyId>
         <categoryId>pants</categoryId>
@@ -656,7 +656,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14864083" available="true">
-        <url>https://www.kristinayars.ru/product/14864083.html</url>
+        <url>https://www.kristinayars.ru/product/14864083</url>
         <price>33400</price>
         <currencyId>RUB</currencyId>
         <categoryId>outer</categoryId>
@@ -672,7 +672,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3730657" available="true">
-        <url>https://www.kristinayars.ru/product/3730657.html</url>
+        <url>https://www.kristinayars.ru/product/3730657</url>
         <price>57000</price>
         <currencyId>RUB</currencyId>
         <categoryId>outer</categoryId>
@@ -687,7 +687,7 @@
         <adult>false</adult>
       </offer>
       <offer id="4052628" available="true">
-        <url>https://www.kristinayars.ru/product/4052628.html</url>
+        <url>https://www.kristinayars.ru/product/4052628</url>
         <price>33000</price>
         <currencyId>RUB</currencyId>
         <categoryId>outer</categoryId>
@@ -703,7 +703,7 @@
         <adult>false</adult>
       </offer>
       <offer id="4818053" available="true">
-        <url>https://www.kristinayars.ru/product/4818053.html</url>
+        <url>https://www.kristinayars.ru/product/4818053</url>
         <price>45000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -719,7 +719,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3730656" available="true">
-        <url>https://www.kristinayars.ru/product/3730656.html</url>
+        <url>https://www.kristinayars.ru/product/3730656</url>
         <price>45000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -732,7 +732,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3562360" available="true">
-        <url>https://www.kristinayars.ru/product/3562360.html</url>
+        <url>https://www.kristinayars.ru/product/3562360</url>
         <price>25000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -747,7 +747,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3562294" available="true">
-        <url>https://www.kristinayars.ru/product/3562294.html</url>
+        <url>https://www.kristinayars.ru/product/3562294</url>
         <price>15000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -763,7 +763,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3971866" available="true">
-        <url>https://www.kristinayars.ru/product/3971866.html</url>
+        <url>https://www.kristinayars.ru/product/3971866</url>
         <price>15000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -778,7 +778,7 @@
         <adult>false</adult>
       </offer>
       <offer id="4105743" available="true">
-        <url>https://www.kristinayars.ru/product/4105743.html</url>
+        <url>https://www.kristinayars.ru/product/4105743</url>
         <price>17000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -794,7 +794,7 @@
         <adult>false</adult>
       </offer>
       <offer id="3557229" available="true">
-        <url>https://www.kristinayars.ru/product/3557229.html</url>
+        <url>https://www.kristinayars.ru/product/3557229</url>
         <price>14000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -807,7 +807,7 @@
         <adult>false</adult>
       </offer>
       <offer id="4106926" available="true">
-        <url>https://www.kristinayars.ru/product/4106926.html</url>
+        <url>https://www.kristinayars.ru/product/4106926</url>
         <price>9000</price>
         <currencyId>RUB</currencyId>
         <categoryId>classic</categoryId>
@@ -823,7 +823,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14471824" available="true">
-        <url>https://www.kristinayars.ru/product/14471824.html</url>
+        <url>https://www.kristinayars.ru/product/14471824</url>
         <price>5200</price>
         <currencyId>RUB</currencyId>
         <categoryId>tees</categoryId>
@@ -838,7 +838,7 @@
         <adult>false</adult>
       </offer>
       <offer id="14471749" available="true">
-        <url>https://www.kristinayars.ru/product/14471749.html</url>
+        <url>https://www.kristinayars.ru/product/14471749</url>
         <price>5200</price>
         <currencyId>RUB</currencyId>
         <categoryId>tees</categoryId>
@@ -852,7 +852,7 @@
         <adult>false</adult>
       </offer>
       <offer id="13221123" available="true">
-        <url>https://www.kristinayars.ru/product/13221123.html</url>
+        <url>https://www.kristinayars.ru/product/13221123</url>
         <price>2900</price>
         <currencyId>RUB</currencyId>
         <categoryId>acc</categoryId>
@@ -864,7 +864,7 @@
         <adult>false</adult>
       </offer>
       <offer id="4847629" available="true">
-        <url>https://www.kristinayars.ru/product/4847629.html</url>
+        <url>https://www.kristinayars.ru/product/4847629</url>
         <price>2900</price>
         <currencyId>RUB</currencyId>
         <categoryId>acc</categoryId>

@@ -971,7 +971,7 @@ def main():
                 "@type": "ListItem",
                 "position": i,
                 "name": p["name"],
-                "url": site(f"product/{p['id']}.html"),
+                "url": site(f"product/{p['id']}"),
             }
             for i, p in enumerate(products, 1)
         ],

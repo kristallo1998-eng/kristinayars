@@ -82,7 +82,7 @@ def build():
             "offer",
             {"id": str(p["id"]), "available": "true"},
         )
-        ET.SubElement(offer, "url").text = f"{SITE_URL}/product/{p['id']}.html"
+        ET.SubElement(offer, "url").text = f"{SITE_URL}/product/{p['id']}"
         ET.SubElement(offer, "price").text = str(int(p["price"]))
         ET.SubElement(offer, "currencyId").text = "RUB"
         ET.SubElement(offer, "categoryId").text = p["cat"]

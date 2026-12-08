@@ -75,7 +75,7 @@ def build_item(root_ch, p):
     item(it, "id", str(p["id"]))
     item(it, "title", esc_limit(title, 150))
     item(it, "description", clean_description(p["desc"], p["name"]))
-    item(it, "link", f"{SITE_URL}/product/{p['id']}.html")
+    item(it, "link", f"{SITE_URL}/product/{p['id']}")
     item(it, "image_link", f"{SITE_URL}/{photos[0]}")
     if len(photos) > 1:
         item(
