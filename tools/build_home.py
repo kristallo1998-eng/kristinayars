@@ -51,6 +51,8 @@ COLOR_NAME = {
 }
 GENDER = {"f": "Женское", "m": "Мужское", "u": "Унисекс"}
 
+TOP_JSON = ROOT / "data" / "top_products.json"
+
 
 def esc(s):
     return html.escape(str(s), quote=True)
@@ -111,6 +113,35 @@ def card(p, index=0):
       </article>"""
 
 
+def top_block(products):
+    """Блок «Часто смотрят» на главной — топ товаров из data/top_products.json.
+
+    JSON создаётся командой `python3 tools/metrika.py top-products 30`.
+    Без JSON (или если ни один топ-товар не найден в каталоге) блок не выводится.
+    """
+    if not TOP_JSON.exists():
+        return ""
+    try:
+        data = json.loads(TOP_JSON.read_text(encoding="utf-8"))
+    except ValueError:
+        return ""
+    by_id = {p["id"]: p for p in products}
+    top = [by_id[i["id"]] for i in data.get("items", []) if i.get("id") in by_id]
+    if not top:
+        return ""
+    cards = "\n".join(card(p, 6 + i) for i, p in enumerate(top))
+    days = data.get("days", 30)
+    return f"""<!-- TOP:START -->
+    <section id="top-products" class="section">
+      <h2>Часто смотрят</h2>
+      <p class="count">Топ-{len(top)} товаров по просмотрам за {days} дней — по данным Яндекс.Метрики.</p>
+      <div class="grid grid-top" id="top-grid">
+{cards}
+      </div>
+    </section>
+    <!-- TOP:END -->"""
+
+
 def main():
     items = load_items()
     products = build_products(items)
@@ -137,6 +168,29 @@ def main():
         )
     index.write_text(text, encoding="utf-8")
     print(f"Главная: вставлено {len(products)} карточек в HTML")
+
+    # блок «Часто смотрят» — сразу после каталога, перед «Как купить»
+    text = index.read_text(encoding="utf-8")
+    block = top_block(products)
+    if "<!-- TOP:START -->" in text:
+        text = re.sub(
+            r"<!-- TOP:START -->.*?<!-- TOP:END -->",
+            lambda m: block,
+            text,
+            count=1,
+            flags=re.S,
+        )
+    elif block:
+        text = text.replace(
+            "    <!-- HOW TO BUY -->",
+            block + "\n\n    <!-- HOW TO BUY -->",
+            1,
+        )
+    index.write_text(text, encoding="utf-8")
+    print(
+        "Главная: блок «Часто смотрят» "
+        + ("обновлён" if block else "скрыт (нет данных)")
+    )
 
     # карточки категорий и блога — тоже статические, проверяем, что ссылки на месте
     print("Готово.")

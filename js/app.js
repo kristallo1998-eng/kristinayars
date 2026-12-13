@@ -135,7 +135,9 @@ function render() {
    Вынесено отдельно, чтобы при загрузке страницы не перерисовывать весь каталог:
    в HTML уже есть все 58 карточек, а их замена давала CLS 0.62. */
 function bindCards() {
-  for (const el of $("grid").querySelectorAll(".pcard")) {
+  for (const el of document.querySelectorAll("#grid .pcard, #top-grid .pcard")) {
+    if (el.dataset.bound) continue;   // блок «Часто смотрят» не перерисовывается
+    el.dataset.bound = "1";
     const p = PRODUCTS.find(x => x.id === +el.dataset.id);
     const more = el.querySelector(".pcard-more");
     if (more) more.onclick = () => ymGoal("product_open", productParams(p));
@@ -153,7 +155,9 @@ function bindCards() {
 
 /* Прокрутка фото в карточке: наведение мыши (десктоп) и свайп (телефон) */
 function bindHoverGallery() {
-  for (const card of $("grid").querySelectorAll(".pcard")) {
+  for (const card of document.querySelectorAll("#grid .pcard, #top-grid .pcard")) {
+    if (card.dataset.gallery) continue;
+    card.dataset.gallery = "1";
     const img = card.querySelector(".pcard-img img");
     const badge = card.querySelector(".pcard-badge");
     let photos = [];

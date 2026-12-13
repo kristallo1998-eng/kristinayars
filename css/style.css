@@ -259,8 +259,12 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .grid.view-5 .pcard-more, .grid.view-6 .pcard-more { font-size: 11px; margin-top: 6px; }
 .grid.view-6 .pcard-name { display: none; }
 
+/* TOP — блок «Часто смотрят» на главной (после каталога) */
+.grid-top { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
+  .grid-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.view-list .pcard-img { width: 110px; min-width: 110px; }
   /* выбранный вид уважается и на телефоне: колонок столько, сколько выбрано */
   .grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

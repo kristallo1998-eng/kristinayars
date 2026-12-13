@@ -12,6 +12,7 @@
 
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -112,6 +113,52 @@ def pages(days):
         print(f"  {met[0]:>5} просмотров · {met[1]:>5} пользователей · {dim}")
 
 
+def top_products(days=30, limit=10):
+    """Топ товаров по просмотрам → data/top_products.json.
+
+    Из этого JSON build_home.py собирает блок «Часто смотрят» на главной.
+    """
+    d1, d2 = period(days)
+    data = get(
+        "/stat/v1/data",
+        {
+            "ids": COUNTER,
+            "metrics": "ym:pv:pageviews,ym:pv:users",
+            "dimensions": "ym:pv:URLPath",
+            "date1": d1,
+            "date2": d2,
+            "sort": "-ym:pv:pageviews",
+            "limit": 1000,
+        },
+    )
+    views = {}
+    for row in data.get("data", []):
+        path = row["dimensions"][0].get("name", "")
+        m = re.search(r"/product/(\d+)", path)
+        if not m:
+            continue
+        pid = int(m.group(1))
+        v = row["metrics"][0] or 0
+        views[pid] = views.get(pid, 0) + v  # .html и query-варанты URL складываем
+    items = sorted(views.items(), key=lambda kv: -kv[1])[:limit]
+    out = ROOT / "data" / "top_products.json"
+    out.write_text(
+        json.dumps(
+            {
+                "days": days,
+                "date1": d1,
+                "date2": d2,
+                "items": [{"id": pid, "views": v} for pid, v in items],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"Топ товаров {d1} — {d2}: {len(items)} позиций → data/top_products.json")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "summary"
     days = int(sys.argv[2]) if len(sys.argv) > 2 else 7
@@ -119,5 +166,7 @@ if __name__ == "__main__":
         summary(days)
     elif cmd == "pages":
         pages(days)
+    elif cmd == "top-products":
+        top_products(days)
     else:
-        raise SystemExit("Команды: summary, pages")
+        raise SystemExit("Команды: summary, pages, top-products")

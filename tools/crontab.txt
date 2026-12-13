@@ -16,3 +16,9 @@ PATH=/home/kristina/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 # Каждый понедельник в 10:00 — сводный отчёт GSC + GA4 + Merchant Center
 0 10 * * 1 cd /home/kristina/sites/kristinayars && .venv/bin/python tools/automation.py report >> listing/automation/cron.log 2>&1
+
+# Ежедневно в 09:45 — IndexNow: оповестить поиск об изменённых URL
+45 9 * * * cd /home/kristina/sites/kristinayars && python3 tools/indexnow_changed.py >> listing/automation/cron.log 2>&1
+
+# Каждый понедельник в 10:30 — обновить топ товаров для блока «Часто смотрят» на главной
+30 10 * * 1 cd /home/kristina/sites/kristinayars && python3 tools/metrika.py top-products 30 >> listing/automation/cron.log 2>&1

@@ -25,6 +25,7 @@ KEY_EVENTS = [
     "product_view",  # просмотр страницы товара
     "quicklook",  # открытие быстрого просмотра в каталоге
     "order_start",  # переход к оформлению/оплате
+    "order_submit",  # отправка заказа в Telegram/VK
     "cart_add",  # добавление в корзину
     "order_tg",  # заявка в Telegram
     "order_vk",  # заявка в VK

@@ -71,6 +71,19 @@ def values(row):
     ]
 
 
+def norm_path(p):
+    """Обрезаем исторические дубли URL: /x.html → /x, /index.html → /.
+
+    Сайт уже отдаёт 301 с .html на чистые URL (коммит 5f376ec0), старые
+    визиты в GA4 остаются с расширением — склеиваем их в отчёте.
+    """
+    if p.endswith("/index.html"):
+        return p[: -len("index.html")]
+    if p.endswith(".html"):
+        return p[: -len(".html")]
+    return p
+
+
 def summary(days):
     data = report(
         [
@@ -108,8 +121,15 @@ def pages(days):
         limit=20,
     )
     print(f"Топ страниц за {days} дней:")
+    agg = {}
     for row in data.get("rows", []):
         path, views, sessions, users = values(row)
+        path = norm_path(path)
+        a = agg.setdefault(path, [0, 0, 0])
+        a[0] += int(views or 0)
+        a[1] += int(sessions or 0)
+        a[2] += int(users or 0)
+    for path, (views, sessions, users) in sorted(agg.items(), key=lambda kv: -kv[1][0]):
         print(
             f"  {views:>6} просмотров · {sessions:>5} сеансов · {users:>5} юзеров · {path}"
         )
