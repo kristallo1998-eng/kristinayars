@@ -264,7 +264,16 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
-  .grid-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* «Часто смотрят» на телефоне — горизонтальная карусель вместо 5 рядов */
+  .grid-top {
+    grid-template-columns: none; grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 58vw); gap: 12px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px; scrollbar-width: none;
+  }
+  .grid-top::-webkit-scrollbar { display: none; }
+  .grid-top .pcard { scroll-snap-align: start; }
   .grid.view-list .pcard-img { width: 110px; min-width: 110px; }
   /* выбранный вид уважается и на телефоне: колонок столько, сколько выбрано */
   .grid.view-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
