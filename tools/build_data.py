@@ -23,6 +23,35 @@ PHOTO_W, PHOTO_H = 533, 640
 # Версия URL фото: меняем при перевыпуске картинок, чтобы браузеры не брали старые из кэша
 PHOTO_V = "?v=3"
 
+# Кэш анализа фото (таблица размеров? цвет изделия?) — картинки разбираются
+# один раз, а не в каждом из 7 скриптов сборки. Ключ включает mtime и размер,
+# поэтому при замене файла анализ пересчитывается сам.
+IMG_CACHE = ROOT / "data" / ".img-cache.json"
+_img_cache = None
+
+
+def _img_cache_data():
+    global _img_cache
+    if _img_cache is None:
+        try:
+            _img_cache = json.loads(IMG_CACHE.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError):
+            _img_cache = {}
+    return _img_cache
+
+
+def _img_key(path: Path, kind: str) -> str:
+    st = path.stat()
+    rel = path.relative_to(ROOT).as_posix() if path.is_absolute() else path.as_posix()
+    return f"{rel}|{st.st_mtime_ns}|{st.st_size}|{kind}"
+
+
+def save_img_cache():
+    if _img_cache is not None:
+        IMG_CACHE.write_text(
+            json.dumps(_img_cache, ensure_ascii=False), encoding="utf-8"
+        )
+
 
 @lru_cache(maxsize=None)
 def image_size(rel_path):
@@ -92,6 +121,13 @@ def garment_color(path: Path):
     Центральная полоса — это само изделие (фото студийные, с серым фоном),
     верхний перцентиль отбрасывает провалы в тени.
     """
+    cache = _img_cache_data()
+    try:
+        key = _img_key(path, "color")
+    except OSError:
+        key = None
+    if key and key in cache:
+        return tuple(cache[key])
     try:
         im = Image.open(path).convert("RGB").resize((64, 76))
     except Exception:
@@ -110,9 +146,10 @@ def garment_color(path: Path):
     hi = pts[min(len(pts) - 1, int(len(pts) * 0.85))]
     # если верхний перцентиль кратно светлее медианы — это блик или светлая вещь
     # под одеждой, берём медиану
-    if sum(hi) > 2.2 * sum(med) + 60:
-        return med
-    return hi
+    res = med if sum(hi) > 2.2 * sum(med) + 60 else hi
+    if key:
+        cache[key] = list(res)
+    return res
 
 
 def classify(r, g, b):
@@ -205,6 +242,13 @@ def esc(s: str) -> str:
 
 def is_size_chart(path: Path) -> bool:
     """Таблица размеров — тёмный кадр с сеткой: линии идут через всю ширину."""
+    cache = _img_cache_data()
+    try:
+        key = _img_key(path, "chart")
+    except OSError:
+        key = None
+    if key and key in cache:
+        return cache[key]
     try:
         im = Image.open(path).convert("L").resize((120, 144))
     except Exception:
@@ -216,7 +260,10 @@ def is_size_chart(path: Path) -> bool:
         strong = sum(1 for x in range(w - 1) if abs(px[x + 1, y] - px[x, y]) > 28)
         if strong / w > 0.55:
             rows += 1
-    return rows >= 4
+    res = rows >= 4
+    if key:
+        cache[key] = res
+    return res
 
 
 def load_items():
@@ -271,6 +318,7 @@ def build_products(items):
     # Порядок категорий — как в выпадающем списке, внутри категории — как в VK-маркете
     cat_order = {k: i for i, k in enumerate(CATS)}
     products.sort(key=lambda p: cat_order.get(p["cat"], 99))
+    save_img_cache()
     return products
 
 

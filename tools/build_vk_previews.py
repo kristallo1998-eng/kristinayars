@@ -35,6 +35,10 @@ W, H = 1200, 630
 def card(out_path, rel_path):
     """Фото целиком в окне 1200×630, без полей и без текста."""
     path = ROOT / str(rel_path).split("?")[0]
+    # превью не пересобираем, если исходник не менялся (каждый рендер ~0,7 с)
+    if out_path.exists() and path.exists():
+        if out_path.stat().st_mtime >= path.stat().st_mtime:
+            return
     canvas = Image.new("RGB", (W, H), (46, 45, 43))
     if path.exists():
         src = Image.open(path).convert("RGB")

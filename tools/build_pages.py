@@ -877,6 +877,12 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <div class="pdp-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
         <h1 class="pdp-name">{esc(p["name"])}</h1>
         <div class="pdp-price">{money(p["price"])}</div>
+        <ul class="pdp-trust">
+          <li>Пошив 2–3 дня</li>
+          <li>Гарантия 3 месяца</li>
+          <li>Возврат 7 дней</li>
+          <li>Доставка по России</li>
+        </ul>
         {spec_strip(color_names)}
         {desc_nav(p["desc"])}
         <div class="desc-clamp clamp-fill" id="pdp-desc-clamp">{desc_html(p["desc"])}</div>

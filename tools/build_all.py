@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -99,6 +100,10 @@ def collect(out: Path):
         else:
             dst = "/" + rel[: -len(".html")]
         rules.append(f"/{rel} {dst} 301")
+    # старые страницы модалок/превью из GA4 — 404 в поиске и раздвоение статистики
+    for legacy in ("preview-modal", "preview-modal-expanded"):
+        rules.append(f"/{legacy} / 301")
+        rules.append(f"/{legacy}.html / 301")
     (out / "_redirects").write_text("\n".join(rules) + "\n", encoding="utf-8")
     print(f"Редиректы: {len(rules) - 1} правил (*.html → чистый URL)")
 
@@ -121,6 +126,7 @@ def main():
         if i + 1 < len(sys.argv):
             out = ROOT / sys.argv[i + 1]
 
+    total = time.monotonic()
     for script in (
         # сначала варианты WebP, затем данные: в data.js попадает карта
         # реально существующих ширин для srcset
@@ -143,18 +149,23 @@ def main():
         "fix_img_dims.py",
         "sync_versions.py",
     ):
-        print(f"→ {script}")
+        print(f"→ {script}", flush=True)
+        t0 = time.monotonic()
         r = subprocess.run([sys.executable, str(TOOLS / script)])
         if r.returncode:
             sys.exit(r.returncode)
+        # время этапа видно сразу — сборка не выглядит «зависшей»
+        print(f"   {script}: {time.monotonic() - t0:.1f} с", flush=True)
     if out:
+        t0 = time.monotonic()
         collect(out)
         # пост-обработка готовой сборки: инлайн минифицированного CSS,
         # defer для внешних скриптов и SHA-256 в CSP
         r = subprocess.run([sys.executable, str(TOOLS / "optimize_site.py"), str(out)])
         if r.returncode:
             sys.exit(r.returncode)
-    print("Готово.")
+        print(f"   сборка site/: {time.monotonic() - t0:.1f} с", flush=True)
+    print(f"Готово за {time.monotonic() - total:.1f} с", flush=True)
 
 
 if __name__ == "__main__":

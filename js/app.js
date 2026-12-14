@@ -518,10 +518,25 @@ function injectSchema() {
 
 /* ---------- init ---------- */
 
+let searchTimer = 0;
+let searchSent = "";
 $("f-search").oninput = e => {
   state.q = e.target.value.trim().toLowerCase();
   render();
-  if (state.q) ymGoal("search", { search_term_length: state.q.length, results: filtered().length });
+  // событие поиска — с дебаунсом: не на каждое нажатие, а один раз на запрос.
+  // search_term — стандартный параметр GA4 для отчёта «Поиск на сайте».
+  clearTimeout(searchTimer);
+  const q = state.q;
+  if (!q) return;
+  searchTimer = setTimeout(() => {
+    if (q === searchSent) return;
+    searchSent = q;
+    ymGoal("search", {
+      search_term: q.slice(0, 100),
+      search_term_length: q.length,
+      results: filtered().length,
+    });
+  }, 700);
 };
 $("f-search-btn").onclick = () => {
   const w = $("search-wrap"), i = $("f-search");
