@@ -536,6 +536,13 @@ $("f-search").oninput = e => {
       search_term_length: q.length,
       results: filtered().length,
     });
+    // стандартное событие GA4 — наполняет встроенный отчёт «Поиск на сайте»
+    if (window.gtag) {
+      window.gtag("event", "view_search_results", {
+        search_term: q.slice(0, 100),
+        results: filtered().length,
+      });
+    }
   }, 700);
 };
 $("f-search-btn").onclick = () => {

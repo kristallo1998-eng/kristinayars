@@ -47,6 +47,7 @@ CUSTOM_DIMENSIONS = {
     "size": "Order Size",
     "height": "Order Height",
     "delivery": "Delivery",
+    "search_term": "Search Term",
 }
 
 
