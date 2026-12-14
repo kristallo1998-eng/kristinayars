@@ -392,7 +392,18 @@ PERSONAL = [
 # ---------------------------------------------------------------- страница
 
 
-def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
+def build_page(
+    s,
+    title,
+    h1,
+    meta_desc,
+    slug,
+    sections,
+    summary,
+    updated,
+    requisites=True,
+    note=None,
+):
     nav = "\n".join(f'      <a href="{href}">{esc(text)}</a>' for text, href in NAV)
     toc = "\n".join(
         f'        <li><a href="#s{num}">{esc(name)}</a></li>'
@@ -411,6 +422,30 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
         for h, t in summary
     )
     url = f"{s['site']}/{slug}/"
+    req_block = (
+        f"""
+      <section class="offer-sec">
+        <h2 class="post-h2" id="s11">Реквизиты Оператора</h2>
+        <div class="offer-req">
+          <div><span>ФИО</span><b>{esc(s["name"])}</b></div>
+          <div><span>Статус</span><b>{esc(s["status"])}</b></div>
+          <div><span>ИНН</span><b>{esc(s["inn"])}</b></div>
+          <div><span>Адрес</span><b>{esc(s["address"])}</b></div>
+          <div><span>Телефон</span><b><a href="{esc(tel_href(s["phone"]))}">{esc(s["phone"])}</a></b></div>
+          <div><span>E-mail</span><b><a href="mailto:{esc(s["email"])}">{esc(s["email"])}</a></b></div>
+          <div><span>Сайт</span><b><a href="{esc(s["site"])}">{esc(s["site"])}</a></b></div>
+        </div>
+      </section>
+"""
+        if requisites
+        else ""
+    )
+    note_html = note or (
+        f"Вопросы по обработке данных: {esc(s['email'])} · {esc(s['phone'])} —\n"
+        "        отвечаем ежедневно. Связанные документы: "
+        '<a href="../offer/">публичная оферта</a>, '
+        '<a href="../privacy/">политика конфиденциальности</a>.'
+    )
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -475,22 +510,8 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
 
 {body}
 
-      <section class="offer-sec">
-        <h2 class="post-h2" id="s11">Реквизиты Оператора</h2>
-        <div class="offer-req">
-          <div><span>ФИО</span><b>{esc(s["name"])}</b></div>
-          <div><span>Статус</span><b>{esc(s["status"])}</b></div>
-          <div><span>ИНН</span><b>{esc(s["inn"])}</b></div>
-          <div><span>Адрес</span><b>{esc(s["address"])}</b></div>
-          <div><span>Телефон</span><b><a href="{esc(tel_href(s["phone"]))}">{esc(s["phone"])}</a></b></div>
-          <div><span>E-mail</span><b><a href="mailto:{esc(s["email"])}">{esc(s["email"])}</a></b></div>
-          <div><span>Сайт</span><b><a href="{esc(s["site"])}">{esc(s["site"])}</a></b></div>
-        </div>
-      </section>
-
-      <p class="note">Вопросы по обработке данных: {esc(s["email"])} · {esc(s["phone"])} —
-        отвечаем ежедневно. Связанные документы: <a href="../offer/">публичная оферта</a>,
-        <a href="../privacy/">политика конфиденциальности</a>.</p>
+{req_block}
+      <p class="note">{note_html}</p>
     </article>
   </main>
 
@@ -519,6 +540,9 @@ def build_page(s, title, h1, meta_desc, slug, sections, summary, updated):
 
 
 LEGAL_LINKS = (
+    ' · <a href="{p}delivery/">Доставка</a>'
+    ' · <a href="{p}returns/">Возврат</a>'
+    ' · <a href="{p}warranty/">Гарантия</a>'
     ' · <a href="{p}privacy/">Политика конфиденциальности</a>'
     ' · <a href="{p}personal-data/">Обработка персональных данных</a>'
     ' · <a href="{p}order/">Оплата заказа</a>'
@@ -534,6 +558,9 @@ def patch_footers(s):
         + list(ROOT.glob("offer/*.html"))
         + list(ROOT.glob("privacy/*.html"))
         + list(ROOT.glob("personal-data/*.html"))
+        + list(ROOT.glob("delivery/*.html"))
+        + list(ROOT.glob("returns/*.html"))
+        + list(ROOT.glob("warranty/*.html"))
         + list(ROOT.glob("product/*.html"))
         + list(ROOT.glob("category/*.html"))
         + list(ROOT.glob("blog/*.html"))
@@ -543,16 +570,21 @@ def patch_footers(s):
         prefix = "../" * depth
         text = path.read_text(encoding="utf-8")
         links = LEGAL_LINKS.format(p=prefix)
+        # блок перегенерируем целиком: состав ссылок меняется, и старый
+        # вариант с «уже проставлено» не давал добавить новые страницы
         m = re.search(r'<p class="footer-req">.*?</p>', text, flags=re.S)
-        if m and "privacy/" in m.group(0):
-            continue  # ссылки уже проставлены
         if m:
-            old_block = m.group(0)
-            block = old_block.replace("</p>", links + "</p>")
-            text = text.replace(old_block, block, 1)
+            contacts = "./#contacts" if depth == 0 else f"{prefix}#contacts"
+            block = (
+                f'<p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '
+                f'ИНН {esc(s["inn"])} · <a href="{prefix}offer/">Публичная оферта</a>'
+                f' · <a href="{contacts}">Контакты</a>{links}</p>'
+            )
+            if block != m.group(0):
+                text = text.replace(m.group(0), block, 1)
         else:
             indent = "    " if depth == 0 else "        "
-            contacts = "#contacts" if depth == 0 else f"{prefix}#contacts"
+            contacts = "./#contacts" if depth == 0 else f"{prefix}#contacts"
             text = text.replace(
                 '<p class="footer-links">',
                 f'{indent}<p class="footer-req">{esc(s["name"])}, {esc(s["status"])}, '

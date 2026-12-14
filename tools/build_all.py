@@ -48,6 +48,9 @@ SITE_DIRS = [
     "privacy",
     "personal-data",
     "order",
+    "delivery",
+    "returns",
+    "warranty",
 ]
 
 
@@ -144,6 +147,7 @@ def main():
         "build_blog.py",
         "build_seo.py",
         "build_offer.py",
+        "build_docs.py",
         "build_legal.py",
         "build_order.py",
         "fix_img_dims.py",

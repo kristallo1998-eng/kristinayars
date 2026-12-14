@@ -301,7 +301,7 @@ def article_page(a, all_articles=None, products=None):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{esc(page_title(a["title"]))}</title>
+  <title>{esc(page_title(a.get("seo_title") or a["title"]))}</title>
   <meta name="description" content="{esc(a["description"])}">
   <meta name="theme-color" content="#2E2D2B">
   <meta name="robots" content="index, follow, max-image-preview:large">
