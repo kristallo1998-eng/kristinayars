@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -28,6 +28,10 @@ from build_data import CATS, ROOT  # noqa: E402
 from build_pages import esc, site  # noqa: E402
 
 BRAND_NAME = "KRISTINAYARS"
+# Размер Pinterest-пина (2:3) — как у товарного каталога, чтобы RSS
+# можно было подключить к доске Pinterest без ручной подгонки.
+PIN_W, PIN_H = 1000, 1500
+PIN_BLOG_DIR = ROOT / "images" / "pt" / "blog"
 # Обложки для RSS: чтобы Дзен не видел 20 одинаковых картинок, берём
 # релевантное фото товара из каталога (только для ленты, не для страниц статей).
 RSS_COVERS = {
@@ -626,8 +630,47 @@ def landing_page(cfg, slug, extra_schema=None):
 """
 
 
+def pin_image_for_article(a, products_by_id):
+    """Фото 2:3 (1000×1500) для Pinterest/RSS. Возвращает (rel_path, size_bytes)."""
+    product = products_by_id.get(RSS_COVERS.get(a["slug"]))
+    candidates = []
+    if product and product.get("photos"):
+        candidates.extend(product["photos"])
+    own = a.get("image", "images/og.jpg")
+    # Универсальная обложка og.jpg горизонтальная (1200×630) — для пина 2:3
+    # плохой кроп. Для статей без товарного/своего фото берём мобильную обложку.
+    if own == "images/og.jpg":
+        candidates.append("images/cover-mobile.jpg")
+    else:
+        candidates.append(own)
+    candidates.append("images/cover-mobile.jpg")
+    candidates.append("images/og.jpg")
+
+    src = None
+    for image in candidates:
+        path = ROOT / image
+        if path.exists():
+            src = path
+            break
+    if not src:
+        return None, 0
+
+    PIN_BLOG_DIR.mkdir(parents=True, exist_ok=True)
+    dst = PIN_BLOG_DIR / f"{a['slug']}.jpg"
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        try:
+            im = Image.open(src).convert("RGB")
+            im = ImageOps.fit(
+                im, (PIN_W, PIN_H), method=Image.LANCZOS, centering=(0.5, 0.5)
+            )
+            im.save(dst, "JPEG", quality=82, optimize=True, progressive=True)
+        except Exception:
+            return None, 0
+    return dst.relative_to(ROOT).as_posix(), dst.stat().st_size
+
+
 def rss(articles, products):
-    """Лента для Дзена: CDATA, служебные category, картинка ≥700 px."""
+    """Лента для Дзена и Pinterest: RSS 2.0, картинка 2:3 (1000×1500)."""
     tz = timezone(timedelta(hours=3))
     now_dt = datetime.now(tz)
     now = format_datetime(now_dt)
@@ -639,26 +682,6 @@ def rss(articles, products):
         while href.startswith("../"):
             href = href[3:]
         return site(href)
-
-    def cover_for(a):
-        """Дзен принимает картинки от 700 px по ширине."""
-        product = products_by_id.get(RSS_COVERS.get(a["slug"]))
-        candidates = []
-        if product and product.get("photos"):
-            candidates.extend(product["photos"])
-        candidates.append(a.get("image", "images/og.jpg"))
-        candidates.append("images/og.jpg")
-        for image in candidates:
-            path = ROOT / image
-            if not path.exists():
-                continue
-            try:
-                with Image.open(path) as im:
-                    if im.width >= 700:
-                        return image, path.stat().st_size
-            except OSError:
-                continue
-        return None, 0
 
     items = []
     # Дзен считает актуальными материалы за 2–3 последних дня, поэтому
@@ -677,19 +700,24 @@ def rss(articles, products):
         )
         content += f'<p><a href="{url}">Читать полностью</a></p>'
 
-        image, length = cover_for(a)
+        image, length = pin_image_for_article(a, products_by_id)
         if image:
+            img_url = site(image)
+            alt = html.escape(a["title"], quote=True)
             media = (
-                f'<figure><img src="{site(image)}" alt="{html.escape(a["title"], quote=True)}">'
+                f'<figure><img src="{img_url}" alt="{alt}">'
                 f"<figcaption>{html.escape(a['title'])}</figcaption></figure>"
             )
             content = content.replace("</p>", "</p>\n" + media, 1)
-            enclosure = (
-                f'\n      <enclosure url="{site(image)}" '
+            image_tags = (
+                f'\n      <enclosure url="{img_url}" '
                 f'length="{length}" type="image/jpeg" />'
+                f'\n      <media:content url="{img_url}" medium="image" '
+                f'type="image/jpeg" width="{PIN_W}" height="{PIN_H}" />'
+                f"\n      <image>{img_url}</image>"
             )
         else:
-            enclosure = ""
+            image_tags = ""
 
         # Дзен ожидает HTML в CDATA, а не экранированный HTML.
         cdata = content.replace("]]>", "]]]]><![CDATA[>")
@@ -701,7 +729,7 @@ def rss(articles, products):
       <pubDate>{pub}</pubDate>
       <category>format-article</category>
       <category>index</category>
-      <media:rating scheme="urn:simple">nonadult</media:rating>{enclosure}
+      <media:rating scheme="urn:simple">nonadult</media:rating>{image_tags}
       <content:encoded><![CDATA[{cdata}]]></content:encoded>
     </item>""")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
