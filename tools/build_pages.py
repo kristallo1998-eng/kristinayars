@@ -143,31 +143,28 @@ def desc_html(desc):
 def desc_nav(desc):
     """Строка-якорь под ценой: Детали · Состав ткани · О модели."""
     links = [
-        f'<a href="#d{i}">{esc(title)}</a>'
+        f'<li><a href="#d{i}">{esc(title)}</a></li>'
         for i, (title, _items) in enumerate(desc_sections(desc), start=1)
         if title
     ]
     if not links:
         return ""
-    return '<div class="pdp-desc-nav">' + "".join(links) + "</div>"
+    return '<ul class="pdp-trust pdp-desc-nav">' + "".join(links) + "</ul>"
 
 
 def spec_strip(color_names):
     """Характеристики лентой под ценой — всегда в одном и том же месте."""
     cells = [
-        ("Размеры", "38–58"),
-        ("Рост", "152–190 см"),
-        ("Цвет", color_names or "уточним в сообщении"),
-        ("Пошив", "2–3 дня"),
-        ("Индивидуальный пошив", "+2 000 ₽"),
+        "Размеры 38–58",
+        "Рост 152–190 см",
+        f"Цвет {color_names or 'уточним в сообщении'}",
+        "Пошив 2–3 дня",
+        "Индивидуальный пошив +2 000 ₽",
     ]
     return (
-        '<div class="spec-strip">'
-        + "".join(
-            f"<div><span>{esc(label)}</span><b>{esc(value)}</b></div>"
-            for label, value in cells
-        )
-        + "</div>"
+        '<ul class="pdp-trust pdp-spec">'
+        + "".join(f"<li>{esc(x)}</li>" for x in cells)
+        + "</ul>"
     )
 
 

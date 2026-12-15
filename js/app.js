@@ -229,14 +229,13 @@ function descSections(desc) {
 function specStrip(p) {
   const color = (p.colors || []).map(c => COLORS[c]?.name).filter(Boolean).join(", ");
   const cells = [
-    ["Размеры", "38–58"],
-    ["Рост", "152–190 см"],
-    ["Цвет", color || "уточним в сообщении"],
-    ["Пошив", "2–3 дня"],
-    ["Индивидуальный пошив", "+2 000 ₽"],
+    "Размеры 38–58",
+    "Рост 152–190 см",
+    `Цвет ${color || "уточним в сообщении"}`,
+    "Пошив 2–3 дня",
+    "Индивидуальный пошив +2 000 ₽",
   ];
-  return `<div class="spec-strip">${cells.map(([label, value]) =>
-    `<div><span>${label}</span><b>${value}</b></div>`).join("")}</div>`;
+  return `<ul class="pdp-trust pdp-spec">${cells.map(x => `<li>${x}</li>`).join("")}</ul>`;
 }
 
 /* «Читать полностью»: кнопка появляется только если описание действительно обрезано */
