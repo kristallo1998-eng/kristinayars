@@ -232,7 +232,6 @@ function specStrip(p) {
     "Размеры 38–58",
     "Рост 152–190 см",
     `Цвет ${color || "уточним в сообщении"}`,
-    "Пошив 2–3 дня",
     "Индивидуальный пошив +2 000 ₽",
   ];
   return `<ul class="pdp-trust pdp-spec">${cells.map(x => `<li>${x}</li>`).join("")}</ul>`;
