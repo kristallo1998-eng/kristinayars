@@ -308,8 +308,8 @@ function openModal(id) {
   const chart = p.chart || [];
   const sections = descSections(p.desc || "");
   const descNav = sections.some(s => s.title)
-    ? `<div class="pdp-desc-nav">${sections.map((s, i) => s.title
-        ? `<a href="#md${i}" data-md="${i}">${s.title}</a>` : "").join("")}</div>`
+    ? `<ul class="pdp-trust pdp-desc-nav">${sections.map((s, i) => s.title
+        ? `<li><a href="#md${i}" data-md="${i}">${s.title}</a></li>` : "").join("")}</ul>`
     : "";
   const descHtml = sections.map((s, i) => s.items.length
     ? `<ul class="desc-list desc-group" id="md${i}">${s.items.map(x => `<li>${x}</li>`).join("")}</ul>`
