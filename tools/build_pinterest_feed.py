@@ -172,7 +172,7 @@ def main():
                 "link": url,
                 "image_link": main_img,
                 "additional_image_link": extra,
-                "availability": "preorder",
+                "availability": "in stock",
                 "price": f"{int(p['price'])}.00 RUB",
                 "brand": BRAND,
                 "google_product_category": GPC.get(
