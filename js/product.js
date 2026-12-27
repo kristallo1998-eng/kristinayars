@@ -188,9 +188,6 @@
   const pinSave = document.getElementById("pdp-pin-save");
   if (pinSave) pinSave.addEventListener("click", () => ymGoal("pinterest_save", productParams(p)));
 
-  // Мобильное меню
-  const burger = document.getElementById("burger");
-  if (burger) {
-    burger.onclick = () => document.querySelector(".nav-links").classList.toggle("open");
-  }
+  // Мобильное меню обрабатывает js/ui.js (закрытие по клику вне/скроллу).
+  // Поиск в шапке обрабатывает js/ui.js (открывает поле на месте, без редиректа).
 })();

@@ -50,19 +50,19 @@
 
   const SIZES = [];
   for (let s = 38; s <= 58; s += 2) SIZES.push(s);
+  const sizesOf = (p) => (p && Array.isArray(p.sizes) && p.sizes.length ? p.sizes : SIZES);
   const HEIGHTS = [];
   for (let h = 152; h <= 190; h += 2) HEIGHTS.push(h);
 
   const escHtml = (v) => String(v == null ? "" : v)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  const normSize = (v) => (SIZES.map(String).indexOf(String(v)) >= 0 ? String(v) : "");
+  const normSize = (v, p) => (sizesOf(p).map(String).indexOf(String(v)) >= 0 ? String(v) : "");
   const normHeight = (v) => (HEIGHTS.map(String).indexOf(String(v)) >= 0 ? String(v) : "");
   const normQty = (v) => { const n = parseInt(v, 10); return (n >= 1 && n <= 99) ? n : 1; };
 
   const params = new URLSearchParams(location.search);
   const singleId = params.get("id");
-  const singleSize = normSize(params.get("size") || "");
   const singleHeight = normHeight(params.get("height") || "");
   const singleMt = params.get("mt") === "1";
 
@@ -70,15 +70,19 @@
   if (singleId && typeof PRODUCTS !== "undefined") {
     single = PRODUCTS.find((p) => String(p.id) === String(singleId)) || null;
   }
+  const singleSize = normSize(params.get("size") || "", single);
 
   function cartItems() {
-    return cart().map((x) => ({
-      id: Number(x && x.id),
-      size: normSize(x && x.size),
-      height: normHeight(x && x.height),
-      custom: !!(x && x.custom),
-      qty: normQty(x && x.qty),
-    })).filter((x) => x.id);
+    return cart().map((x) => {
+      const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).find((y) => Number(y.id) === Number(x && x.id));
+      return {
+        id: Number(x && x.id),
+        size: normSize(x && x.size, p),
+        height: normHeight(x && x.height),
+        custom: !!(x && x.custom),
+        qty: normQty(x && x.qty),
+      };
+    }).filter((x) => x.id);
   }
 
   function priceOf(id) {
@@ -127,8 +131,8 @@
     const controls = editable
       ? `
         <div class="cart-item-opts">
-          ${optsSelect(it, i, "size", SIZES, "", "Не выбран")}
-          ${optsSelect(it, i, "height", HEIGHTS, " см", "Не выбран")}
+          ${optsSelect(it, i, "size", sizesOf(p), "", "Не выбран")}
+          ${p.sizes ? "" : optsSelect(it, i, "height", HEIGHTS, " см", "Не выбран")}
         </div>
         <label class="order-check cart-custom">
           <input type="checkbox" data-order-item="${i}" data-item-field="custom"${it.custom ? " checked" : ""}>
@@ -146,7 +150,7 @@
       : `
         <div class="cart-item-opts">
           ${it.size ? `<span class="op-chip">Размер ${escHtml(it.size)}</span>` : ""}
-          ${it.height ? `<span class="op-chip">Рост ${escHtml(it.height)} см</span>` : ""}
+          ${!p.sizes && it.height ? `<span class="op-chip">Рост ${escHtml(it.height)} см</span>` : ""}
           ${it.custom ? `<span class="op-chip">Индивидуальный пошив</span>` : ""}
         </div>
         <div class="cart-item-side">
@@ -163,6 +167,7 @@
       <div class="cart-item-info">
         <a class="cart-item-name" href="${base}product/${p.id}">${p.name}</a>
         ${controls}
+        ${p.lingerie ? `<p class="op-lingerie-note">Нижнее бельё: возврат надлежащего качества не производится — только несоответствие цвета или размера заказу. <a href="${base}returns/#s7">Условия возврата</a></p>` : ""}
       </div>
     </div>`;
   }

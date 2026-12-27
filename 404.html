@@ -25,26 +25,110 @@
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=93">
+  <link rel="stylesheet" href="/css/style.css?v=46">
 </head>
 <body class="nf-page">
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="nav">
+    <button class="nav-burger" id="burger" aria-label="Меню" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M5 7.5h14M5 12h14M5 16.5h14"/>
+      </svg>
+    </button>
     <a class="nav-logo" href="/">KRISTINAYARS</a>
-    <nav class="nav-links">
-      <a href="/#catalog">Каталог</a>
+    <nav class="nav-links" id="nav-links">
+      <div class="nav-item nav-item-catalog">
+        <button type="button" class="nav-catalog-toggle" id="nav-catalog-toggle" aria-expanded="false">Каталог</button>
+        <div class="nav-catalog-sub" id="nav-catalog-sub">
+          <div class="nav-subgroup">
+            <button type="button" class="nav-sub-toggle" aria-expanded="false">Женское</button>
+            <div class="nav-submenu">
+              <button type="button" class="nav-subitem" data-nav-cat="outer" data-nav-q="пальто" data-nav-gender="f">Пальто</button>
+              <button type="button" class="nav-subitem" data-nav-cat="outer" data-nav-q="курт" data-nav-gender="f">Куртки</button>
+              <div class="nav-subgroup nav-subgroup-inner">
+                <button type="button" class="nav-sub-toggle" aria-expanded="false">Классический стиль</button>
+                <div class="nav-submenu">
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-q="костюм" data-nav-gender="f">Костюмы</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-q="жакет" data-nav-gender="f">Жакеты</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-q="брюки" data-nav-gender="f">Брюки</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-q="юбк" data-nav-gender="f">Юбки</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="acc" data-nav-gender="f">Аксессуары</button>
+                </div>
+              </div>
+              <div class="nav-subgroup nav-subgroup-inner">
+                <button type="button" class="nav-sub-toggle" aria-expanded="false">Спортивный стиль</button>
+                <div class="nav-submenu">
+                  <button type="button" class="nav-subitem" data-nav-cat="suits" data-nav-gender="f">Костюмы</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="hoodies" data-nav-gender="f" data-nav-q="худи">Худи</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="hoodies" data-nav-gender="f" data-nav-q="свитшот">Свитшоты</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="pants" data-nav-gender="f">Штаны</button>
+                </div>
+              </div>
+              <div class="nav-subgroup nav-subgroup-inner">
+                <button type="button" class="nav-sub-toggle" aria-expanded="false">Нижнее бельё</button>
+                <div class="nav-submenu">
+                  <button type="button" class="nav-subitem" data-nav-cat="__none__" data-age-gate="18">Бюстгальтеры</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="tops" data-age-gate="18">Топы</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="__none__" data-age-gate="18">Пояса для чулок</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="panties" data-age-gate="18">Трусы</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="__none__" data-age-gate="18">Корсеты и боди</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="__none__" data-age-gate="18">Чулки</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="lacc" data-age-gate="18">Аксессуары</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nav-subgroup">
+            <button type="button" class="nav-sub-toggle" aria-expanded="false">Мужское</button>
+            <div class="nav-submenu">
+              <div class="nav-subgroup nav-subgroup-inner">
+                <button type="button" class="nav-sub-toggle" aria-expanded="false">Классический стиль</button>
+                <div class="nav-submenu">
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-gender="m" data-nav-q="костюм">Костюмы</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-gender="m" data-nav-q="пиджак">Пиджаки</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-gender="m" data-nav-q="жилет">Жилеты</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="classic" data-nav-gender="m" data-nav-q="брюки">Брюки</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="acc" data-nav-gender="m">Аксессуары</button>
+                </div>
+              </div>
+              <div class="nav-subgroup nav-subgroup-inner">
+                <button type="button" class="nav-sub-toggle" aria-expanded="false">Спортивный стиль</button>
+                <div class="nav-submenu">
+                  <button type="button" class="nav-subitem" data-nav-cat="suits" data-nav-gender="m">Костюмы</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="hoodies" data-nav-gender="m" data-nav-q="худи">Худи</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="pants" data-nav-gender="m">Штаны</button>
+                  <button type="button" class="nav-subitem" data-nav-cat="tees" data-nav-gender="m">Футболки</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nav-subgroup">
+            <button type="button" class="nav-sub-toggle" aria-expanded="false">Интерьер</button>
+            <div class="nav-submenu">
+              <button type="button" class="nav-subitem" data-nav-cat="__none__">Игрушки</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <a href="/#how">Как купить</a>
       <a href="/#delivery">Доставка</a>
       <a href="/#returns">Возврат</a>
       <a href="/#bonus">Бонусы</a>
-      <a href="/#faq">Вопросы</a>
+      <a href="/faq">Вопросы</a>
       <a href="/blog/">Блог</a>
       <a href="/#care">Уход</a>
       <a href="/#about">О бренде</a>
       <a href="/#contacts">Контакты</a>
     </nav>
-    <button class="nav-burger" id="burger" aria-label="Меню">☰</button>
+    <div class="nav-actions">
+      <button type="button" class="nav-search-btn" id="nav-search-btn" aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+      </button>
+      <input type="search" id="nav-search-input" class="nav-search-input" placeholder="Поиск…" aria-label="Поиск по названию" hidden>
+    </div>
   </header>
 
   <main class="pdp-main" id="main">
@@ -65,14 +149,14 @@
 
     <section class="nf-block">
       <h2 class="post-h2">Популярные категории</h2>
-      <div class="nf-cats"><a class="nf-cat" href="/category/suits"><span class="nf-cat-name">Спортивные костюмы</span><span class="nf-cat-count">15 моделей</span></a><a class="nf-cat" href="/category/hoodies"><span class="nf-cat-name">Худи и свитшоты</span><span class="nf-cat-count">18 моделей</span></a><a class="nf-cat" href="/category/pants"><span class="nf-cat-name">Спортивные штаны</span><span class="nf-cat-count">10 моделей</span></a><a class="nf-cat" href="/category/outer"><span class="nf-cat-name">Верхняя одежда</span><span class="nf-cat-count">3 модели</span></a><a class="nf-cat" href="/category/classic"><span class="nf-cat-name">Классика: жакеты, брюки, юбки</span><span class="nf-cat-count">8 моделей</span></a><a class="nf-cat" href="/category/tees"><span class="nf-cat-name">Футболки</span><span class="nf-cat-count">2 модели</span></a><a class="nf-cat" href="/category/acc"><span class="nf-cat-name">Аксессуары</span><span class="nf-cat-count">2 модели</span></a></div>
+      <div class="nf-cats"><a class="nf-cat" href="/category/suits"><span class="nf-cat-name">Спортивные костюмы</span><span class="nf-cat-count">15 моделей</span></a><a class="nf-cat" href="/category/hoodies"><span class="nf-cat-name">Худи и свитшоты</span><span class="nf-cat-count">18 моделей</span></a><a class="nf-cat" href="/category/pants"><span class="nf-cat-name">Спортивные штаны</span><span class="nf-cat-count">10 моделей</span></a><a class="nf-cat" href="/category/outer"><span class="nf-cat-name">Верхняя одежда</span><span class="nf-cat-count">3 модели</span></a><a class="nf-cat" href="/category/classic"><span class="nf-cat-name">Классика: жакеты, брюки, юбки</span><span class="nf-cat-count">8 моделей</span></a><a class="nf-cat" href="/category/tees"><span class="nf-cat-name">Футболки</span><span class="nf-cat-count">2 модели</span></a><a class="nf-cat" href="/category/acc"><span class="nf-cat-name">Аксессуары</span><span class="nf-cat-count">2 модели</span></a><a class="nf-cat" href="/category/tops"><span class="nf-cat-name">Топы</span><span class="nf-cat-count">1 модель</span></a><a class="nf-cat" href="/category/panties"><span class="nf-cat-name">Трусы</span><span class="nf-cat-count">1 модель</span></a><a class="nf-cat" href="/category/lacc"><span class="nf-cat-name">Аксессуары</span><span class="nf-cat-count">1 модель</span></a></div>
     </section>
 
     <section class="nf-block">
       <h2 class="post-h2">Популярные товары</h2>
       <div class="grid">
         <article class="pcard">
-          <a class="pcard-img" href="/product/3730657" data-ph="#23211f"><picture><source srcset="/images/3730657_1_t.webp?v=3" type="image/webp"><img src="/images/3730657_1_t.jpg?v=3" alt="Классическая кожаная куртка с косым воротником" width="400" height="480" loading="lazy" decoding="async"></picture></a>
+          <a class="pcard-img" href="/product/3730657" data-ph="#23211f"><picture><source srcset="/images/3730657_1_t.webp?v=6" type="image/webp"><img src="/images/3730657_1_t.jpg?v=6" alt="Классическая кожаная куртка с косым воротником" width="400" height="480" loading="lazy" decoding="async"></picture></a>
           <div class="pcard-info">
             <div class="pcard-cat">Верхняя одежда</div>
             <div class="pcard-name"><a href="/product/3730657">Классическая кожаная куртка с косым воротником</a></div>
@@ -83,7 +167,7 @@
           </div>
         </article>
         <article class="pcard">
-          <a class="pcard-img" href="/product/4818053" data-ph="#7a5a3d"><picture><source srcset="/images/4818053_1_t.webp?v=3" type="image/webp"><img src="/images/4818053_1_t.jpg?v=3" alt="Брючный костюм мужского кроя" width="400" height="480" loading="lazy" decoding="async"></picture></a>
+          <a class="pcard-img" href="/product/4818053" data-ph="#7a5a3d"><picture><source srcset="/images/4818053_1_t.webp?v=6" type="image/webp"><img src="/images/4818053_1_t.jpg?v=6" alt="Брючный костюм мужского кроя" width="400" height="480" loading="lazy" decoding="async"></picture></a>
           <div class="pcard-info">
             <div class="pcard-cat">Классика: жакеты, брюки, юбки</div>
             <div class="pcard-name"><a href="/product/4818053">Брючный костюм мужского кроя</a></div>
@@ -94,7 +178,7 @@
           </div>
         </article>
         <article class="pcard">
-          <a class="pcard-img" href="/product/3730656" data-ph="#23211f"><picture><source srcset="/images/3730656_1_t.webp?v=3" type="image/webp"><img src="/images/3730656_1_t.jpg?v=3" alt="Брючный костюм мужского кроя" width="400" height="480" loading="lazy" decoding="async"></picture></a>
+          <a class="pcard-img" href="/product/3730656" data-ph="#23211f"><picture><source srcset="/images/3730656_1_t.webp?v=6" type="image/webp"><img src="/images/3730656_1_t.jpg?v=6" alt="Брючный костюм мужского кроя" width="400" height="480" loading="lazy" decoding="async"></picture></a>
           <div class="pcard-info">
             <div class="pcard-cat">Классика: жакеты, брюки, юбки</div>
             <div class="pcard-name"><a href="/product/3730656">Брючный костюм мужского кроя</a></div>
@@ -105,7 +189,7 @@
           </div>
         </article>
         <article class="pcard">
-          <a class="pcard-img" href="/product/14864083" data-ph="#e8b7c6"><picture><source srcset="/images/14864083_1_t.webp?v=3" type="image/webp"><img src="/images/14864083_1_t.jpg?v=3" alt="Куртка из шерпы демисезонная" width="400" height="480" loading="lazy" decoding="async"></picture></a>
+          <a class="pcard-img" href="/product/14864083" data-ph="#e8b7c6"><picture><source srcset="/images/14864083_1_t.webp?v=6" type="image/webp"><img src="/images/14864083_1_t.jpg?v=6" alt="Куртка из шерпы демисезонная" width="400" height="480" loading="lazy" decoding="async"></picture></a>
           <div class="pcard-info">
             <div class="pcard-cat">Верхняя одежда</div>
             <div class="pcard-name"><a href="/product/14864083">Куртка из шерпы демисезонная</a></div>
@@ -119,7 +203,7 @@
 
     <p class="note">Не нашли нужное? Напишите в <a href="https://vk.com/kristinayars">VK</a>
       или <a href="https://t.me/KRISTINAYARS_bot">Telegram</a> — подберём модель и расскажем о наличии.
-      Все категории: <a href="/category/suits">Спортивные костюмы</a> · <a href="/category/hoodies">Худи и свитшоты</a> · <a href="/category/pants">Спортивные штаны</a> · <a href="/category/outer">Верхняя одежда</a> · <a href="/category/classic">Классика: жакеты, брюки, юбки</a> · <a href="/category/tees">Футболки</a> · <a href="/category/acc">Аксессуары</a></p>
+      Все категории: <a href="/category/suits">Спортивные костюмы</a> · <a href="/category/hoodies">Худи и свитшоты</a> · <a href="/category/pants">Спортивные штаны</a> · <a href="/category/outer">Верхняя одежда</a> · <a href="/category/classic">Классика: жакеты, брюки, юбки</a> · <a href="/category/tees">Футболки</a> · <a href="/category/acc">Аксессуары</a> · <a href="/category/tops">Топы</a> · <a href="/category/panties">Трусы</a> · <a href="/category/lacc">Аксессуары</a></p>
   </main>
 
   <footer class="footer">
@@ -139,7 +223,7 @@
   </footer>
 
   <script src="/js/analytics.js?v=8"></script>
-  <script src="/js/ui.js?v=12"></script>
-  <script src="/js/nav.js?v=1"></script>
+  <script src="/js/ui.js?v=18"></script>
+  <script src="/js/nav.js?v=2"></script>
 </body>
 </html>

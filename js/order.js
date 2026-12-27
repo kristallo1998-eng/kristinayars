@@ -2,6 +2,8 @@
 // на мессенджеры. Используется и в модальном окне каталога, и на страницах товара.
 
 const SIZES = [38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58];
+// У моделей со своей размерной сеткой (например, бельё XS–XL) размеры заданы в товаре.
+const sizesOf = p => (p && Array.isArray(p.sizes) && p.sizes.length ? p.sizes : SIZES);
 const HEIGHTS = [152, 156, 160, 164, 168, 172, 176, 180, 184, 188, 190];
 const ORDER_KEY = "kristinayars.order";
 const MADE_TO_MEAT = "Индивидуальный пошив по меркам (+2 000 ₽)";
@@ -48,7 +50,7 @@ function orderLinks(p, opts = {}) {
 function orderBlockHtml(p, uid, shortTg, base) {
   const prefs = loadOrderPrefs();
   const sizeOpts = ['<option value="">Не выбран</option>']
-    .concat(SIZES.map(s => `<option value="${s}"${prefs.size === s ? " selected" : ""}>${s}</option>`))
+    .concat(sizesOf(p).map(s => `<option value="${s}"${String(prefs.size) === String(s) ? " selected" : ""}>${s}</option>`))
     .join("");
   const heightOpts = ['<option value="">Не выбран</option>']
     .concat(HEIGHTS.map(h => `<option value="${h}"${prefs.height === h ? " selected" : ""}>${h} см</option>`))
@@ -59,7 +61,7 @@ function orderBlockHtml(p, uid, shortTg, base) {
         <label class="sel"><span>Размер</span>
           <select class="o-size">${sizeOpts}</select>
         </label>
-        <label class="sel"><span>Рост, см</span>
+        <label class="sel"${p.sizes ? " hidden" : ""}><span>Рост, см</span>
           <select class="o-height">${heightOpts}</select>
         </label>
       </div>
@@ -68,14 +70,13 @@ function orderBlockHtml(p, uid, shortTg, base) {
         <span>Индивидуальный пошив по моим меркам (+2 000 ₽)</span>
       </label>
       <div class="order-actions">
-        <a class="btn btn-outline o-vk" target="_blank" rel="noopener noreferrer"><span class="lbl-full">Написать в VK</span><span class="lbl-short">VK</span></a>
-        <a class="btn btn-outline o-tg" target="_blank" rel="noopener noreferrer"><span class="lbl-full">${shortTg ? "Telegram" : "Написать в Telegram"}</span><span class="lbl-short">Telegram</span></a>
+        <a class="btn btn-outline o-vk order-desktop-only" target="_blank" rel="noopener noreferrer"><span class="lbl-full">Написать в VK</span><span class="lbl-short">VK</span></a>
+        <a class="btn btn-outline o-tg order-desktop-only" target="_blank" rel="noopener noreferrer"><span class="lbl-full">${shortTg ? "Telegram" : "Написать в Telegram"}</span><span class="lbl-short">Telegram</span></a>
+        <a class="order-pay order-desktop-only" href="${base || ""}order/?id=${p.id}" data-order-pay>Оплатить</a>
+        <button type="button" class="order-cart order-cart-single" data-order-cart>В корзину</button>
       </div>
-      <div class="order-pay-row">
-        <a class="order-pay" href="${base || ""}order/?id=${p.id}" data-order-pay>Оплатить</a>
-        <button type="button" class="order-cart" data-order-cart>В корзину</button>
-      </div>
-      <p class="order-hint">Все изделия шьём под заказ. Цвет уточним в сообщении, изготовление 2–3 рабочих дня.</p>
+      <p class="order-hint">${p.lingerie ? "Цвет и размер подтвердим в сообщении перед отправкой, изготовление 2–3 рабочих дня." : "Все изделия шьём под заказ. Цвет уточним в сообщении, изготовление 2–3 рабочих дня."}</p>
+      ${p.lingerie ? `<p class="order-lingerie-hint">Нижнее бельё: возврат надлежащего качества не производится (п. 5 перечня, ПП РФ от 30.05.2026 № 657). Вернём только при несоответствии цвета или размера заказу. <a href="${base || ""}returns/#s7">Условия возврата →</a></p>` : ""}
     </div>`;
 }
 
@@ -98,12 +99,12 @@ function mountOrder(root, p, base) {
     };
     saveOrderPrefs(opts);
     const links = orderLinks(p, opts);
-    vk.href = links.vk;
-    tg.href = links.tg;
+    if (vk) vk.href = links.vk;
+    if (tg) tg.href = links.tg;
     const pay = box.querySelector("[data-order-pay]");
     if (pay) {
       pay.href =
-        base + "order/?id=" + p.id +
+        (base || "") + "order/?id=" + p.id +
         "&size=" + encodeURIComponent(sizeSel.value) +
         "&height=" + encodeURIComponent(heightSel.value) +
         (mtChk.checked ? "&mt=1" : "");
@@ -114,7 +115,10 @@ function mountOrder(root, p, base) {
       cartBtn.disabled = false;
       cartBtn.onclick = () => {
         if (typeof cartAdd !== "function") {
-          location.href = base + "order/?id=" + p.id;
+          location.href = (base || "") + "order/?id=" + p.id +
+            "&size=" + encodeURIComponent(sizeSel.value) +
+            "&height=" + encodeURIComponent(heightSel.value) +
+            (mtChk.checked ? "&mt=1" : "");
           return;
         }
         cartAdd({
@@ -131,7 +135,7 @@ function mountOrder(root, p, base) {
   sizeSel.onchange = () => { sync(); ymGoal("order_size", productParams(p)); };
   heightSel.onchange = () => { sync(); ymGoal("order_height", productParams(p)); };
   mtChk.onchange = () => { sync(); ymGoal("order_custom", productParams(p)); };
-  vk.addEventListener("click", () => ymGoal("order_vk", { ...productParams(p), size: sizeSel.value, height: heightSel.value }));
-  tg.addEventListener("click", () => ymGoal("order_tg", { ...productParams(p), size: sizeSel.value, height: heightSel.value }));
+  if (vk) vk.addEventListener("click", () => ymGoal("order_vk", { ...productParams(p), size: sizeSel.value, height: heightSel.value }));
+  if (tg) tg.addEventListener("click", () => ymGoal("order_tg", { ...productParams(p), size: sizeSel.value, height: heightSel.value }));
   sync();
 }

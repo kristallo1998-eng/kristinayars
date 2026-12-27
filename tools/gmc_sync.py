@@ -59,7 +59,7 @@ def load_catalog() -> tuple[list[dict[str, Any]], dict[str, Any]]:
 const fs = require('fs');
 const vm = require('vm');
 const src = fs.readFileSync(process.argv[1], 'utf8');
-const ctx = { console };
+const ctx = { console, window: {} };
 vm.createContext(ctx);
 vm.runInContext(src + "\n;this.__out={PRODUCTS: typeof PRODUCTS!=='undefined'?PRODUCTS:null, COLORS: typeof COLORS!=='undefined'?COLORS:null};", ctx);
 process.stdout.write(JSON.stringify(ctx.__out || {}));

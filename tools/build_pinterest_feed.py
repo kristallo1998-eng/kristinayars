@@ -48,6 +48,9 @@ GPC = {
     "outer": "Apparel & Accessories > Clothing > Outerwear > Coats & Jackets",
     "classic": "Apparel & Accessories > Clothing > Suits > Pant Suits",
     "acc": "Apparel & Accessories > Clothing Accessories > Neckties",
+    "tops": "Apparel & Accessories > Clothing > Shirts & Tops",
+    "panties": "Apparel & Accessories > Clothing > Underwear & Nightwear > Panties",
+    "lacc": "Apparel & Accessories > Clothing Accessories > Gloves & Mittens",
 }
 # Product Type — короткая подкатегория нашей витрины.
 PRODUCT_TYPE = {
@@ -58,6 +61,9 @@ PRODUCT_TYPE = {
     "classic": "Clothing",
     "tees": "Tops & T-Shirts",
     "acc": "Accessories",
+    "tops": "Tops",
+    "panties": "Panties",
+    "lacc": "Accessories",
 }
 
 # Заголовки столбцов — ровно как требует Pinterest (латиница, snake_case).

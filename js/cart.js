@@ -17,7 +17,8 @@ const CART_SIZES = [];
 for (let s = 38; s <= 58; s += 2) CART_SIZES.push(String(s));
 const CART_HEIGHTS = [];
 for (let h = 152; h <= 190; h += 2) CART_HEIGHTS.push(String(h));
-const cartNormSize = (v) => (CART_SIZES.indexOf(String(v)) >= 0 ? String(v) : "");
+const cartSizesFor = p => (p && Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(String) : CART_SIZES);
+const cartNormSize = (v, p) => (cartSizesFor(p).indexOf(String(v)) >= 0 ? String(v) : "");
 const cartNormHeight = (v) => (CART_HEIGHTS.indexOf(String(v)) >= 0 ? String(v) : "");
 const cartNormQty = (v) => { const n = parseInt(v, 10); return (n >= 1 && n <= 99) ? n : 1; };
 
@@ -41,9 +42,10 @@ function cartSave(items) {
 /* Позиция: {id, size, height, custom} */
 function cartAdd(item) {
   const items = cartLoad();
+  const p = PRODUCTS.find((y) => Number(y.id) === Number(item && item.id));
   const norm = {
     id: Number(item && item.id),
-    size: cartNormSize(item && item.size),
+    size: cartNormSize(item && item.size, p),
     height: cartNormHeight(item && item.height),
     custom: !!(item && item.custom),
     qty: cartNormQty(item && item.qty),
@@ -52,7 +54,7 @@ function cartAdd(item) {
   const same = items.find(
     (x) =>
       Number(x.id) === norm.id &&
-      cartNormSize(x.size) === norm.size &&
+      cartNormSize(x.size, p) === norm.size &&
       cartNormHeight(x.height) === norm.height &&
       !!x.custom === norm.custom
   );
@@ -100,7 +102,7 @@ function cartText() {
   items.forEach((x, i) => {
     const p = PRODUCTS.find((y) => Number(y.id) === Number(x.id));
     if (!p) return;
-    const size = cartNormSize(x.size);
+    const size = cartNormSize(x.size, p);
     const height = cartNormHeight(x.height);
     const custom = !!x.custom;
     const qty = cartNormQty(x.qty);
@@ -201,7 +203,7 @@ function cartButton() {
   btn.type = "button";
   btn.setAttribute("aria-label", `Корзина, товаров: ${cartCount()}`);
   btn.innerHTML =
-    '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M3 4h2l2.4 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.7L21 8H6"/>' +
     '<circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg>' +
     '<span class="cart-count" id="cart-count">0</span>';
@@ -210,7 +212,11 @@ function cartButton() {
     if (window.ymGoal) ymGoal("cart_open");
   });
   const nav = document.querySelector(".nav");
-  if (nav) nav.insertBefore(btn, nav.querySelector(".nav-burger"));
+  if (nav) {
+    const actions = nav.querySelector(".nav-actions");
+    if (actions) actions.appendChild(btn);
+    else nav.insertBefore(btn, nav.querySelector(".nav-burger"));
+  }
   return btn;
 }
 
@@ -236,16 +242,14 @@ function cartPaint() {
         if (!p) return "";
         const photo = (p.photos || [])[0] || "";
         const base = cartBase();
-        const size = cartNormSize(x.size);
+        const size = cartNormSize(x.size, p);
         const height = cartNormHeight(x.height);
         const custom = !!x.custom;
         const qty = cartNormQty(x.qty);
         const sum = (p.price + (custom ? 2000 : 0)) * qty;
-        const sizes = [];
-        for (let s = 38; s <= 58; s += 2)
-          sizes.push(
-            `<option value="${s}"${size === String(s) ? " selected" : ""}>${s}</option>`
-          );
+        const sizes = cartSizesFor(p).map(s =>
+          `<option value="${s}"${size === String(s) ? " selected" : ""}>${s}</option>`
+        );
         const heights = [];
         for (let h = 152; h <= 190; h += 2)
           heights.push(

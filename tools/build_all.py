@@ -43,6 +43,7 @@ SITE_DIRS = [
     "images",
     "product",
     "category",
+    "collections",
     "blog",
     "offer",
     "privacy",
@@ -146,12 +147,14 @@ def main():
         "build_vk_previews.py",
         "build_blog.py",
         "build_seo.py",
+        "build_collections.py",
         "build_offer.py",
         "build_docs.py",
         "build_legal.py",
         "build_order.py",
         "fix_img_dims.py",
         "sync_versions.py",
+        "fix_nav_tree.py",
     ):
         print(f"→ {script}", flush=True)
         t0 = time.monotonic()

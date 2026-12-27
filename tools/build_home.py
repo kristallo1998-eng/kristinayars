@@ -30,6 +30,9 @@ CATS = {
     "classic": "Классика: жакеты, брюки, юбки",
     "tees": "Футболки",
     "acc": "Аксессуары",
+    "tops": "Топы",
+    "panties": "Трусы",
+    "lacc": "Аксессуары",
 }
 COLORS = {
     "white": "#f2efe9",
@@ -106,7 +109,6 @@ def card(p, index=0):
           </div>
           <a class="pcard-more" href="product/{p["id"]}">Страница товара &#x2197;&#xFE0E;</a>
           <div class="pcard-links">
-            <a class="pcard-pay" href="order/?id={p["id"]}">Оплатить</a>
             <button type="button" class="pcard-cart" data-cart-add="{p["id"]}">В корзину</button>
           </div>
         </div>
@@ -142,10 +144,15 @@ def top_block(products):
     <!-- TOP:END -->"""
 
 
+HOME_IDS = [14473589, 14473673, 14473619, 14473645, 14473580]
+
+
 def main():
     items = load_items()
     products = build_products(items)
-    cards = "\n".join(card(p, i) for i, p in enumerate(products))
+    by_id = {p["id"]: p for p in products}
+    home = [by_id[i] for i in HOME_IDS if i in by_id]
+    cards = "\n".join(card(p, i) for i, p in enumerate(home))
     index = ROOT / "index.html"
     text = index.read_text(encoding="utf-8")
 
@@ -167,7 +174,7 @@ def main():
             1,
         )
     index.write_text(text, encoding="utf-8")
-    print(f"Главная: вставлено {len(products)} карточек в HTML")
+    print(f"Главная: вставлено {len(home)} карточек в HTML (из {len(products)})")
 
     # блок «Часто смотрят» — сразу после каталога, перед «Как купить»
     text = index.read_text(encoding="utf-8")

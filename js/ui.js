@@ -24,6 +24,155 @@
 })();
 
 (function () {
+  function basePrefix() {
+    return (location.pathname.indexOf('/product/') >= 0 || location.pathname.indexOf('/blog/') >= 0 || location.pathname.indexOf('/category/') >= 0 || location.pathname.indexOf('/order/') >= 0 || location.pathname.indexOf('/faq/') >= 0 || location.pathname.indexOf('/delivery/') >= 0 || location.pathname.indexOf('/returns/') >= 0 || location.pathname.indexOf('/warranty/') >= 0 || location.pathname.indexOf('/privacy/') >= 0 || location.pathname.indexOf('/personal-data/') >= 0 || location.pathname.indexOf('/offer/') >= 0 || location.pathname.indexOf('/sizes') >= 0 || location.pathname.indexOf('/materials') >= 0) ? '../' : '';
+  }
+
+  // Поиск в шапке (для страниц без app.js)
+  var navSearch = document.getElementById('nav-search-btn');
+  if (navSearch && !navSearch.dataset.bound) {
+    navSearch.dataset.bound = '1';
+    navSearch.addEventListener('click', function (e) {
+      var catalog = document.getElementById('catalog');
+      var fInput = document.getElementById('f-search');
+      var wrap = document.getElementById('search-wrap');
+      if (catalog && fInput && wrap) {
+        e.preventDefault();
+        catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        wrap.classList.add('open'); fInput.hidden = false; fInput.focus();
+        return;
+      }
+      var nsInput = document.getElementById('nav-search-input');
+      if (!nsInput) {
+        var actions = navSearch.closest('.nav-actions') || navSearch.parentNode;
+        nsInput = document.createElement('input');
+        nsInput.type = 'search';
+        nsInput.id = 'nav-search-input';
+        nsInput.className = 'nav-search-input';
+        nsInput.placeholder = 'Поиск…';
+        nsInput.setAttribute('aria-label', 'Поиск по названию');
+        nsInput.hidden = true;
+        actions.appendChild(nsInput);
+      }
+      if (nsInput) {
+        e.preventDefault();
+        var isHidden = nsInput.hidden;
+        if (isHidden) {
+          nsInput.hidden = false;
+          nsInput.focus({ preventScroll: true });
+        } else {
+          nsInput.hidden = true;
+          nsInput.value = '';
+        }
+        // bind enter/esc once
+        if (!nsInput.dataset.bound) {
+          nsInput.dataset.bound = '1';
+          nsInput.addEventListener('keydown', function(ev){
+            if (ev.key === 'Enter') {
+              var v = (nsInput.value || '').trim();
+              location.href = basePrefix() + (v ? ('?q=' + encodeURIComponent(v)) : '') + '#catalog';
+            }
+            if (ev.key === 'Escape') { nsInput.hidden = true; nsInput.value = ''; nsInput.blur(); }
+          });
+        }
+        return;
+      }
+    });
+    var nsInput2 = document.getElementById('nav-search-input');
+    if (nsInput2 && !nsInput2.dataset.bound) {
+      nsInput2.dataset.bound = '1';
+      nsInput2.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') {
+          var v = (nsInput2.value || '').trim();
+          location.href = basePrefix() + (v ? ('?q=' + encodeURIComponent(v)) : '') + '#catalog';
+        }
+        if (e.key === 'Escape') { nsInput2.hidden = true; nsInput2.value = ''; nsInput2.blur(); }
+      });
+    }
+  }
+  var navCatalogToggle = document.getElementById('nav-catalog-toggle');
+  if (navCatalogToggle && !navCatalogToggle.dataset.bound) {
+    navCatalogToggle.dataset.bound = '1';
+    navCatalogToggle.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if (window.innerWidth > 760) {
+        var catEl = document.getElementById('catalog');
+        if (catEl) { catEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        location.href = basePrefix() + '#catalog';
+        return;
+      }
+      var item = navCatalogToggle.closest('.nav-item-catalog');
+      if (item) {
+        var open = item.classList.toggle('open');
+        navCatalogToggle.setAttribute('aria-expanded', String(open));
+      }
+    });
+  }
+  // Подменю каталога (страницы без app.js): на мобильном раскрываем, а не кидаем на главную
+  if (!window.__withAgeGate) {
+  document.querySelectorAll('.nav-sub-toggle').forEach(function(btn){
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var group = btn.closest('.nav-subgroup');
+      if (!group) return;
+      var isOpen = group.classList.contains('open');
+      var parent = group.parentElement;
+      if (parent) {
+        parent.querySelectorAll(':scope > .nav-subgroup.open').forEach(function(g){
+          if (g === group) return;
+          g.classList.remove('open');
+          var t = g.querySelector(':scope > .nav-sub-toggle');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+      }
+      group.classList.toggle('open', !isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    });
+  });
+  document.querySelectorAll('.nav-subitem[data-nav-cat]').forEach(function(item){
+    if (item.dataset.bound) return;
+    item.dataset.bound = '1';
+    item.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var cat = item.getAttribute('data-nav-cat') || '';
+      if (cat && cat !== '__none__') {
+        location.href = basePrefix() + 'category/' + encodeURIComponent(cat) + '.html';
+      } else {
+        location.href = basePrefix() + '#catalog';
+      }
+    });
+  });
+  }
+
+  // Бургер на страницах без app.js
+  var burger = document.getElementById('burger');
+  var navLinks = document.getElementById('nav-links') || document.querySelector('.nav-links');
+  if (burger && navLinks && !burger.dataset.bound) {
+    // product.js may bind too; mark as bound
+    burger.dataset.bound = '1';
+    var closeMenu = function () {
+      navLinks.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    };
+    burger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = navLinks.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.addEventListener('click', function (e) {
+      if (e.target.closest('a') || e.target.closest('button.nav-subitem')) closeMenu();
+    });
+    document.addEventListener('click', function (e) {
+      if (!navLinks.classList.contains('open')) return;
+      if (!e.target.closest('.nav')) closeMenu();
+    });
+    window.addEventListener('scroll', function () {
+      if (navLinks.classList.contains('open')) closeMenu();
+    }, { passive: true });
+  }
+
   if (document.querySelector(".to-top")) return;
 
   var btn = document.createElement("button");

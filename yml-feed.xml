@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2026-12-14 05:28">
+<yml_catalog date="2026-12-27 18:46">
   <shop>
     <name>KRISTINAYARS</name>
     <company>Черняк Кристина Олеговна, самозанятый (НПД)</company>
@@ -872,6 +872,54 @@
         <name>Бабочка</name>
         <vendor>KRISTINAYARS</vendor>
         <description>Детали: • Мужская бабочка с рисунком • Регулируемая длина, с металлической застёжкой Состав ткани: • 100 % хлопок О модели: • One size</description>
+        <delivery>true</delivery>
+        <adult>false</adult>
+      </offer>
+      <offer id="99000001" available="true">
+        <url>https://www.kristinayars.ru/product/99000001</url>
+        <price>3900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>tops</categoryId>
+        <picture>https://www.kristinayars.ru/images/99000001_1.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000001_2.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000001_3.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000001_4.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000001_5.jpg</picture>
+        <name>Топ COMFORT</name>
+        <vendor>KRISTINAYARS</vendor>
+        <description>Детали • Обработка из эластичной бейки Состав ткани • Полиамид 91 % • Эластан 9 % О модели • Эластичность и адаптация к фигуре • Комфорт на каждый день • Воздухопроницаемость • Гипоаллергенность</description>
+        <delivery>true</delivery>
+        <adult>false</adult>
+      </offer>
+      <offer id="99000002" available="true">
+        <url>https://www.kristinayars.ru/product/99000002</url>
+        <price>2900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>panties</categoryId>
+        <picture>https://www.kristinayars.ru/images/99000002_1.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000002_2.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000002_3.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000002_4.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000002_5.jpg</picture>
+        <name>Стринги COMFORT</name>
+        <vendor>KRISTINAYARS</vendor>
+        <description>Детали • Обработка из эластичной бейки • Ластовица 100 % хлопок Состав ткани • Полиамид 91 % • Эластан 9 % О модели • Трусы стринги • Эластичность и адаптация к фигуре • Комфорт на каждый день • Воздухопроницаемость • Гипоаллергенность</description>
+        <delivery>true</delivery>
+        <adult>false</adult>
+      </offer>
+      <offer id="99000003" available="true">
+        <url>https://www.kristinayars.ru/product/99000003</url>
+        <price>2900</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>lacc</categoryId>
+        <picture>https://www.kristinayars.ru/images/99000003_1.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000003_2.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000003_3.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000003_4.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000003_5.jpg</picture>
+        <name>Перчатки в горошек</name>
+        <vendor>KRISTINAYARS</vendor>
+        <description>Белые фатиновые перчатки в горошек — поистине стильно и элегантно. Выполнены из тончайшего нежного фатина и ощущаются на руках как невесомая вуаль. Детали • Длина перчаток — 32 см</description>
         <delivery>true</delivery>
         <adult>false</adult>
       </offer>

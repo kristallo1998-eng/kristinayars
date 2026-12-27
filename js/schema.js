@@ -3,7 +3,7 @@ const SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "Каталог KRISTINAYARS",
-  "numberOfItems": 58,
+  "numberOfItems": 61,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -352,6 +352,24 @@ const SCHEMA = {
       "position": 58,
       "name": "Бабочка",
       "url": "https://www.kristinayars.ru/product/4847629"
+    },
+    {
+      "@type": "ListItem",
+      "position": 59,
+      "name": "Топ COMFORT",
+      "url": "https://www.kristinayars.ru/product/99000001"
+    },
+    {
+      "@type": "ListItem",
+      "position": 60,
+      "name": "Стринги COMFORT",
+      "url": "https://www.kristinayars.ru/product/99000002"
+    },
+    {
+      "@type": "ListItem",
+      "position": 61,
+      "name": "Перчатки в горошек",
+      "url": "https://www.kristinayars.ru/product/99000003"
     }
   ]
 };

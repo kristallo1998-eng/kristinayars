@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTO_W, PHOTO_H = 533, 640
 
 # Версия URL фото: меняем при перевыпуске картинок, чтобы браузеры не брали старые из кэша
-PHOTO_V = "?v=3"
+PHOTO_V = "?v=6"
 
 # Кэш анализа фото (таблица размеров? цвет изделия?) — картинки разбираются
 # один раз, а не в каждом из 7 скриптов сборки. Ключ включает mtime и размер,
@@ -71,6 +71,9 @@ CATS = {
     "classic": "Классика: жакеты, брюки, юбки",
     "tees": "Футболки",
     "acc": "Аксессуары",
+    "tops": "Топы",
+    "panties": "Трусы",
+    "lacc": "Аксессуары",
 }
 
 COLORS = {
@@ -101,10 +104,26 @@ def cat_of(path: str) -> str:
         return "acc"
     if "Футболки и майки" in path:
         return "tees"
+    if "Нижнее бельё" in path:
+        if "Топы" in path:
+            return "tops"
+        if "Трусы" in path:
+            return "panties"
+        if "Аксессуары" in path:
+            return "lacc"
     return "classic"
 
 
-def gender_of(path: str, title: str) -> str:
+GENDER_OVERRIDES = {
+    4818053: "f",  # Брючный костюм мужского кроя (женский)
+    3730656: "f",  # Брючный костюм мужского кроя (женский)
+    3562360: "f",  # Женский жакет мужского кроя
+}
+
+
+def gender_of(path: str, title: str, item_id: int | None = None) -> str:
+    if item_id in GENDER_OVERRIDES:
+        return GENDER_OVERRIDES[item_id]
     t = title.lower()
     if "мужск" in t:
         return "m"
@@ -227,7 +246,7 @@ def clean_desc(desc: str) -> str:
     d = re.sub(r"(\d)\s*%", "\\1 %", d)
     d = re.sub(r"\s+%", " %", d)
     d = re.sub(r"\s+([/%])", r" \1", d)
-    d = re.sub(r"([/%])\s+", r"\1 ", d)
+    d = re.sub(r"/\s+", "/ ", d)
     # дефис с пробелами → тире (3-х и Санкт-Петербург не трогаем)
     d = re.sub(r"\s+-\s+", " \u2014 ", d)
     d = re.sub(r"\s+\u2013\s+", " \u2014 ", d)
@@ -282,6 +301,11 @@ def pinterest_pins():
         return {}
 
 
+# Категории нижнего белья: для них действуют отдельные условия возврата
+# (п. 5 перечня, утв. ПП РФ от 30.05.2026 № 657).
+LINGERIE_CATS = {"tops", "panties", "lacc"}
+
+
 def build_products(items):
     """Список товаров в виде словарей (id, name, price, cat, colors, photos …)."""
     pins = pinterest_pins()
@@ -295,26 +319,43 @@ def build_products(items):
             r, g, b = garment_color(ROOT / photos[0])
             color = classify(r, g, b)
         color = VERIFIED_COLORS.get(it["id"], color)
-        gender = gender_of(it["category_path"], it["title"])
-        # Таблица размеров: единые файлы по полу (женская/мужская) вместо обрезанных кадров VK
+        gender = gender_of(it["category_path"], it["title"], it.get("id"))
+        # Таблицы размеров:
+        # - size-gloves.jpg — ТОЛЬКО карточки перчаток.
+        # - size-lingerie.jpg — ТОЛЬКО нижнее бельё: топы, трусы, пояса для чулок
+        #   (НЕ для аксессуаров нижнего белья).
+        # - size-women/men.jpg — ТОЛЬКО категории одежды (не аксессуары/не бельё-аксессуары).
+        cat = cat_of(it["category_path"])
+        name_low = clean_name(it["title"]).lower()
         table = None
-        if it["category_path"].find("Галстуки") < 0:
-            table = "images/size-men.jpg" if gender == "m" else "images/size-women.jpg"
-        products.append(
-            {
-                "id": it["id"],
-                "name": clean_name(it["title"]),
-                "price": it["price"],
-                "cat": cat_of(it["category_path"]),
-                "gender": gender,
-                "colors": [color],
-                "desc": clean_desc(it["description"]),
-                "photos": [p + PHOTO_V for p in photos],
-                "chart": [table] if table else [],
-                "url": it.get("market_url", ""),
-                "pin": pins.get(str(it["id"]), ""),
-            }
-        )
+        if "перчатк" in name_low:
+            table = "images/size-gloves.jpg"
+        elif cat in {"tops", "panties"} or "Пояса для чулок" in it["category_path"]:
+            table = "images/size-lingerie.jpg"
+        elif "Нижнее бельё" in it["category_path"]:
+            table = None
+        elif cat in {"suits", "hoodies", "tees", "pants", "outer", "classic"} and not it.get("sizes"):
+            table = (
+                "images/size-men.jpg" if gender == "m" else "images/size-women.jpg"
+            )
+        product = {
+            "id": it["id"],
+            "name": clean_name(it["title"]),
+            "price": it["price"],
+            "cat": cat,
+            "gender": gender,
+            "colors": [color],
+            "desc": clean_desc(it["description"]),
+            "photos": [p + PHOTO_V for p in photos],
+            "chart": [table] if table else [],
+            "url": it.get("market_url", ""),
+            "pin": pins.get(str(it["id"]), ""),
+        }
+        if it.get("sizes"):
+            product["sizes"] = list(it["sizes"])
+        if product["cat"] in LINGERIE_CATS:
+            product["lingerie"] = True
+        products.append(product)
     # Порядок категорий — как в выпадающем списке, внутри категории — как в VK-маркете
     cat_order = {k: i for i, k in enumerate(CATS)}
     products.sort(key=lambda p: cat_order.get(p["cat"], 99))
@@ -373,6 +414,10 @@ def main():
         )
         lines.append(f"    photos: {json.dumps(p['photos'])},")
         lines.append(f"    chart: {json.dumps(p['chart'])},")
+        if p.get("sizes"):
+            lines.append(f"    sizes: {json.dumps(p['sizes'])},")
+        if p.get("lingerie"):
+            lines.append("    lingerie: true,")
         if p["desc"]:
             lines.append(f'    desc: "{esc(p["desc"])}",')
         if p.get("pin"):

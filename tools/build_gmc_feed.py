@@ -14,6 +14,7 @@
 GTIN/MPN у изделий нет, поэтому g:identifier_exists = false.
 """
 
+import re
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -56,6 +57,45 @@ def clean_description(desc: str, name: str) -> str:
     return esc_limit(text, 5000)
 
 
+def description_attrs(desc: str, p: dict, color: str | None) -> str:
+    """Добавить в описание атрибуты, которые ищут в Google: цвет, узор, материал."""
+    text = clean_description(desc, p["name"])
+    if "\n\nХарактеристики:" in text or "\nХарактеристики:" in text:
+        return text
+    low = (p["name"] + " " + desc).lower()
+    if "лампасам" in low:
+        pattern = "с лампасами"
+    elif "принт" in low:
+        pattern = "с принтом"
+    elif "горошек" in low:
+        pattern = "в горошек"
+    elif "рюш" in low:
+        pattern = "с рюшами"
+    else:
+        pattern = "однотонный"
+    # Состав ткани вытаскиваем из блока «Состав ткани» до «О модели».
+    m = re.search(r"Состав ткани\s*:?\s*(.*?)(?=О модели|$)", desc, re.S | re.I)
+    parts = (
+        [x.strip(" •\t\r\n") for x in m.group(1).split("•") if x.strip(" •\t\r\n")]
+        if m
+        else []
+    )
+    parts = [re.sub(r"\s+", " ", x).strip() for x in parts]
+    if not parts:
+        m2 = re.search(r"(\d+\s*%\s*хлопок[^.]*)", desc, re.I)
+        parts = [m2.group(1).strip()] if m2 else []
+    material = (
+        ", ".join(parts) if parts else "ткань по составу указана в карточке товара"
+    )
+    lines = ["\n\nХарактеристики:"]
+    if color:
+        lines.append(f"• Цвет: {color}")
+    lines.append(f"• Узор: {pattern}")
+    lines.append(f"• Материал: {material}")
+    lines.append("• Индивидуальный пошив по меркам в Санкт-Петербурге, 2–3 рабочих дня")
+    return esc_limit(text + "\n".join(lines), 5000)
+
+
 def item(parent, tag, text):
     el = ET.SubElement(parent, f"{{{G_NS}}}{tag}")
     el.text = text
@@ -74,15 +114,11 @@ def build_item(root_ch, p):
 
     item(it, "id", str(p["id"]))
     item(it, "title", esc_limit(title, 150))
-    item(it, "description", clean_description(p["desc"], p["name"]))
+    item(it, "description", description_attrs(p["desc"], p, color))
     item(it, "link", f"{SITE_URL}/product/{p['id']}")
     item(it, "image_link", f"{SITE_URL}/{photos[0]}")
-    if len(photos) > 1:
-        item(
-            it,
-            "additional_image_link",
-            ", ".join(f"{SITE_URL}/{ph}" for ph in photos[1:11]),
-        )
+    for ph in photos[1:11]:
+        item(it, "additional_image_link", f"{SITE_URL}/{ph}")
     item(it, "condition", "new")
     item(it, "availability", "preorder")
     # Для preorder обязателен availability_date: дата, когда товар будет в наличии

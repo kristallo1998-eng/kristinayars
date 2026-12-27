@@ -5,40 +5,26 @@ const $ = id => document.getElementById(id);
 
 const state = {
   cat: "all",
+  cats: null,      // null = не задано; массив = мультифильтр (для плиток)
   gender: "all",
   color: "",       // "" = любой цвет
   sort: "default",
   q: "",
+  menuLabel: "",
 };
 
 /* ---------- фильтры ---------- */
 
-function fillSelect(el, items, value) {
-  el.innerHTML = "";
-  for (const [v, label] of items) {
-    const o = document.createElement("option");
-    o.value = v;
-    o.textContent = label;
-    if (v === value) o.selected = true;
-    el.appendChild(o);
-  }
-}
-
-function buildSelects() {
-  fillSelect($("f-cats"), [["all", "Все категории"], ...Object.entries(CATS)], state.cat);
-  fillSelect($("f-gender"), [["all", "Любой"], ["f", "Женское"], ["m", "Мужское"], ["u", "Унисекс"]], state.gender);
-  // в фильтре — только цвета, которые реально есть в каталоге
-  const used = Object.keys(COLORS).filter(k => PRODUCTS.some(p => p.colors.includes(k)));
-  fillSelect($("f-colors"), [["", "Любой цвет"], ...used.map(k => [k, COLORS[k].name])], state.color);
-}
-
 function filtered() {
-  let list = PRODUCTS.filter(p =>
-    (state.cat === "all" || p.cat === state.cat) &&
-    (state.gender === "all" || p.gender === state.gender) &&
-    (!state.color || p.colors.includes(state.color)) &&
-    (!state.q || p.name.toLowerCase().includes(state.q))
-  );
+  let list = PRODUCTS.filter(p => {
+    const catOk = state.cats
+      ? state.cats.includes(p.cat)
+      : (state.cat === "all" || state.cat === "__none__" ? (state.cat === "__none__" ? false : true) : p.cat === state.cat);
+    return catOk &&
+      (state.gender === "all" || p.gender === state.gender) &&
+      (!state.color || p.colors.includes(state.color)) &&
+      (!state.q || p.name.toLowerCase().includes(state.q));
+  });
   if (state.sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
   if (state.sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
   return list;
@@ -104,6 +90,7 @@ function imgTag(p, cls, eager) {
 
 function render() {
   const list = filtered();
+  const gridEl = $("grid"); if (gridEl) gridEl.hidden = false;
   $("count").textContent = `Найдено: ${list.length} из ${PRODUCTS.length}`;
   $("empty").hidden = list.length > 0;
 
@@ -121,7 +108,6 @@ function render() {
         </div>
         <a class="pcard-more" href="${productUrl(p)}">Страница товара \u2197\uFE0E</a>
         <div class="pcard-links">
-          <a class="pcard-pay" href="order/?id=${p.id}">Оплатить</a>
           <button type="button" class="pcard-cart" data-cart-add="${p.id}">В корзину</button>
         </div>
       </div>
@@ -141,8 +127,6 @@ function bindCards() {
     const p = PRODUCTS.find(x => x.id === +el.dataset.id);
     const more = el.querySelector(".pcard-more");
     if (more) more.onclick = () => ymGoal("product_open", productParams(p));
-    const pay = el.querySelector(".pcard-pay");
-    if (pay) pay.onclick = () => ymGoal("order_start", productParams(p));
     el.onclick = e => {
       if (e.target.closest("a")) return;   // ссылки внутри карточки не открывают модалку
       ymGoal("quicklook", productParams(p));
@@ -520,6 +504,7 @@ let searchTimer = 0;
 let searchSent = "";
 $("f-search").oninput = e => {
   state.q = e.target.value.trim().toLowerCase();
+  if (!state.q && state.cat === "all" && !state.menuLabel) { renderHome(); return; }
   render();
   // событие поиска — с дебаунсом: не на каждое нажатие, а один раз на запрос.
   // search_term — стандартный параметр GA4 для отчёта «Поиск на сайте».
@@ -563,21 +548,228 @@ $("f-search-btn").onclick = () => {
   render();
 })();
 $("f-search").onkeydown = e => {
-  if (e.key === "Escape") { $("f-search-btn").click(); $("f-search").value = ""; state.q = ""; render(); }
+  if (e.key === "Escape") {
+    $("f-search-btn").click(); $("f-search").value = ""; state.q = "";
+    state.cat = "all"; state.menuLabel = "";
+    if (state.cat === "all" && !state.menuLabel) renderHome(); else render();
+  }
 };
 const filterUsed = (filter, value) => ymGoal("filter_use", { filter: filter, filter_value: String(value), results: filtered().length });
-$("f-sort").onchange = e => { state.sort = e.target.value; render(); filterUsed("sort", state.sort); };
-$("f-cats").onchange = e => { state.cat = e.target.value; render(); filterUsed("category", state.cat); };
-$("f-gender").onchange = e => { state.gender = e.target.value; render(); filterUsed("gender", state.gender); };
-$("f-colors").onchange = e => { state.color = e.target.value; render(); filterUsed("color", state.color); };
-$("f-reset").onclick = () => {
-  state.cat = "all"; state.gender = "all"; state.color = "";
-  state.sort = "default"; state.q = "";
-  $("f-search").value = ""; $("f-sort").value = "default";
+
+function syncCatalogActive() {
+  const box = $("catalog-active");
+  const label = $("catalog-active-label");
+  if (!box || !label) return;
+  const active = state.menuLabel || (state.cat !== "all" && state.cat !== "__none__");
+  if (active && state.menuLabel) {
+    box.hidden = false;
+    label.textContent = state.menuLabel;
+  } else {
+    box.hidden = true;
+    label.textContent = "";
+  }
+}
+
+const HOME_IDS = ["14473589","14473673","14473619","14473645","14473580"];
+const HOME_ID_SET = new Set(HOME_IDS);
+let homeHTML = "";
+
+function buildHomeHTML() {
+  const grid = $("grid");
+  if (!grid) return "";
+  const byId = new Map();
+  grid.querySelectorAll(".pcard[data-id]").forEach(c => byId.set(c.dataset.id, c.outerHTML));
+  const picked = HOME_IDS.filter(id => byId.has(id)).map(id => byId.get(id));
+  if (picked.length) return picked.join("\n");
+  return grid.innerHTML;
+}
+
+function renderHome() {
+  const grid = $("grid");
+  if (!grid) return;
+  if (homeHTML) grid.innerHTML = homeHTML;
+  bindCards();
+  const n = grid.querySelectorAll(".pcard").length;
+  $("count").textContent = `Найдено: ${n} из ${n}`;
+  // в режиме плиток товары скрыты до выбора плитки/фильтра
+  if (document.getElementById('catalog-tiles')) { grid.hidden = true; const e=$("empty"); if(e) e.hidden=true; }
+}
+
+function resetCatalog() {
+  state.cat = "all"; state.cats = null; state.gender = "all"; state.color = "";
+  state.sort = "default"; state.q = ""; state.menuLabel = "";
+  const s = $("f-search");
+  if (s) s.value = "";
+  const ns = $("nav-search-input");
+  if (ns) { ns.value = ""; ns.hidden = true; }
   $("search-wrap").classList.remove("open");
-  $("f-search").hidden = true;
-  buildSelects(); render();
-};
+  if (s) s.hidden = true;
+  document.querySelectorAll(".cmenu-btn.is-active,.cmenu-item.is-active,.catalog-tile.is-active").forEach(el => el.classList.remove("is-active"));
+  document.querySelectorAll(".cmenu.open").forEach(el => el.classList.remove("open"));
+  document.body.classList.remove("catalog-view");
+  const section = $("catalog"); if (section) section.style.display = "";
+  const grid = $("grid"); if (grid) grid.hidden = true;
+  const empty = $("empty"); if (empty) empty.hidden = true;
+  syncCatalogActive();
+  renderHome();
+}
+
+const catReset = $("catalog-reset");
+if (catReset) catReset.onclick = resetCatalog;
+
+(function initTiles(){
+  const root = document.getElementById('catalog-tiles');
+  if (!root) return;
+  root.addEventListener('click', (e)=>{
+    const btn = e.target.closest('[data-tile]');
+    if(!btn) return;
+    const tile = btn.dataset.tile;
+    root.querySelectorAll('.catalog-tile').forEach(b=>b.classList.toggle('is-active', b===btn));
+    state.q=''; const fs=document.getElementById('f-search'); if(fs) { fs.value=''; fs.hidden=true; }
+    state.gender='all'; state.color=''; state.menuLabel='';
+    state.cat='all'; state.cats=null;
+    if(tile==='all'){ state.cats=null; state.cat='all'; state.menuLabel='Все товары'; }
+    else if(tile==='outer'){ state.cats=null; state.cat='outer'; state.menuLabel='Верхняя одежда'; }
+    else if(tile==='sport'){ state.cats=['suits','hoodies','pants','tees']; state.cat='all'; state.menuLabel='Спорт'; }
+    else if(tile==='interior'){ state.cats=null; state.cat='__none__'; state.menuLabel='Интерьер'; }
+    else if(tile==='lingerie'){ state.cats=['tops','panties','lacc']; state.cat='all'; state.menuLabel='Нижнее бельё'; }
+    syncCatalogActive();
+    const grid = document.getElementById('grid'); if(grid) grid.hidden = false;
+    render();
+  });
+})();
+
+// Меню каталога: Женское / Мужское / Интерьер
+(function initCatalogMenu() {
+  const nav = $("catalog-nav");
+  if (!nav) return;
+  const menus = Array.from(nav.querySelectorAll(".cmenu"));
+
+  function closeMenus() {
+    menus.forEach(m => {
+      m.classList.remove("open");
+      const btn = m.querySelector(".cmenu-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      m.querySelectorAll(".cmenu-group.open").forEach(g => {
+        g.classList.remove("open");
+        const p = g.querySelector(".cmenu-parent");
+        if (p) p.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  menus.forEach(menu => {
+    const btn = menu.querySelector(".cmenu-btn");
+    if (!btn) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = menu.classList.contains("open");
+      closeMenus();
+      if (!isOpen) {
+        menu.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  // 18+ gate
+  const AGE_KEY = "ky_age_ok";
+  let agePending = null;
+  const ageModal = $("age-modal");
+  const ageYes = $("age-yes");
+  const ageNo = $("age-no");
+  function isAgeOk() { try { return localStorage.getItem(AGE_KEY) === "1"; } catch (e) { return false; } }
+  function openAgeGate(cb) {
+    agePending = cb || null;
+    if (!ageModal) { if (cb) cb(); return; }
+    ageModal.hidden = false;
+    ageModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeAgeGate(allow) {
+    if (!ageModal) return;
+    ageModal.hidden = true;
+    ageModal.setAttribute("aria-hidden", "true");
+    const modalOpen = $("modal") && !$("modal").hidden;
+    document.body.style.overflow = modalOpen ? "hidden" : "";
+    const cb = agePending; agePending = null;
+    if (allow) { try { localStorage.setItem(AGE_KEY, "1"); } catch (e) {} if (cb) cb(); }
+  }
+  if (ageYes) ageYes.onclick = () => closeAgeGate(true);
+  if (ageNo) ageNo.onclick = () => closeAgeGate(false);
+  if (ageModal) ageModal.addEventListener("click", (e) => { if (e.target === ageModal) closeAgeGate(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ageModal && !ageModal.hidden) closeAgeGate(false); });
+  function withAgeGate(el, cb) {
+    if (el && el.dataset.ageGate === "18" && !isAgeOk()) { openAgeGate(cb); return true; }
+    return false;
+  }
+  window.__withAgeGate = withAgeGate;
+
+  nav.querySelectorAll(".cmenu-parent").forEach(parent => {
+    parent.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const group = parent.closest(".cmenu-group");
+      const isOpen = group.classList.contains("open");
+      const run = () => {
+        const panel = parent.closest(".cmenu-panel");
+        if (panel) panel.querySelectorAll(".cmenu-group.open").forEach(g => {
+          if (g !== group) {
+            g.classList.remove("open");
+            const p = g.querySelector(".cmenu-parent");
+            if (p) p.setAttribute("aria-expanded", "false");
+          }
+        });
+        group.classList.toggle("open", !isOpen);
+        parent.setAttribute("aria-expanded", String(!isOpen));
+      };
+      if (!isOpen && withAgeGate(parent, run)) return;
+      run();
+    });
+  });
+
+  nav.querySelectorAll(".cmenu-item[data-cat]").forEach(item => {
+    item.addEventListener("click", (e) => {
+      // If it's a real link to a separate page, let the browser navigate.
+      const href = item.getAttribute("href") || "";
+      if (href && !href.startsWith("#")) return;
+      e.stopPropagation();
+      const run = () => {
+        const cat = item.dataset.cat || "all";
+        const gender = item.dataset.gender || "all";
+        const q = (item.dataset.q || "").toLowerCase();
+        state.cat = cat;
+        state.cats = null;
+        state.gender = gender;
+        state.q = q;
+        // label: top menu + parent + item
+        const menuBtn = item.closest(".cmenu")?.querySelector(".cmenu-btn");
+        const parent = item.closest(".cmenu-group")?.querySelector(".cmenu-parent");
+        const parts = [];
+        if (menuBtn) parts.push(menuBtn.textContent.trim());
+        if (parent) parts.push(parent.textContent.trim());
+        parts.push(item.textContent.trim());
+        state.menuLabel = parts.join(" / ");
+
+        nav.querySelectorAll(".cmenu-btn.is-active,.cmenu-item.is-active").forEach(el => el.classList.remove("is-active"));
+        if (menuBtn) menuBtn.classList.add("is-active");
+        item.classList.add("is-active");
+        closeMenus();
+        syncCatalogActive();
+        render();
+        filterUsed("menu", state.menuLabel);
+        const section = $("catalog");
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      if (withAgeGate(item, run)) return;
+      run();
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#catalog-nav")) closeMenus();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
+})();
 $("modal-close").onclick = closeModal;
 $("modal-x").onclick = closeModal;
 document.addEventListener("keydown", e => {
@@ -587,30 +779,187 @@ document.addEventListener("keydown", e => {
 });
 
 const navLinks = document.querySelector(".nav-links");
-const closeMenu = () => navLinks && navLinks.classList.remove("open");
-
-$("burger").onclick = (e) => {
-  e.stopPropagation();
-  navLinks.classList.toggle("open");
+const closeMenu = () => {
+  if (!navLinks) return;
+  navLinks.classList.remove("open");
+  const b = $("burger");
+  if (b) b.setAttribute("aria-expanded", "false");
 };
-navLinks.addEventListener("click", e => {
+
+if ($("burger")) {
+  $("burger").dataset.bound = "1";
+  $("burger").onclick = (e) => {
+    e.stopPropagation();
+    const open = navLinks.classList.toggle("open");
+    $("burger").setAttribute("aria-expanded", String(open));
+  };
+}
+if (navLinks) navLinks.addEventListener("click", e => {
   if (e.target.closest("a")) closeMenu();
 });
 document.addEventListener("click", e => {
-  if (!navLinks.classList.contains("open")) return;
+  if (!navLinks || !navLinks.classList.contains("open")) return;
   if (!e.target.closest(".nav")) closeMenu();
 });
 window.addEventListener("scroll", closeMenu, { passive: true });
 
+// Каталог в мобильном меню (бургер)
+const navCatalogToggle = $("nav-catalog-toggle");
+if (navCatalogToggle) {
+  navCatalogToggle.dataset.bound = "1";
+  navCatalogToggle.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (window.innerWidth > 760) {
+      const section = $("catalog");
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const item = navCatalogToggle.closest(".nav-item-catalog");
+    const open = item.classList.toggle("open");
+    navCatalogToggle.setAttribute("aria-expanded", String(open));
+  };
+}
+document.querySelectorAll(".nav-sub-toggle").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const group = btn.closest(".nav-subgroup");
+    if (!group) return;
+    const isOpen = group.classList.contains("open");
+    const run = () => {
+      const parent = group.parentElement;
+      if (parent) {
+        parent.querySelectorAll(":scope > .nav-subgroup.open").forEach(g => {
+          if (g === group) return;
+          g.classList.remove("open");
+          const t = g.querySelector(":scope > .nav-sub-toggle");
+          if (t) t.setAttribute("aria-expanded", "false");
+          g.querySelectorAll(".nav-subgroup.open").forEach(inner => {
+            inner.classList.remove("open");
+            const it = inner.querySelector(":scope > .nav-sub-toggle");
+            if (it) it.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+      const next = !isOpen;
+      group.classList.toggle("open", next);
+      btn.setAttribute("aria-expanded", String(next));
+    };
+    const gate = window.__withAgeGate;
+    if (!isOpen && typeof gate === "function" && gate(btn, run)) return;
+    run();
+  });
+});
+document.querySelectorAll(".nav-subitem[data-nav-cat]").forEach(item => {
+  item.addEventListener("click", (e) => {
+    // If it's a real link to a separate page, let the browser navigate.
+    const href = item.getAttribute("href") || "";
+    if (href && !href.startsWith("#")) return;
+    e.preventDefault(); e.stopPropagation();
+    const run = () => {
+      state.cat = item.dataset.navCat || "all";
+      state.cats = null;
+      state.gender = item.dataset.navGender || "all";
+      state.q = (item.dataset.navQ || "").toLowerCase();
+      // label
+      const parts = [];
+      const top = item.closest(".nav-links")?.querySelector("#nav-catalog-toggle");
+      // build from parent toggles
+      const toggles = [];
+      let g = item.closest(".nav-subgroup");
+      while (g) { const t=g.querySelector(':scope > .nav-sub-toggle'); if(t) toggles.unshift(t.textContent.trim()); g = g.parentElement.closest('.nav-subgroup'); }
+      parts.push('Каталог'); parts.push(...toggles); parts.push(item.textContent.trim());
+      state.menuLabel = parts.join(' / ');
+      closeMenu();
+      syncCatalogActive();
+      document.body.classList.add("catalog-view");
+      render();
+      filterUsed("menu", state.menuLabel);
+      const section = $("catalog");
+      if (section) { section.style.display = "block"; section.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    };
+    const gate = window.__withAgeGate;
+    if (typeof gate === "function" && gate(item, run)) return;
+    run();
+  });
+});
 
-buildSelects();
+const navSearchBtn = $("nav-search-btn");
+if (navSearchBtn) {
+  navSearchBtn.dataset.bound = "1";
+  const navSearchInput = $("nav-search-input");
+  const syncSearch = (val) => {
+    const v = String(val || "");
+    const i = $("f-search");
+    if (i && i.value !== v) i.value = v;
+    if (navSearchInput && navSearchInput.value !== v) navSearchInput.value = v;
+    state.q = v.toLowerCase();
+    if (v.trim()) {
+      document.body.classList.add("catalog-view");
+      const section = $("catalog");
+      if (section) section.style.display = "block";
+    }
+    render();
+  };
+  if (navSearchInput) {
+    navSearchInput.addEventListener("input", (e) => syncSearch(e.target.value));
+    navSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+      state.cat = "all"; state.menuLabel = ""; navSearchInput.hidden = true; navSearchInput.value = ""; syncSearch(""); }
+    });
+  }
+  const fSearch = $("f-search");
+  if (fSearch) fSearch.addEventListener("input", (e) => {
+    if (navSearchInput) navSearchInput.value = e.target.value;
+    state.q = e.target.value.toLowerCase();
+    if (e.target.value.trim()) {
+      document.body.classList.add("catalog-view");
+      const section = $("catalog"); if (section) section.style.display = "block";
+    }
+    render();
+  });
+
+  navSearchBtn.onclick = (e) => {
+    e.preventDefault();
+    const mobile = window.innerWidth <= 760;
+    if (mobile && navSearchInput) {
+      const willOpen = navSearchInput.hidden;
+      navSearchInput.hidden = !willOpen;
+      if (willOpen) { navSearchInput.focus(); }
+      else { navSearchInput.value = ""; syncSearch(""); }
+      return;
+    }
+    const section = $("catalog");
+    if (section) {
+      section.style.display = "block";
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    document.body.classList.add("catalog-view");
+    const w = $("search-wrap"), i = $("f-search");
+    if (w && i) { w.classList.add("open"); i.hidden = false; i.focus(); }
+  };
+}
+
+
 renderStatic();
-// Серверные карточки уже лежат в HTML — заменяем их только после действий пользователя.
-if ($("grid").querySelector(".pcard")) {
-  bindCards();
-  $("count").textContent = `Найдено: ${PRODUCTS.length} из ${PRODUCTS.length}`;
+// Серверные карточки уже лежат в HTML — на главной оставляем только 5 выбранных.
+homeHTML = buildHomeHTML();
+const hasQuery = !!new URLSearchParams(location.search).get("q");
+if (!hasQuery) {
+  renderHome();
 } else {
   render();
 }
+syncCatalogActive();
 syncMeta();
 injectSchema();
+
+// Если пришли по #catalog (в т.ч. с внутренних страниц/моб. поиска) — показать каталог
+function revealCatalogFromHash() {
+  if (location.hash !== '#catalog') return;
+  const section = $("catalog");
+  if (section) section.style.display = "block";
+  document.body.classList.add("catalog-view");
+}
+revealCatalogFromHash();
+window.addEventListener("hashchange", revealCatalogFromHash);
+r("hashchange", revealCatalogFromHash);
