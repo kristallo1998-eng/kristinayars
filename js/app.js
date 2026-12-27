@@ -962,4 +962,3 @@ function revealCatalogFromHash() {
 }
 revealCatalogFromHash();
 window.addEventListener("hashchange", revealCatalogFromHash);
-r("hashchange", revealCatalogFromHash);
