@@ -961,7 +961,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
         <path d="M5 7.5h14M5 12h14M5 16.5h14"/>
       </svg>
     </button>
-    <a class="nav-logo" href="#main">KRISTINAYARS</a>
+    <a class="nav-logo" href="/">KRISTINAYARS</a>
     <nav class="nav-links" id="nav-links">
       <div class="nav-item nav-item-catalog">
         <button type="button" class="nav-catalog-toggle" id="nav-catalog-toggle" aria-expanded="false">Каталог</button>

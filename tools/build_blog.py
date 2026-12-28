@@ -344,7 +344,7 @@ def article_page(a, all_articles=None, products=None):
         <path d="M5 7.5h14M5 12h14M5 16.5h14"/>
       </svg>
     </button>
-    <a class="nav-logo" href="#main">KRISTINAYARS</a>
+    <a class="nav-logo" href="/">KRISTINAYARS</a>
     <nav class="nav-links" id="nav-links">
       <div class="nav-item nav-item-catalog">
         <button type="button" class="nav-catalog-toggle" id="nav-catalog-toggle" aria-expanded="false">Каталог</button>
@@ -464,7 +464,7 @@ def article_page(a, all_articles=None, products=None):
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=7"></script>
   <script src="../js/ui.js?v=4"></script>
-  <script src="../js/nav.js?v=2"></script>
+  <script src="../js/nav.js?v=3"></script>
 </body>
 </html>
 """
@@ -649,7 +649,7 @@ def blog_index(articles):
   <script src="../js/brand.js?v=2"></script>
   <script src="../js/analytics.js?v=7"></script>
   <script src="../js/ui.js?v=4"></script>
-  <script src="../js/nav.js?v=2"></script>
+  <script src="../js/nav.js?v=3"></script>
 </body>
 </html>
 """
@@ -924,7 +924,7 @@ def landing_page(cfg, slug, extra_schema=None):
   <script src="js/brand.js?v=2"></script>
   <script src="js/analytics.js?v=7"></script>
   <script src="js/ui.js?v=4"></script>
-  <script src="js/nav.js?v=2"></script>
+  <script src="js/nav.js?v=3"></script>
 </body>
 </html>
 """

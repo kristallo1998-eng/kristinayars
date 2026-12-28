@@ -387,7 +387,7 @@ def category_page(cat, products):
         <path d="M5 7.5h14M5 12h14M5 16.5h14"/>
       </svg>
     </button>
-    <a class="nav-logo" href="#main">KRISTINAYARS</a>
+    <a class="nav-logo" href="/">KRISTINAYARS</a>
     <nav class="nav-links" id="nav-links">
       <div class="nav-item nav-item-catalog">
         <button type="button" class="nav-catalog-toggle" id="nav-catalog-toggle" aria-expanded="false">Каталог</button>
@@ -521,7 +521,7 @@ def category_page(cat, products):
   <script src="../js/data.js?v=13"></script>
   <script src="../js/cart.js?v=7"></script>
   <script src="../js/ui.js?v=4"></script>
-  <script src="../js/nav.js?v=2"></script>
+  <script src="../js/nav.js?v=3"></script>
 </body>
 </html>
 """
@@ -836,7 +836,7 @@ def faq_page():
   <script src="js/brand.js?v=2"></script>
   <script src="js/analytics.js?v=7"></script>
   <script src="js/ui.js?v=4"></script>
-  <script src="js/nav.js?v=2"></script>
+  <script src="js/nav.js?v=3"></script>
 </body>
 </html>
 """
@@ -1079,7 +1079,7 @@ def not_found_page(products):
 
   <script src="/js/analytics.js?v=7"></script>
   <script src="/js/ui.js?v=4"></script>
-  <script src="/js/nav.js?v=2"></script>
+  <script src="/js/nav.js?v=3"></script>
 </body>
 </html>
 """

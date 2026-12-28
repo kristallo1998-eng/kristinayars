@@ -95,16 +95,17 @@
     navCatalogToggle.dataset.bound = '1';
     navCatalogToggle.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
-      if (window.innerWidth > 760) {
-        var catEl = document.getElementById('catalog');
-        if (catEl) { catEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-        location.href = basePrefix() + '#catalog';
-        return;
-      }
       var item = navCatalogToggle.closest('.nav-item-catalog');
-      if (item) {
-        var open = item.classList.toggle('open');
-        navCatalogToggle.setAttribute('aria-expanded', String(open));
+      if (!item) return;
+      var open = item.classList.toggle('open');
+      navCatalogToggle.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function(e){
+      var item = navCatalogToggle.closest('.nav-item-catalog');
+      if (!item || !item.classList.contains('open')) return;
+      if (!e.target.closest('.nav-item-catalog')) {
+        item.classList.remove('open');
+        navCatalogToggle.setAttribute('aria-expanded', 'false');
       }
     });
   }
@@ -135,6 +136,10 @@
     if (item.dataset.bound) return;
     item.dataset.bound = '1';
     item.addEventListener('click', function(e){
+      var href = item.getAttribute('href') || '';
+      if (href && href !== '#' && !href.startsWith('#')) {
+        return; // real link (collections page) — let browser navigate
+      }
       e.preventDefault(); e.stopPropagation();
       var cat = item.getAttribute('data-nav-cat') || '';
       if (cat && cat !== '__none__') {

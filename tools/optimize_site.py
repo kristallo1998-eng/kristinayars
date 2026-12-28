@@ -166,11 +166,9 @@ def csp_hash(css: str) -> str:
 
 
 def update_headers(headers: str, digests) -> str:
-    digests = sorted(set(digests))
-    hashes = " ".join(f"'sha256-{d}'" for d in digests)
-
+    # inline CSS + JS-injected styles are used; hash-only CSP breaks element.style/runtime styles.
     def repl(match: re.Match) -> str:
-        return f"style-src 'self' {hashes}".rstrip()
+        return "style-src 'self' 'unsafe-inline'"
 
     new, count = re.subn(r"style-src\b[^;]*", repl, headers, count=1)
     if count:
@@ -178,7 +176,7 @@ def update_headers(headers: str, digests) -> str:
     # если директивы style-src вдруг не было — добавим её в CSP
     return re.sub(
         r"(Content-Security-Policy:[^\n]*)",
-        rf"\1; style-src 'self' {hashes}".rstrip(),
+        r"\1; style-src 'self' 'unsafe-inline'",
         headers,
         count=1,
     )

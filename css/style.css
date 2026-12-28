@@ -73,7 +73,21 @@ button, a, [role="button"], select, input { -webkit-tap-highlight-color: transpa
 .nav-catalog-sub { display: none; }
 .nav-submenu { display: none; }
 @media (min-width: 761px) {
-  .nav-catalog-sub { display: none !important; }
+  .nav-item-catalog { display: block; position: relative; }
+  .nav-catalog-toggle::after { content: " ▾"; font-size: 11px; color: var(--muted); }
+  .nav-catalog-sub {
+    display: none;
+    position: absolute; top: calc(100% + 10px); left: 0;
+    min-width: 260px; z-index: 60; padding: 8px 0;
+    background: rgba(46,45,43,.52); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  }
+  .nav-item-catalog.open .nav-catalog-sub { display: block; }
+  .nav-catalog-sub .nav-subgroup { margin: 0; }
+  .nav-catalog-sub .nav-sub-toggle { display: block; width: 100%; color: var(--cream); font-size: 14px; padding: 9px 14px; }
+  .nav-catalog-sub .nav-subitem { display: block; width: 100%; color: var(--muted); font-size: 14px; padding: 8px 14px; text-decoration: none; }
+  .nav-catalog-sub .nav-submenu { display: none; padding: 2px 0 4px 14px; border-left: 1px solid var(--line); margin: 0 0 0 14px; }
+  .nav-catalog-sub .nav-subgroup.open > .nav-submenu { display: block; }
 }
 
 /* HERO — обложка во всю ширину, без обрезки краёв */

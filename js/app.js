@@ -729,9 +729,11 @@ if (catReset) catReset.onclick = resetCatalog;
 
   nav.querySelectorAll(".cmenu-item[data-cat]").forEach(item => {
     item.addEventListener("click", (e) => {
-      // If it's a real link to a separate page, let the browser navigate.
       const href = item.getAttribute("href") || "";
-      if (href && !href.startsWith("#")) return;
+      if (href && !href.startsWith("#")) {
+        if (withAgeGate(item, () => { location.href = href; })) { e.preventDefault(); e.stopPropagation(); return; }
+        return; // let browser navigate
+      }
       e.stopPropagation();
       const run = () => {
         const cat = item.dataset.cat || "all";
@@ -803,21 +805,24 @@ document.addEventListener("click", e => {
 });
 window.addEventListener("scroll", closeMenu, { passive: true });
 
-// Каталог в мобильном меню (бургер)
+// Каталог в меню (десктоп + мобильный)
 const navCatalogToggle = $("nav-catalog-toggle");
 if (navCatalogToggle) {
   navCatalogToggle.dataset.bound = "1";
   navCatalogToggle.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
-    if (window.innerWidth > 760) {
-      const section = $("catalog");
-      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
     const item = navCatalogToggle.closest(".nav-item-catalog");
     const open = item.classList.toggle("open");
     navCatalogToggle.setAttribute("aria-expanded", String(open));
   };
+  document.addEventListener("click", (e) => {
+    const item = navCatalogToggle.closest(".nav-item-catalog");
+    if (!item || !item.classList.contains("open")) return;
+    if (!e.target.closest(".nav-item-catalog")) {
+      item.classList.remove("open");
+      navCatalogToggle.setAttribute("aria-expanded", "false");
+    }
+  });
 }
 document.querySelectorAll(".nav-sub-toggle").forEach(btn => {
   btn.addEventListener("click", (e) => {
@@ -851,9 +856,12 @@ document.querySelectorAll(".nav-sub-toggle").forEach(btn => {
 });
 document.querySelectorAll(".nav-subitem[data-nav-cat]").forEach(item => {
   item.addEventListener("click", (e) => {
-    // If it's a real link to a separate page, let the browser navigate.
     const href = item.getAttribute("href") || "";
-    if (href && !href.startsWith("#")) return;
+    if (href && !href.startsWith("#")) {
+      const gate = window.__withAgeGate;
+      if (typeof gate === "function" && gate(item, () => { location.href = href; })) { e.preventDefault(); e.stopPropagation(); return; }
+      return; // let browser navigate
+    }
     e.preventDefault(); e.stopPropagation();
     const run = () => {
       state.cat = item.dataset.navCat || "all";
@@ -897,6 +905,14 @@ if (navSearchBtn) {
       document.body.classList.add("catalog-view");
       const section = $("catalog");
       if (section) section.style.display = "block";
+      render();
+      return;
+    }
+    if (!state.menuLabel && (state.cat === "all" || !state.cat) && (!state.cats || !state.cats.length)) {
+      document.body.classList.remove("catalog-view");
+      const section = $("catalog"); if (section) section.style.display = ""; 
+      renderHome();
+      return;
     }
     render();
   };
@@ -909,13 +925,7 @@ if (navSearchBtn) {
   }
   const fSearch = $("f-search");
   if (fSearch) fSearch.addEventListener("input", (e) => {
-    if (navSearchInput) navSearchInput.value = e.target.value;
-    state.q = e.target.value.toLowerCase();
-    if (e.target.value.trim()) {
-      document.body.classList.add("catalog-view");
-      const section = $("catalog"); if (section) section.style.display = "block";
-    }
-    render();
+    syncSearch(e.target.value);
   });
 
   navSearchBtn.onclick = (e) => {
