@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,7 +31,7 @@ def _run(args):
     return out or "(пустой ответ)"
 
 
-mcp = FastMCP("cabinets")
+mcp = MCPServer("cabinets")
 
 
 @mcp.tool()
