@@ -56,13 +56,15 @@ def auth_headers(key):
     return {"Authorization": "Bearer " + key}
 
 
-def api(session, path, *, data=None, method="GET", headers=None, timeout=90):
-    h = dict(headers or {})
+def api(session, path, *, data=None, method="GET", headers=None, timeout=15):
+    # Cloudflare иногда «зависает» на переиспользованном keep-alive соединении —
+    # закрываем соединение после каждого запроса и быстро повторяем при таймауте.
+    h = {"Connection": "close", **(headers or {})}
     if data is not None and "Content-Type" not in h:
         h["Content-Type"] = "application/json"
     body = json.dumps(data).encode("utf-8") if data is not None else None
     last = None
-    for attempt in range(4):
+    for attempt in range(8):
         try:
             r = session.request(method, API + path, data=body, headers=h, timeout=timeout)
             if r.status_code >= 500:
@@ -73,8 +75,8 @@ def api(session, path, *, data=None, method="GET", headers=None, timeout=90):
             return d["result"]
         except Exception as e:
             last = e
-            if attempt < 3:
-                time.sleep(2 ** attempt)
+            if attempt < 7:
+                time.sleep(min(2 ** attempt, 8))
     raise RuntimeError(f"Запрос {path} не удался: {last}")
 
 
@@ -83,7 +85,26 @@ def chunks(seq, n):
         yield seq[i:i + n]
 
 
+def cf_hashes(directory: Path):
+    """Хэши в формате wrangler 3 (blake3(base64 + ext)), чтобы совпадать с кешем CF."""
+    helper = ROOT / "tools" / "cf_hash.mjs"
+    if not helper.exists():
+        return {}
+    env = {k: v for k, v in os.environ.items() if not k.lower().endswith("proxy")}
+    try:
+        r = subprocess.run(
+            ["node", str(helper), str(directory)],
+            env=env, capture_output=True, text=True, timeout=180,
+        )
+        if r.returncode == 0 and r.stdout.strip():
+            return json.loads(r.stdout)
+    except Exception as e:
+        print(f"  предупреждение cf_hash.mjs: {e}", file=sys.stderr)
+    return {}
+
+
 def file_map(directory: Path):
+    hashes = cf_hashes(directory)
     out = {}
     for path in sorted(directory.rglob("*")):
         if not path.is_file() or path.is_symlink():
@@ -91,7 +112,7 @@ def file_map(directory: Path):
         rel = path.relative_to(directory).as_posix()
         raw = path.read_bytes()
         out[rel] = {
-            "hash": hashlib.sha256(raw).hexdigest(),
+            "hash": hashes.get(rel) or hashlib.sha256(raw).hexdigest(),
             "size": len(raw),
             "data": raw,
             "contentType": mimetypes.guess_type(rel)[0] or "application/octet-stream",
@@ -110,16 +131,17 @@ def get_jwt(session, account_id, project, headers):
 def check_missing(session, files, jwt):
     hashes = list(dict.fromkeys(f["hash"] for f in files.values()))
     missing = set()
-    for batch in chunks(hashes, CHUNK_HASHES):
+    batches = list(chunks(hashes, CHUNK_HASHES))
+    for i, batch in enumerate(batches, 1):
         res = api(
             session,
             "/pages/assets/check-missing",
             method="POST",
             data={"hashes": batch},
             headers={"Authorization": "Bearer " + jwt},
-            timeout=60,
         )
         missing.update(res)
+        print(f"  проверка хэшей {i}/{len(batches)}", flush=True)
     return missing
 
 
@@ -154,7 +176,7 @@ def upload_assets(session, files, missing, jwt):
                     method="POST",
                     data=payload,
                     headers={"Authorization": "Bearer " + jwt},
-                    timeout=120,
+                    timeout=30,
                 )
                 break
             except Exception as e:
@@ -274,7 +296,7 @@ def main():
         method="POST",
         data=body,
         headers={**headers, "Content-Type": ctype},
-        timeout=180,
+        timeout=60,
     )
     dep_id = dep["id"]
     for _ in range(60):
