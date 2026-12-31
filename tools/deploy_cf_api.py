@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.cloudflare.com/client/v4"
 DEFAULT_EMAIL = "Kristallo1998@gmail.com"
 CHUNK_HASHES = 100
-CHUNK_UPLOAD_FILES = 5
+CHUNK_UPLOAD_FILES = 1  # по одному файлу: большие POST-тела к CF сейчас режутся до ~3 КБ/с
 CHUNK_UPLOAD_BYTES = 1_500_000
 
 
@@ -112,6 +112,7 @@ def file_map(directory: Path):
         rel = path.relative_to(directory).as_posix()
         raw = path.read_bytes()
         out[rel] = {
+            "rel": rel,
             "hash": hashes.get(rel) or hashlib.sha256(raw).hexdigest(),
             "size": len(raw),
             "data": raw,
@@ -176,15 +177,15 @@ def upload_assets(session, files, missing, jwt):
                     method="POST",
                     data=payload,
                     headers={"Authorization": "Bearer " + jwt},
-                    timeout=30,
+                    timeout=(600, 600),
                 )
                 break
             except Exception as e:
                 if attempt == 4:
-                    raise RuntimeError(f"Не удалось загрузить пачку ({len(batch)} файлов): {e}")
+                    raise RuntimeError(f"Не удалось загрузить {batch[0]['rel']}: {e}")
                 time.sleep(2 ** attempt)
         sent += len(batch)
-        print(f"  загружено {sent}/{len(todo)} файлов", flush=True)
+        print(f"  загружено {sent}/{len(todo)}: {batch[0]['rel']}", flush=True)
     if todo:
         hashes = list(dict.fromkeys(f["hash"] for f in todo))
         for batch in chunks(hashes, CHUNK_HASHES):
