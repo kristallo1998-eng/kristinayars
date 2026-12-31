@@ -3,7 +3,7 @@ const SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "Каталог KRISTINAYARS",
-  "numberOfItems": 61,
+  "numberOfItems": 62,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -370,6 +370,12 @@ const SCHEMA = {
       "position": 61,
       "name": "Перчатки в горошек",
       "url": "https://www.kristinayars.ru/product/99000003"
+    },
+    {
+      "@type": "ListItem",
+      "position": 62,
+      "name": "Подарочный гусь ручной работы",
+      "url": "https://www.kristinayars.ru/product/99000004"
     }
   ]
 };

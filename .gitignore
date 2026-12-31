@@ -33,3 +33,4 @@ tools/.gmc-sa*.json
 tools/gmc-*.json
 data/.indexnow-sent.json
 data/.img-cache.json
+.opencode/

@@ -74,6 +74,7 @@ CATS = {
     "tops": "Топы",
     "panties": "Трусы",
     "lacc": "Аксессуары",
+    "interior": "Интерьер · Игрушки",
 }
 
 COLORS = {
@@ -100,6 +101,8 @@ def cat_of(path: str) -> str:
         return "classic"
     if path.endswith("Брюки"):
         return "classic"
+    if "Игрушки" in path or "Подарки" in path:
+        return "interior"
     if "Галстуки и бабочки" in path:
         return "acc"
     if "Футболки и майки" in path:
@@ -319,7 +322,7 @@ def build_products(items):
             r, g, b = garment_color(ROOT / photos[0])
             color = classify(r, g, b)
         color = VERIFIED_COLORS.get(it["id"], color)
-        gender = gender_of(it["category_path"], it["title"], it.get("id"))
+        gender = "all" if it.get("gift") else gender_of(it["category_path"], it["title"], it.get("id"))
         # Таблицы размеров:
         # - size-gloves.jpg — ТОЛЬКО карточки перчаток.
         # - size-lingerie.jpg — ТОЛЬКО нижнее бельё: топы, трусы, пояса для чулок
@@ -353,6 +356,9 @@ def build_products(items):
         }
         if it.get("sizes"):
             product["sizes"] = list(it["sizes"])
+        for key in ("price_options", "no_custom", "gift", "order_hint"):
+            if it.get(key):
+                product[key] = it[key]
         if product["cat"] in LINGERIE_CATS:
             product["lingerie"] = True
         products.append(product)
@@ -416,6 +422,14 @@ def main():
         lines.append(f"    chart: {json.dumps(p['chart'])},")
         if p.get("sizes"):
             lines.append(f"    sizes: {json.dumps(p['sizes'])},")
+        if p.get("price_options"):
+            lines.append(f"    price_options: {json.dumps(p['price_options'])},")
+        if p.get("no_custom"):
+            lines.append("    no_custom: true,")
+        if p.get("gift"):
+            lines.append("    gift: true,")
+        if p.get("order_hint"):
+            lines.append(f"    order_hint: {json.dumps(p['order_hint'], ensure_ascii=False)},")
         if p.get("lingerie"):
             lines.append("    lingerie: true,")
         if p["desc"]:

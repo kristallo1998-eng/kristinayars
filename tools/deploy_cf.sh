@@ -34,6 +34,17 @@ fi
 WRANGLER="$CF_DIR/node_modules/.bin/wrangler"
 [[ -x "$WRANGLER" ]] || { echo "Нет wrangler: cd $CF_DIR && npm install wrangler@3"; exit 1; }
 
+# Глобальный API-ключ (cfk_...) авторизуется через X-Auth-Key + X-Auth-Email
+# и для wrangler передаётся как CLOUDFLARE_API_KEY / CLOUDFLARE_EMAIL.
+if [[ "$CLOUDFLARE_API_TOKEN" == cfk_* ]]; then
+    CLOUDFLARE_EMAIL="${CLOUDFLARE_EMAIL:-Kristallo1998@gmail.com}"
+    export CLOUDFLARE_API_KEY="$CLOUDFLARE_API_TOKEN" CLOUDFLARE_EMAIL
+    unset CLOUDFLARE_API_TOKEN
+    CF_AUTH_ARGS=(-H "X-Auth-Key: $CLOUDFLARE_API_KEY" -H "X-Auth-Email: $CLOUDFLARE_EMAIL")
+else
+    CF_AUTH_ARGS=("${CF_AUTH_ARGS[@]}")
+fi
+
 echo "→ Сборка сайта"
 python3 "$ROOT/tools/build_all.py" --out site >/dev/null
 
@@ -41,7 +52,7 @@ echo "→ Аккаунт Cloudflare"
 ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
 if [[ -z "$ACCOUNT_ID" ]]; then
     ACCOUNT_ID=$(curl -s --max-time 30 \
-        -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+        "${CF_AUTH_ARGS[@]}" \
         "https://api.cloudflare.com/client/v4/accounts" \
       | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['result'][0]['id'] if d.get('success') and d.get('result') else '')")
 fi
@@ -54,12 +65,12 @@ echo "  аккаунт: $ACCOUNT_ID"
 
 echo "→ Pages-проект"
 if curl -s --max-time 30 -o /dev/null -w "%{http_code}" \
-    -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+    "${CF_AUTH_ARGS[@]}" \
     "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/pages/projects/$PROJECT" | grep -q 200; then
     echo "  уже существует: $PROJECT"
 else
     curl -s --max-time 60 -X POST \
-        -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+        "${CF_AUTH_ARGS[@]}" \
         -H "Content-Type: application/json" \
         --data '{"name":"'"$PROJECT"'","production_branch":"main"}' \
         "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/pages/projects" \
@@ -67,12 +78,20 @@ else
 fi
 
 echo "→ Загрузка сайта"
-"$WRANGLER" pages deploy "$ROOT/site" --project-name "$PROJECT" --branch main --commit-dirty=true
+# Wrangler 3 при наличии HTTP(S)_PROXY «зависает» на /pages/assets/check-missing
+# (5 таймаутов по 5 минут). Для прямого запроса к Cloudflare прокси отключаем.
+# Деплой из каталога site/ с путём ".", иначе wrangler не подхватит functions/.
+(
+    cd "$ROOT/site"
+    env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
+        -u http_proxy -u https_proxy -u all_proxy \
+        "$WRANGLER" pages deploy . --project-name "$PROJECT" --branch main --commit-dirty=true --skip-caching
+)
 
 echo "→ Привязка доменов"
 for DOMAIN in kristinayars.ru www.kristinayars.ru; do
     CODE=$(curl -s --max-time 30 -o /tmp/cf_domain.json -w "%{http_code}" -X POST \
-        -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+        "${CF_AUTH_ARGS[@]}" \
         -H "Content-Type: application/json" \
         --data '{"name":"'"$DOMAIN"'"}' \
         "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/pages/projects/$PROJECT/domains")

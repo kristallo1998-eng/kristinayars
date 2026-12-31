@@ -16,7 +16,7 @@ ASSET_RE = re.compile(r"((?:css|js)/[A-Za-z0-9_.-]+\?v=)(\d+)")
 
 def main():
     index = (ROOT / "index.html").read_text(encoding="utf-8")
-    # карта «файл → версия» из index.html (css/style.css?v=54, js/app.js?v=37 …)
+    # карта «файл → версия» из index.html (css/style.css?v=95, js/app.js?v=37 …)
     versions = {m.group(1).split("/")[-1]: m.group(2) for m in ASSET_RE.finditer(index)}
 
     changed = 0

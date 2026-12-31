@@ -34,7 +34,7 @@ def card(p):
         <article class="pcard">
           <a class="pcard-img" href="../product/{p['id']}" data-ph="{ph}">{img}</a>
           <div class="pcard-info">
-            <div class="pcard-cat">{esc(CATS.get(p['cat'], p['cat']))} · {GENDER_LABEL.get(p['gender'], 'Унисекс')}</div>
+            <div class="pcard-cat">{esc(CATS.get(p['cat'], p['cat']))}{" · " + GENDER_LABEL.get(p['gender'], 'Унисекс') if not p.get('gift') else ""}</div>
             <div class="pcard-name"><a href="../product/{p['id']}">{esc(p['name'])}</a></div>
             <div class="pcard-bottom">
               <span class="pcard-price">{money(p['price'])}</span>
@@ -147,8 +147,8 @@ def main():
     defs.append(("sport", "Спорт", "Спортивная одежда KRISTINAYARS: женские и мужские костюмы, худи, штаны и футболки.",
                  '<a href="../#catalog">Каталог</a><span>/</span><span class="crumbs-now">Спорт</span>', sections_sport))
 
-    # interior
-    interior = [p for p in products if p["cat"] in ("interior", "home")]
+    # interior (включаем подарки с category_path «Интерьер · Игрушки»)
+    interior = [p for p in products if p["cat"] in ("interior", "home") or p.get("gift") and "Игрушки" in p.get("category_path", "")]
     defs.append(("interior", "Интерьер", "Интерьер KRISTINAYARS.",
                  '<a href="../#catalog">Каталог</a><span>/</span><span class="crumbs-now">Интерьер</span>',
                  [("Интерьер", interior)]))

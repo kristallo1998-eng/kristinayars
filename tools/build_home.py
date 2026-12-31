@@ -104,7 +104,7 @@ def card(p, index=0):
           <div class="pcard-name">{esc(p["name"])}</div>
           <div class="pcard-status">Под заказ · 2–3 дня</div>
           <div class="pcard-bottom">
-            <span class="pcard-price">{money(p["price"])}</span>
+            <span class="pcard-price">{("от " if p.get("price_options") else "") + money(p["price"])}</span>
             <span class="pcard-dots">{dots}</span>
           </div>
           <a class="pcard-more" href="product/{p["id"]}">Страница товара &#x2197;&#xFE0E;</a>

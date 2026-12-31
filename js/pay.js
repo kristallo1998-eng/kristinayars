@@ -80,18 +80,28 @@
         size: normSize(x && x.size, p),
         height: normHeight(x && x.height),
         custom: !!(x && x.custom),
+        price: typeof x.price === "number" ? x.price : undefined,
         qty: normQty(x && x.qty),
       };
     }).filter((x) => x.id);
   }
 
-  function priceOf(id) {
-    const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).find((x) => x.id === id);
-    return p ? p.price : 0;
+  function productOf(id) {
+    return (typeof PRODUCTS !== "undefined" ? PRODUCTS : []).find((x) => x.id === id) || null;
+  }
+
+  function itemPrice(it) {
+    const p = productOf(it.id);
+    if (!p) return 0;
+    if (typeof it.price === "number" && !p.price_options) return it.price;
+    if (p.price_options && it.size && p.price_options[it.size]) return p.price_options[it.size];
+    if (typeof it.price === "number") return it.price;
+    return p.price;
   }
 
   function itemSum(it) {
-    return (priceOf(it.id) + (it.custom ? 2000 : 0)) * it.qty;
+    const p = productOf(it.id);
+    return (itemPrice(it) + (p && !p.no_custom && it.custom ? 2000 : 0)) * it.qty;
   }
 
   /* ---------- единый список позиций ---------- */
@@ -104,6 +114,7 @@
         size: singleSize,
         height: singleHeight,
         custom: singleMt,
+        price: single && single.price_options && singleSize && single.price_options[singleSize],
         qty: 1,
       }];
     }
@@ -131,13 +142,13 @@
     const controls = editable
       ? `
         <div class="cart-item-opts">
-          ${optsSelect(it, i, "size", sizesOf(p), "", "Не выбран")}
+          ${optsSelect(it, i, "size", sizesOf(p).filter(s => !(p.price_options && !p.price_options[s])), "", "Не выбран")}
           ${p.sizes ? "" : optsSelect(it, i, "height", HEIGHTS, " см", "Не выбран")}
         </div>
-        <label class="order-check cart-custom">
+        ${p.no_custom ? "" : `<label class="order-check cart-custom">
           <input type="checkbox" data-order-item="${i}" data-item-field="custom"${it.custom ? " checked" : ""}>
           <span>Индивидуальный пошив (+2 000 ₽)</span>
-        </label>
+        </label>`}
         <div class="cart-item-side">
           <div class="cart-item-price">${money(sum)}</div>
           <div class="cart-item-qty">
@@ -151,7 +162,7 @@
         <div class="cart-item-opts">
           ${it.size ? `<span class="op-chip">Размер ${escHtml(it.size)}</span>` : ""}
           ${!p.sizes && it.height ? `<span class="op-chip">Рост ${escHtml(it.height)} см</span>` : ""}
-          ${it.custom ? `<span class="op-chip">Индивидуальный пошив</span>` : ""}
+          ${!p.no_custom && it.custom ? `<span class="op-chip">Индивидуальный пошив</span>` : ""}
         </div>
         <div class="cart-item-side">
           <div class="cart-item-price">${money(sum)}</div>
@@ -180,7 +191,8 @@
       lines.push(`${i + 1}. ${p.name} (арт. ${p.id})`);
       if (it.size) lines.push(`   Размер: ${it.size}`);
       if (it.height) lines.push(`   Рост: ${it.height} см`);
-      if (it.custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
+      if (p.price_options) lines.push(`   Цена: ${money(itemPrice(it))}`);
+      if (!p.no_custom && it.custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
       if (it.qty > 1) lines.push(`   Количество: ${it.qty}`);
     });
     if (name.value.trim()) lines.push(`Имя: ${name.value.trim()}`);
@@ -285,6 +297,11 @@
     const i = Number(el.dataset.orderItem);
     const field = el.dataset.itemField;
     const patch = field === "custom" ? { custom: el.checked } : { [field]: el.value };
+    if (field === "size") {
+      const item = cartLoad()[i];
+      const p = productOf(item && item.id);
+      if (p && p.price_options && p.price_options[el.value]) patch.price = p.price_options[el.value];
+    }
     cartSet(i, patch);
     paint();
   });

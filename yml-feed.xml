@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2026-12-28 03:24">
+<yml_catalog date="2026-12-31 05:30">
   <shop>
     <name>KRISTINAYARS</name>
     <company>Черняк Кристина Олеговна, самозанятый (НПД)</company>
@@ -920,6 +920,21 @@
         <name>Перчатки в горошек</name>
         <vendor>KRISTINAYARS</vendor>
         <description>Белые фатиновые перчатки в горошек — поистине стильно и элегантно. Выполнены из тончайшего нежного фатина и ощущаются на руках как невесомая вуаль. Детали • Длина перчаток — 32 см</description>
+        <delivery>true</delivery>
+        <adult>false</adult>
+      </offer>
+      <offer id="99000004" available="true">
+        <url>https://www.kristinayars.ru/product/99000004</url>
+        <price>1300</price>
+        <currencyId>RUB</currencyId>
+        <categoryId>interior</categoryId>
+        <picture>https://www.kristinayars.ru/images/99000004_1.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000004_3.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000004_4.jpg</picture>
+        <picture>https://www.kristinayars.ru/images/99000004_2.jpg</picture>
+        <name>Подарочный гусь ручной работы</name>
+        <vendor>KRISTINAYARS</vendor>
+        <description>Подарочный гусь ручной работы с пожеланием под крылышком — милый и необычный подарок с личным смыслом. Пожелание под крылышком • Под крылышком спрятана записка с вашим пожеланием: поздравление, тёплые слова, признание или забавное послание • Напишите текст при заказе — вышьем то, что вы захотите • Отлично подойдёт на день рождения, 14 февраля, 8 Марта, годовщину или просто как приятный знак внимания Размеры и стоимость • 20 см — 1 300 ₽ • 27 см — 1 900 ₽ • 38 см — 2 500 ₽ • Больший размер — под заказ, стоимость изделия обсуждается отдельно Материал • Мягкий флис • Наполнитель — синтепон</description>
         <delivery>true</delivery>
         <adult>false</adult>
       </offer>

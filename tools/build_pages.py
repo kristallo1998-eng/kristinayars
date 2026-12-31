@@ -32,7 +32,10 @@ def read_site_url():
 
 SITE_URL = read_site_url()  # синхронизировано с SITE.url в js/brand.js
 BRAND_NAME = "KRISTINAYARS"
-GENDER_LABEL = {"f": "Женское", "m": "Мужское", "u": "Унисекс"}
+GENDER_LABEL = {"f": "Женское", "m": "Мужское", "u": "Унисекс", "all": "Унисекс"}
+# «Интерьер · Игрушки» — существующая подборка (collections/interior.html),
+# а не отдельный каталог category/*.
+CAT_LABELS = {**CATS, "interior": "Интерьер", "home": "Интерьер"}
 BULLET = "\u2022"
 
 # Категории Google Product Taxonomy для merchant listing в rich-результатах.
@@ -102,7 +105,8 @@ def money(n):
     return f"{int(n):,}".replace(",", "\u00a0") + " ₽"
 
 
-DESC_LABELS = ("Детали", "Состав ткани", "О модели", "Как выбрать размер")
+DESC_LABELS = ("Детали", "Состав ткани", "О модели", "Как выбрать размер",
+               "Пожелание под крылышком", "Размеры и стоимость", "Материал")
 
 
 def desc_sections(desc):
@@ -169,7 +173,18 @@ def desc_nav(desc):
 
 def spec_strip(color_names, p=None):
     """Характеристики лентой под ценой — всегда в одном и том же месте."""
-    sizes = (p or {}).get("sizes")
+    p = p or {}
+    if p.get("gift"):
+        cells = [
+            "Размеры 20 / 27 / 38 см",
+            "Мягкий флис · синтепон",
+        ]
+        return (
+            '<ul class="pdp-trust pdp-spec">'
+            + "".join(f"<li>{esc(x)}</li>" for x in cells)
+            + "</ul>"
+        )
+    sizes = p.get("sizes")
     cells = [
         "Размеры " + " / ".join(sizes) if sizes else "Размеры 38–58",
     ]
@@ -231,6 +246,12 @@ def product_intro(p):
     color_names = ", ".join(
         COLORS[c]["name"].lower() for c in p["colors"] if c in COLORS
     )
+    if p.get("gift"):
+        return (
+            f"Подарочный гусь ручной работы {BRAND_NAME.lower()} из мягкого флиса "
+            "с персональным пожеланием под крылышком. Размеры: 20, 27 и 38 см; "
+            "больший размер — под заказ, стоимость обсуждается отдельно."
+        )
     text = f"Модель «{p['name']}» — {CATS[p['cat']].lower()} {BRAND_NAME}"
     if material:
         text += f" из ткани {material.lower()}"
@@ -252,6 +273,25 @@ def product_intro(p):
 
 def product_faq(p):
     """Ответы на вопросы: первый — по ткани конкретной модели, остальные общие."""
+    if p.get("gift"):
+        return [
+            {
+                "q": "Как добавить персональное пожелание?",
+                "a": "Напишите текст при заказе в сообщении — поздравление, тёплые слова или забавное послание. Мы вышьем его под крылышком гуся.",
+            },
+            {
+                "q": "Какие размеры и цены?",
+                "a": "20 см — 1 300 ₽, 27 см — 1 900 ₽, 38 см — 2 500 ₽. Больший размер шьём под заказ, стоимость обсуждается отдельно.",
+            },
+            {
+                "q": "Из чего сделан подарочный гусь?",
+                "a": "Мягкий флис, наполнитель — синтепон.",
+            },
+            {
+                "q": "Когда лучше заказывать подарок?",
+                "a": "Гусь подойдёт на день рождения, 14 февраля, 8 Марта, годовщину или просто как приятный знак внимания. Уточните срок изготовления при заказе.",
+            },
+        ]
     material = material_of(p)
     short = p["name"].split(" — ")[0]
     about_material = {
@@ -318,9 +358,20 @@ def product_jsonld(p, page_url):
             "description": (schema_desc(p) or p["name"])[:300],
             "image": images,
             "sku": str(p["id"]),
-            "category": GPC_PATH.get(p["cat"], "Apparel & Accessories > Clothing"),
+            "category": ("Toys & Hobby > Plush Toys" if p.get("gift")
+                         else GPC_PATH.get(p["cat"], "Apparel & Accessories > Clothing")),
             "brand": {"@type": "Brand", "name": BRAND_NAME},
-            "offers": {
+            "offers": ({
+                "@type": "AggregateOffer",
+                "url": page_url,
+                "lowPrice": str(min(p["price_options"].values())),
+                "highPrice": str(max(p["price_options"].values())),
+                "priceCurrency": "RUB",
+                "offerCount": str(len(p["price_options"])),
+                "availability": "https://schema.org/PreOrder",
+                "itemCondition": "https://schema.org/NewCondition",
+                "seller": {"@type": "Organization", "name": BRAND_NAME},
+            } if p.get("price_options") else {
                 "@type": "Offer",
                 "url": page_url,
                 "price": str(p["price"]),
@@ -378,8 +429,8 @@ def product_jsonld(p, page_url):
                         "currency": "RUB",
                     },
                 },
-            },
-            "material": material_of(p),
+            }),
+            "material": "флис" if p.get("gift") else material_of(p),
             "sizeSpecification": {
                 "@type": "PropertyValue",
                 "name": "Размерный ряд",
@@ -507,7 +558,7 @@ def product_meta(products):
         color = _variant(p)
         cat = CATS[p["cat"]]
         name = p["name"]
-        price = money(p["price"])
+        price = ("от " if p.get("price_options") else "") + money(p["price"])
         short = name.split(" — ")[0]  # «Спортивный костюм с укороченным свитшотом»
         if len(short) < 12:
             short = name
@@ -556,6 +607,8 @@ def product_meta(products):
                     break
         if not t:
             t = _cut(f"{name}, арт. {p['id']}{SUFFIX}", 70)
+        if p.get("gift"):
+            t = "Подарочный гусь ручной работы с пожеланием — 20, 27, 38 см | KRISTINAYARS"
         used_t.add(t)
 
         # --- description
@@ -636,7 +689,7 @@ def related_cards(related):
             <div class="pcard-cat">{esc(CATS[p["cat"]])}</div>
             <div class="pcard-name"><a href="../product/{p["id"]}">{esc(p["name"])}</a></div>
             <div class="pcard-bottom">
-              <span class="pcard-price">{money(p["price"])}</span>
+              <span class="pcard-price">{("от " if p.get("price_options") else "") + money(p["price"])}</span>
               {dots_html}
             </div>
             <a class="pcard-more" href="../product/{p["id"]}">Подробнее →</a>
@@ -808,11 +861,14 @@ def crumb_trail_html(p):
     cat = p["cat"]
     gender = p.get("gender", "all")
     parts = ['<a href="../#catalog">Каталог</a>']
-    if gender == "f":
+    if p.get("gift"):
+        # Для подарков просто переходим к категории, без уровня «Подарки»
+        pass
+    elif gender == "f":
         parts.append("<span>Женщинам</span>")
     elif gender == "m":
         parts.append("<span>Мужчинам</span>")
-    if cat in ("tops", "panties", "lacc"):
+    elif cat in ("tops", "panties", "lacc"):
         parts.append("<span>Нижнее бельё</span>")
     elif cat in ("classic", "acc"):
         parts.append("<span>Классический стиль</span>")
@@ -827,7 +883,12 @@ def crumb_trail_html(p):
 def product_page(p, title=None, meta_desc=None, related=None):
     page_url = site(f"product/{p['id']}")
     title = title or f"{p['name']} — {BRAND_NAME}"
-    meta_desc = meta_desc or f"{p['name']} — {p['price']:,} ₽. {CATS[p['cat']]}."
+    meta_desc = meta_desc or (
+        "Подарочный гусь ручной работы с персональным пожеланием под крылышком. "
+        "20 см — 1 300 ₽, 27 см — 1 900 ₽, 38 см — 2 500 ₽. Мягкий флис, синтепон."
+        if p.get("gift")
+        else f"{p['name']} — {p['price']:,} ₽. {CATS[p['cat']]}."
+    )
     photos = p["photos"]
     img = photos[0] if photos else ""
     og_image = site(img) if img else site("images/cover.jpg")
@@ -936,7 +997,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <meta property="og:image:height" content="{ph if img else 630}">
   <meta property="og:image:alt" content="{esc(p["name"])}">
   <meta property="vk:image" content="{esc(site("images/vk/%s.jpg?v=2" % p["id"]))}">
-  <meta property="product:price:amount" content="{p["price"]}">
+  <meta property="product:price:amount" content="{min(p["price_options"].values()) if p.get("price_options") else p["price"]}">
   <meta property="product:price:currency" content="RUB">
 
   <meta name="twitter:card" content="summary_large_image">
@@ -947,7 +1008,7 @@ def product_page(p, title=None, meta_desc=None, related=None):
   <link rel="icon" href="../images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=94">
+  <link rel="stylesheet" href="../css/style.css?v=95">
   <link rel="preload" as="image" href="../{img.replace(".jpg", ".webp")}"
         imagesrcset="{webp_srcset(img)}" imagesizes="{IMG_SIZES}"
         type="image/webp" fetchpriority="high">
@@ -1076,14 +1137,11 @@ def product_page(p, title=None, meta_desc=None, related=None):
       </div>
 
       <div class="pdp-info">
-        <div class="pdp-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
+        <div class="pdp-cat">{esc(CATS[p["cat"]])}{" · " + GENDER_LABEL.get(p["gender"], "Унисекс") if not p.get("gift") else ""}</div>
         <h1 class="pdp-name">{esc(p["name"])}</h1>
-        <div class="pdp-price">{money(p["price"])}</div>
+        <div class="pdp-price" data-price-id="{p["id"]}">{("от " if p.get("price_options") else "") + money(p["price"])}</div>
         <ul class="pdp-trust">
-          <li>Пошив 2–3 дня</li>
-          <li>Гарантия 3 месяца</li>
-          <li>{"Возврат: только при ошибке цвета/размера" if p.get("lingerie") else "Возврат 7 дней"}</li>
-          <li>Доставка по России</li>
+          {"".join(f"<li>{x}</li>" for x in (["Ручная работа", "Доставка по России"] if p.get("gift") else ["Пошив 2–3 дня", "Гарантия 3 месяца", "Возврат: только при ошибке цвета/размера" if p.get("lingerie") else "Возврат 7 дней", "Доставка по России"]))}
         </ul>
         {spec_strip(color_names, p)}
         {desc_nav(p["desc"])}
@@ -1109,11 +1167,9 @@ def product_page(p, title=None, meta_desc=None, related=None):
     <section class="pdp-help">
       <div class="pdp-guides">
         <p class="about-text">{esc(product_intro(p))}</p>
-        <h2 class="post-h2">Как выбрать и носить</h2>
+        {"<h2 class=\"post-h2\">О подарке</h2>" if p.get("gift") else "<h2 class=\"post-h2\">Как выбрать и носить</h2>"}
         <ul class="post-list">
-          <li><a href="../sizes">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li>
-          <li><a href="../blog/uhod-za-futerom">Уход за одеждой из футера: стирка и сушка →</a></li>
-{guide_links}
+          {"<li>Напишите при заказе текст пожелания — вышьем его под крылышком гуся.</li><li>Выберите размер: 20, 27 или 38 см; больший размер — под заказ, стоимость обсуждается отдельно.</li>" if p.get("gift") else "<li><a href=\"../sizes\">Таблица размеров KRISTINAYARS: обхваты и рост →</a></li><li><a href=\"../blog/uhod-za-futerom\">Уход за одеждой из футера: стирка и сушка →</a></li>" + guide_links}
         </ul>
       </div>
       {faq_block}

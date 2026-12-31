@@ -162,6 +162,10 @@ def main():
 
     count = 0
     for p in products:
+        # Товары с ценой по размеру требуют отдельных variant-групп в GMC,
+        # поэтому в общий фид с одной ценой не попадают.
+        if p.get("price_options"):
+            continue
         if build_item(ch, p) is not None:
             count += 1
 

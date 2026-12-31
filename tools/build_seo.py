@@ -220,7 +220,7 @@ def category_page(cat, products):
             <div class="pcard-cat">{esc(CATS[p["cat"]])} · {GENDER_LABEL.get(p["gender"], "Унисекс")}</div>
             <div class="pcard-name"><a href="../product/{p["id"]}">{esc(p["name"])}</a></div>
             <div class="pcard-bottom">
-              <span class="pcard-price">{money(p["price"])}</span>
+              <span class="pcard-price">{("от " if p.get("price_options") else "") + money(p["price"])}</span>
               {dots_html}
             </div>
             <a class="pcard-more" href="../product/{p["id"]}">Подробнее →</a>
@@ -375,7 +375,7 @@ def category_page(cat, products):
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../css/style.css?v=46">
+  <link rel="stylesheet" href="../css/style.css?v=95">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -699,7 +699,7 @@ def faq_page():
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=95">
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -878,7 +878,7 @@ def not_found_page(products):
             <div class="pcard-cat">{esc(CATS[p["cat"]])}</div>
             <div class="pcard-name"><a href="/product/{p["id"]}">{esc(p["name"])}</a></div>
             <div class="pcard-bottom">
-              <span class="pcard-price">{money(p["price"])}</span>
+              <span class="pcard-price">{("от " if p.get("price_options") else "") + money(p["price"])}</span>
             </div>
             <a class="pcard-more" href="/product/{p["id"]}">Подробнее →</a>
           </div>
@@ -925,7 +925,7 @@ def not_found_page(products):
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=46">
+  <link rel="stylesheet" href="/css/style.css?v=95">
 </head>
 <body class="nf-page">
   <a class="skip-link" href="#main">Перейти к содержимому</a>

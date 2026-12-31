@@ -28,16 +28,29 @@ def token() -> str:
     return path.read_text(encoding="utf-8").strip() if path.exists() else ""
 
 
+def auth_headers() -> dict:
+    value = token()
+    # Глобальный API-ключ (cfk_...) работает через X-Auth-Key + X-Auth-Email,
+    # а scopes-токен (cfut...) — через Authorization: Bearer.
+    if value.startswith("cfk_"):
+        return {
+            "X-Auth-Key": value,
+            "X-Auth-Email": os.environ.get(
+                "CLOUDFLARE_EMAIL", "Kristallo1998@gmail.com"
+            ),
+        }
+    return {"Authorization": "Bearer " + value}
+
+
 def api(path: str, data=None, method="GET"):
     body = json.dumps(data).encode("utf-8") if data is not None else None
+    headers = {"Content-Type": "application/json"}
+    headers.update(auth_headers())
     req = urllib.request.Request(
         API + path,
         data=body,
         method=method,
-        headers={
-            "Authorization": "Bearer " + token(),
-            "Content-Type": "application/json",
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.loads(resp.read().decode("utf-8"))

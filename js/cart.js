@@ -39,7 +39,9 @@ function cartSave(items) {
   cartPaint();
 }
 
-/* Позиция: {id, size, height, custom} */
+const cartPrice = (p, x) => (x && typeof x.price === "number" ? x.price : p.price);
+
+/* Позиция: {id, size, height, custom, price?, qty} */
 function cartAdd(item) {
   const items = cartLoad();
   const p = PRODUCTS.find((y) => Number(y.id) === Number(item && item.id));
@@ -50,6 +52,7 @@ function cartAdd(item) {
     custom: !!(item && item.custom),
     qty: cartNormQty(item && item.qty),
   };
+  if (p && p.price_options && typeof item.price === "number") norm.price = item.price;
   if (!norm.id) return;
   const same = items.find(
     (x) =>
@@ -88,7 +91,7 @@ function cartTotal() {
   return cartLoad().reduce((sum, x) => {
     const p = PRODUCTS.find((y) => Number(y.id) === Number(x.id));
     if (!p) return sum;
-    return sum + (p.price + (x.custom ? 2000 : 0)) * cartNormQty(x.qty);
+    return sum + (cartPrice(p, x) + (!p.no_custom && x.custom ? 2000 : 0)) * cartNormQty(x.qty);
   }, 0);
 }
 
@@ -109,7 +112,8 @@ function cartText() {
     lines.push(`${i + 1}. ${p.name} (арт. ${p.id})`);
     if (size) lines.push(`   Размер: ${size}`);
     if (height) lines.push(`   Рост: ${height} см`);
-    if (custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
+    if (p.price_options) lines.push(`   Цена: ${cartMoney(cartPrice(p, x))}`);
+    if (!p.no_custom && custom) lines.push("   Индивидуальный пошив по моим меркам (+2 000 ₽)");
     if (qty > 1) lines.push(`   Количество: ${qty}`);
   });
   lines.push("", `Итого к оплате: ${cartMoney(cartTotal())}`);
@@ -186,7 +190,12 @@ function cartShell() {
     if (!sel) return;
     const i = Number(sel.dataset.cartIndex);
     const patch = {};
-    if (sel.dataset.cartField === "size") patch.size = sel.value;
+    if (sel.dataset.cartField === "size") {
+      patch.size = sel.value;
+      const item = cartLoad()[i];
+      const p = PRODUCTS.find((y) => Number(y.id) === Number(item && item.id));
+      if (p && p.price_options && p.price_options[sel.value]) patch.price = p.price_options[sel.value];
+    }
     if (sel.dataset.cartField === "height") patch.height = sel.value;
     if (sel.dataset.cartField === "custom") patch.custom = sel.checked;
     cartSet(i, patch);
@@ -246,10 +255,10 @@ function cartPaint() {
         const height = cartNormHeight(x.height);
         const custom = !!x.custom;
         const qty = cartNormQty(x.qty);
-        const sum = (p.price + (custom ? 2000 : 0)) * qty;
-        const sizes = cartSizesFor(p).map(s =>
-          `<option value="${s}"${size === String(s) ? " selected" : ""}>${s}</option>`
-        );
+        const sum = (cartPrice(p, x) + (!p.no_custom && custom ? 2000 : 0)) * qty;
+        const sizes = cartSizesFor(p)
+          .filter(s => !(p.price_options && !p.price_options[s]))
+          .map(s => `<option value="${s}"${size === String(s) ? " selected" : ""}>${s}</option>`);
         const heights = [];
         for (let h = 152; h <= 190; h += 2)
           heights.push(
@@ -268,16 +277,16 @@ function cartPaint() {
                 <option value="">—</option>${sizes.join("")}
               </select>
             </label>
-            <label class="sel"><span>Рост</span>
+            ${p.sizes ? "" : `<label class="sel"><span>Рост</span>
               <select data-cart-field="height" data-cart-index="${i}">
                 <option value="">—</option>${heights.join("")}
               </select>
-            </label>
+            </label>`}
           </div>
-          <label class="order-check cart-custom">
+          ${p.no_custom ? "" : `<label class="order-check cart-custom">
             <input type="checkbox" data-cart-field="custom" data-cart-index="${i}"${custom ? " checked" : ""}>
             <span>Индивидуальный пошив (+2 000 ₽)</span>
-          </label>
+          </label>`}
         </div>
         <div class="cart-item-side">
           <div class="cart-item-price">${cartMoney(sum)}</div>

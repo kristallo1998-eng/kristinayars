@@ -31,6 +31,9 @@ function filtered() {
 }
 
 const productUrl = p => `product/${p.id}`;
+const cardPrice = p => (p.price_options
+  ? "от " + fmtPrice(Math.min(...Object.values(p.price_options)))
+  : fmtPrice(p.price));
 
 /* ---------- каталог ---------- */
 
@@ -102,7 +105,7 @@ function render() {
         <div class="pcard-name">${p.name}</div>
         <div class="pcard-status">Под заказ · 2–3 дня</div>
         <div class="pcard-bottom">
-          <span class="pcard-price">${fmtPrice(p.price)}</span>
+          <span class="pcard-price">${cardPrice(p)}</span>
           <span class="pcard-dots">${p.colors.map(c =>
             `<i data-bg="${COLORS[c]?.hex || "#ddd"}"></i>`).join("")}</span>
         </div>
@@ -188,7 +191,8 @@ function bindHoverGallery() {
 
 /* ---------- описание по разделам (Детали / Состав ткани / О модели) ---------- */
 
-const DESC_LABELS = ["Детали", "Состав ткани", "О модели"];
+const DESC_LABELS = ["Детали", "Состав ткани", "О модели", "Как выбрать размер",
+  "Пожелание под крылышком", "Размеры и стоимость", "Материал"];
 
 function descSections(desc) {
   const out = [];
@@ -212,12 +216,18 @@ function descSections(desc) {
 /* Характеристики лентой под ценой — как и на странице товара */
 function specStrip(p) {
   const color = (p.colors || []).map(c => COLORS[c]?.name).filter(Boolean).join(", ");
-  const cells = [
-    "Размеры 38–58",
-    "Рост 152–190 см",
-    `Цвет ${color || "уточним в сообщении"}`,
-    "Индивидуальный пошив +2 000 ₽",
-  ];
+  const cells = p.gift
+    ? [
+        `Размеры ${Object.keys(p.price_options || {}).join(" / ")}`,
+        "Мягкий флис · синтепон",
+        "Пожелание под крылышком",
+      ]
+    : [
+        "Размеры 38–58",
+        "Рост 152–190 см",
+        `Цвет ${color || "уточним в сообщении"}`,
+        "Индивидуальный пошив +2 000 ₽",
+      ];
   return `<ul class="pdp-trust pdp-spec">${cells.map(x => `<li>${x}</li>`).join("")}</ul>`;
 }
 
@@ -274,7 +284,7 @@ function relatedBlock(p) {
     return `<a class="modal-rel-card" href="product/${x.id}">
         <span class="modal-rel-img" data-ph="${ph}">${img}</span>
         <span class="modal-rel-name">${x.name}</span>
-        <span class="modal-rel-price">${fmtPrice(x.price)}</span>
+        <span class="modal-rel-price">${cardPrice(x)}</span>
       </a>`;
   }).join("");
   return `<div class="modal-rel">
@@ -327,7 +337,7 @@ function openModal(id) {
         <div class="vA-info">
           <div class="modal-cat">${CATS[p.cat]} · ${p.gender === "m" ? "Мужское" : p.gender === "f" ? "Женское" : "Унисекс"}</div>
           <div class="modal-name">${p.name}</div>
-          <div class="vA-price">${fmtPrice(p.price)}</div>
+          <div class="vA-price" data-price-id="${p.id}">${priceLabel(p)}</div>
           ${specStrip(p)}
           ${descNav}
           <div class="desc-clamp clamp-fill" id="m-desc-clamp">${descHtml}</div>
