@@ -149,7 +149,9 @@ def main():
 
     # interior (включаем подарки с category_path «Интерьер · Игрушки»)
     interior = [p for p in products if p["cat"] in ("interior", "home") or p.get("gift") and "Игрушки" in p.get("category_path", "")]
-    defs.append(("interior", "Интерьер", "Интерьер KRISTINAYARS.",
+    defs.append(("interior", "Интерьер",
+                 "Подарочный гусь ручной работы из мягкого флиса с пожеланием под крылышком: "
+                 "20, 27 и 38 см. Оригинальный подарок на праздник, пошив в Санкт-Петербурге.",
                  '<a href="../#catalog">Каталог</a><span>/</span><span class="crumbs-now">Интерьер</span>',
                  [("Интерьер", interior)]))
 

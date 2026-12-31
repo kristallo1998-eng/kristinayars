@@ -92,7 +92,8 @@ def description_attrs(desc: str, p: dict, color: str | None) -> str:
         lines.append(f"• Цвет: {color}")
     lines.append(f"• Узор: {pattern}")
     lines.append(f"• Материал: {material}")
-    lines.append("• Индивидуальный пошив по меркам в Санкт-Петербурге, 2–3 рабочих дня")
+    if not p.get("no_custom"):
+        lines.append("• Индивидуальный пошив по меркам в Санкт-Петербурге, 2–3 рабочих дня")
     return esc_limit(text + "\n".join(lines), 5000)
 
 
@@ -102,9 +103,11 @@ def item(parent, tag, text):
     return el
 
 
-def build_item(root_ch, p):
+def build_item(root_ch, p, variant=None):
+    """Один item фида. variant=(size_label, cm_value, price) для товаров с price_options."""
     it = ET.SubElement(root_ch, "item")
-    color = COLORS.get((p.get("colors") or ["grey"])[0], {}).get("name")
+    is_gift = bool(p.get("gift"))
+    color = "Белый" if is_gift else COLORS.get((p.get("colors") or ["grey"])[0], {}).get("name")
     title = p["name"] + (f" — {color}" if color else "")
     photos = [
         ph.split("?")[0] for ph in p["photos"] if not ph.startswith("images/size-")
@@ -112,7 +115,14 @@ def build_item(root_ch, p):
     if not photos:
         return None
 
-    item(it, "id", str(p["id"]))
+    if variant:
+        size_label, cm_value, var_price = variant
+        item(it, "id", f"{p['id']}-{cm_value}")
+        item(it, "item_group_id", str(p["id"]))
+        title = f"{title} — {size_label}"
+    else:
+        var_price = p["price"]
+        item(it, "id", str(p["id"]))
     item(it, "title", esc_limit(title, 150))
     item(it, "description", description_attrs(p["desc"], p, color))
     item(it, "link", f"{SITE_URL}/product/{p['id']}")
@@ -125,22 +135,25 @@ def build_item(root_ch, p):
     # (пошив 2–3 рабочих дня; при пересборке фида дата сдвигается автоматически)
     in_stock_at = datetime.now(timezone(timedelta(hours=3))) + timedelta(days=3)
     item(it, "availability_date", in_stock_at.strftime("%Y-%m-%dT%H:%M:%S+03:00"))
-    item(it, "price", f"{int(p['price'])} RUB")
+    item(it, "price", f"{int(var_price)} RUB")
     ship = ET.SubElement(it, f"{{{G_NS}}}shipping")
     item(ship, "country", "RU")
     item(ship, "service", "Доставка по России")
     item(ship, "price", SHIPPING_PRICE)
     item(it, "brand", BRAND)
-    item(it, "google_product_category", GPC)
-    item(it, "product_type", PRODUCT_TYPE.get(p["cat"], "Одежда"))
+    item(it, "google_product_category", "Toys & Hobby > Plush Toys" if is_gift else GPC)
+    item(it, "product_type", "Игрушки > Подарочные игрушки" if is_gift else PRODUCT_TYPE.get(p["cat"], "Одежда"))
     item(it, "identifier_exists", "false")
-    item(it, "age_group", "adult")
+    if not is_gift:
+        item(it, "age_group", "adult")
     g = GENDER.get(p.get("gender"))
     if g:
         item(it, "gender", g)
     if color:
         item(it, "color", color)
-    if p["cat"] != "acc":
+    if variant:
+        item(it, "size", size_label.replace(" см", " cm"))
+    elif p["cat"] != "acc":
         # В фиде Merchant Center — одно значение size на товар.
         item(it, "size", f"{SIZES[0]}-{SIZES[-1]}")
         # size_system=RU не поддерживается GMC — оставляем без значения.
@@ -162,11 +175,15 @@ def main():
 
     count = 0
     for p in products:
-        # Товары с ценой по размеру требуют отдельных variant-групп в GMC,
-        # поэтому в общий фид с одной ценой не попадают.
-        if p.get("price_options"):
-            continue
-        if build_item(ch, p) is not None:
+        opts = p.get("price_options")
+        if opts:
+            # Товары с ценой по размеру (подарочный гусь) — вариантная группа:
+            # общий item_group_id и отдельный item с точной ценой на каждый размер.
+            for size_label, price in opts.items():
+                cm = size_label.replace(" см", "").strip()
+                if build_item(ch, p, (size_label, cm, price)) is not None:
+                    count += 1
+        elif build_item(ch, p) is not None:
             count += 1
 
     tree = ET.ElementTree(rss)

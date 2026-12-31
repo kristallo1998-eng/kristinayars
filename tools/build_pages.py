@@ -608,7 +608,7 @@ def product_meta(products):
         if not t:
             t = _cut(f"{name}, арт. {p['id']}{SUFFIX}", 70)
         if p.get("gift"):
-            t = "Подарочный гусь ручной работы с пожеланием — 20, 27, 38 см | KRISTINAYARS"
+            t = "Подарочный гусь ручной работы — 20, 27, 38 см | KRISTINAYARS"
         used_t.add(t)
 
         # --- description
@@ -628,6 +628,12 @@ def product_meta(products):
                 f"{short_g}, {color}, арт. {p['id']}",
                 f" — {price}.{tail_d}",
                 160,
+            )
+        if p.get("gift"):
+            d = (
+                "Подарочный гусь ручной работы из мягкого флиса с вышитым пожеланием "
+                "под крылышком: 20 см — 1 300 ₽, 27 см — 1 900 ₽, 38 см — 2 500 ₽. "
+                "Доставка по России."
             )
         used_d.add(d)
 
