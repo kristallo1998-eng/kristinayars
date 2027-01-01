@@ -619,6 +619,7 @@ def build_page(
       <a href="../#catalog">Каталог</a> ·
       <a href="../blog/">Блог</a> ·
       <a href="../faq">Вопросы и ответы</a> ·
+      <a href="../reviews/">Отзывы</a> ·
       <a href="../sitemap.xml">Карта сайта</a>
     </p>
   </footer>

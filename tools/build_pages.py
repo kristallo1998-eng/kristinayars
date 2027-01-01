@@ -1313,7 +1313,8 @@ def product_page(p, title=None, meta_desc=None, related=None):
     <p>{BRAND_NAME} · EST 2018 · Санкт-Петербург</p>
     <p><a href="https://vk.com/kristinayars" target="_blank" rel="noopener noreferrer">VK</a> · <a href="https://t.me/kristinayarss1" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
        <a href="https://dzen.ru/kristinayars" target="_blank" rel="noopener noreferrer">Дзен</a> · <a href="https://t.me/KRISTINAYARS_bot" target="_blank" rel="noopener noreferrer">Бот</a> · <a href="https://ru.pinterest.com/KRISTINAYARS1/" target="_blank" rel="noopener noreferrer">Pinterest</a></p>
-    <p class="footer-links">Категории: {cat_links} · <a href="../blog/">Блог</a> · <a href="../faq">Вопросы и ответы</a></p>
+    <p class="footer-links">Категории: {cat_links} · <a href="../blog/">Блог</a> · <a href="../faq">Вопросы и ответы</a> ·
+      <a href="../reviews/">Отзывы</a></p>
   </footer>
 
   <script type="application/json" id="product-data">{json.dumps(p, ensure_ascii=False)}</script>
