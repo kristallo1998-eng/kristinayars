@@ -52,6 +52,7 @@ SITE_DIRS = [
     "delivery",
     "returns",
     "warranty",
+    "reviews",
 ]
 
 

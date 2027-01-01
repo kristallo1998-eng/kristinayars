@@ -1169,6 +1169,7 @@ def main():
     urls.append((site("privacy/"), now, "yearly", "0.3"))
     urls.append((site("personal-data/"), now, "yearly", "0.3"))
     urls.append((site("order/"), now, "monthly", "0.6"))
+    urls.append((site("reviews/"), now, "monthly", "0.6"))
     urls.append((site("blog/"), now, "weekly", "0.8"))
     articles_file = ROOT / "data" / "articles.json"
     if articles_file.exists():
