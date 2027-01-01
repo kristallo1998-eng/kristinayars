@@ -144,6 +144,8 @@ def main():
         html = re.sub(r'class="__cf_email__"[^>]*', "", html)
         # Cloudflare challenge params меняются на каждый запрос — не клоакинг.
         html = re.sub(r"window\.__CF\$cv\$params=\{[^}]+\};?", "", html)
+        # strip per-request Cloudflare script blocks (bot and normal differ if not stripped)
+        html = re.sub(r"<script[^>]*>.*?</script>", "", html, flags=re.DOTALL)
         return re.sub(r"\s+", " ", html)
 
     def fetch_stable(ua):
