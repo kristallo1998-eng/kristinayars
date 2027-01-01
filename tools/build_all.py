@@ -67,10 +67,18 @@ def collect(out: Path):
     for src in VERIFY_FILES:
         shutil.copy2(src, out / src.name)
     # публичный ключ IndexNow (по нему поисковики проверяют права на отправку)
+    # Приоритет: tools/.indexnow-key (если есть); иначе — отслеживаемый корневой файл вида <hex>.txt
     key = ROOT / "tools" / ".indexnow-key"
+    key_text = ""
     if key.exists():
         # по спецификации IndexNow в файле должен быть только ключ — без перевода строки
         key_text = key.read_text(encoding="utf-8").strip()
+    if not key_text:
+        for p in ROOT.glob("*.txt"):
+            if re.fullmatch(r"[0-9a-f]+\.txt", p.name):
+                key_text = p.stem
+                break
+    if key_text:
         (out / f"{key_text}.txt").write_text(key_text, encoding="utf-8")
         print(f"Ключ IndexNow в комплекте: {key_text}.txt")
     for name in SITE_DIRS:
