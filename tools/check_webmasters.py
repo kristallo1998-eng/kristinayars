@@ -142,6 +142,8 @@ def main():
         html = re.sub(r"/cdn-cgi/l/email-protection#[0-9a-f]+", "EMAIL", html)
         html = re.sub(r"\[email&#160;protected\]", "EMAIL", html)
         html = re.sub(r'class="__cf_email__"[^>]*', "", html)
+        # Cloudflare challenge params меняются на каждый запрос — не клоакинг.
+        html = re.sub(r"window\.__CF\$cv\$params=\{[^}]+\};?", "", html)
         return re.sub(r"\s+", " ", html)
 
     def fetch_stable(ua):

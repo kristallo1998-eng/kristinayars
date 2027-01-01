@@ -49,7 +49,7 @@ def build_page(slug, title, desc, crumbs, sections):
     url = site(f"collections/{slug}")
     body = ""
     for heading, ps in sections:
-        body += f'    <h2 class="post-h2" style="margin-top:28px">{esc(heading)}</h2>\n'
+        body += f'    <h2 class="post-h2 post-h2-spaced">{esc(heading)}</h2>\n'
         if not ps:
             body += '    <p class="about-text">Скоро появятся.</p>\n'
             continue

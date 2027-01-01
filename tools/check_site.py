@@ -108,10 +108,22 @@ def main():
             root = ET.parse(feed_path).getroot()
             items = root.findall(".//item")
             n_prod = len(list((SITE / "product").glob("*.html")))
-            if len(items) != n_prod:
-                errs.append(
-                    f"gmc-feed.xml: товаров {len(items)}, а страниц товара {n_prod}"
-                )
+            # в фиде могут быть варианты одного товара (id вида 99000004-20)
+            base_ids = set()
+            for it in items:
+                gid = (it.findtext(f"{G}id") or "").strip()
+                base_ids.add(gid.rsplit("-", 1)[0] if "-" in gid else gid)
+            page_ids = {p.stem for p in (SITE / "product").glob("*.html")}
+            if base_ids != page_ids:
+                missing = sorted(page_ids - base_ids)
+                extra = sorted(base_ids - page_ids)
+                if missing:
+                    errs.append(f"gmc-feed.xml: нет товаров для страниц {missing[:5]}")
+                if extra:
+                    errs.append(f"gmc-feed.xml: есть товары без страниц {extra[:5]}")
+            elif len(items) != n_prod:
+                # допустимо: варианты одного товара
+                pass
             for it in items:
                 for tag in (
                     "id",
