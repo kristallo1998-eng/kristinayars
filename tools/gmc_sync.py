@@ -119,16 +119,18 @@ def build_product(p: dict[str, Any], colors: dict[str, Any]) -> dict[str, Any]:
         "contentLanguage": "ru",
         "targetCountry": "RU",
         "channel": "online",
-        "availability": "preorder",
-        # Для preorder Merchant Center требует дату готовности к отправке.
-        # На сайте указано «под заказ, 2–3 рабочих дня» — берём +3 дня.
-        "availabilityDate": (date.today() + timedelta(days=3)).isoformat(),
+        "availability": "in stock" if p.get("no_custom") else "preorder",
         "condition": "new",
         "price": {"value": str(p.get("price", "")), "currency": "RUB"},
         "brand": BRAND,
         "ageGroup": "adult",
         "identifierExists": False,  # у изделий нет GTIN/MPN
     }
+    if not p.get("no_custom"):
+        # Для preorder Merchant Center требует дату готовности к отправке.
+        # На сайте указано «под заказ, 2–3 рабочих дня» — берём +3 дня.
+        # Для in stock дату не указываем.
+        body["availabilityDate"] = (date.today() + timedelta(days=3)).isoformat()
     if image:
         body["imageLink"] = image
     if additional:
