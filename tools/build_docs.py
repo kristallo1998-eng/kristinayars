@@ -14,6 +14,7 @@
 ссылки в подвал добавляет build_legal.patch_footers, URL — build_seo.py.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -360,6 +361,24 @@ def related(slug):
     return "Связанные документы: " + ", ".join(parts) + "."
 
 
+def inject_webpage_jsonld(path: Path, name: str, description: str) -> None:
+    """Вставляет WebPage JSON-LD перед </head> (для страниц без schema)."""
+    url = f"{S['site']}/{path.parent.name}/"
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": name,
+        "description": description,
+        "url": url,
+        "inLanguage": "ru-RU",
+    }
+    script = f'<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>'
+    text = path.read_text(encoding="utf-8")
+    if 'type="application/ld+json"' not in text and "</head>" in text:
+        text = text.replace("</head>", script + "\n</head>", 1)
+        path.write_text(text, encoding="utf-8")
+
+
 def main():
     for slug, title, h1, desc, sections, summary in PAGES:
         out = ROOT / slug
@@ -379,6 +398,7 @@ def main():
             ),
             encoding="utf-8",
         )
+        inject_webpage_jsonld(out / "index.html", title, desc)
         print(f"{title} → {slug}/index.html")
 
 
