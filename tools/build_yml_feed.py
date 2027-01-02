@@ -22,7 +22,7 @@ SITE_URL = "https://www.kristinayars.ru"
 BRAND = "KRISTINAYARS"
 FEED = ROOT / "yml-feed.xml"
 
-# id категории →名称 для Яндекс.Товаров
+# id категории → название для Яндекс.Товаров (ID должны быть числовыми)
 CATEGORY_NAMES = {
     "suits": "Спортивные костюмы",
     "hoodies": "Худи и свитшоты",
@@ -31,7 +31,13 @@ CATEGORY_NAMES = {
     "classic": "Классическая одежда",
     "tees": "Футболки",
     "acc": "Аксессуары",
+    "tops": "Топы",
+    "panties": "Трусы",
+    "lacc": "Аксессуары нижнего белья",
+    "interior": "Интерьер · Игрушки",
 }
+# Числовые ID для Yandex (категория должна быть целым положительным числом)
+CATEGORY_IDS = {slug: str(i + 1) for i, slug in enumerate(CATEGORY_NAMES.keys())}
 
 
 def clean_description(desc: str, name: str) -> str:
@@ -57,8 +63,8 @@ def build():
     ET.SubElement(currencies, "currency", {"id": "RUB", "rate": "1"})
 
     categories = ET.SubElement(shop, "categories")
-    for cat_id, name in CATEGORY_NAMES.items():
-        ET.SubElement(categories, "category", {"id": cat_id}).text = name
+    for cat_slug, name in CATEGORY_NAMES.items():
+        ET.SubElement(categories, "category", {"id": CATEGORY_IDS[cat_slug]}).text = name
 
     # Бесплатная доставка по России: 500 ₽, самовывоз — 0 ₽
     deliveries = ET.SubElement(shop, "delivery-options")
@@ -85,7 +91,7 @@ def build():
         ET.SubElement(offer, "url").text = f"{SITE_URL}/product/{p['id']}"
         ET.SubElement(offer, "price").text = str(int(p["price"]))
         ET.SubElement(offer, "currencyId").text = "RUB"
-        ET.SubElement(offer, "categoryId").text = p["cat"]
+        ET.SubElement(offer, "categoryId").text = CATEGORY_IDS.get(p["cat"], "1")
         for ph in photos[:10]:
             ET.SubElement(offer, "picture").text = f"{SITE_URL}/{ph}"
         ET.SubElement(offer, "name").text = p["name"]

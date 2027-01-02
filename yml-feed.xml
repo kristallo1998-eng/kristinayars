@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2027-01-02 07:06">
+<yml_catalog date="2027-01-02 08:22">
   <shop>
     <name>KRISTINAYARS</name>
     <company>Черняк Кристина Олеговна, самозанятый (НПД)</company>
@@ -8,13 +8,17 @@
       <currency id="RUB" rate="1" />
     </currencies>
     <categories>
-      <category id="suits">Спортивные костюмы</category>
-      <category id="hoodies">Худи и свитшоты</category>
-      <category id="pants">Спортивные штаны</category>
-      <category id="outer">Верхняя одежда</category>
-      <category id="classic">Классическая одежда</category>
-      <category id="tees">Футболки</category>
-      <category id="acc">Аксессуары</category>
+      <category id="1">Спортивные костюмы</category>
+      <category id="2">Худи и свитшоты</category>
+      <category id="3">Спортивные штаны</category>
+      <category id="4">Верхняя одежда</category>
+      <category id="5">Классическая одежда</category>
+      <category id="6">Футболки</category>
+      <category id="7">Аксессуары</category>
+      <category id="8">Топы</category>
+      <category id="9">Трусы</category>
+      <category id="10">Аксессуары нижнего белья</category>
+      <category id="11">Интерьер · Игрушки</category>
     </categories>
     <delivery-options>
       <option cost="500" days="2" order-before="18" />
@@ -24,7 +28,7 @@
         <url>https://www.kristinayars.ru/product/14473589</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473589_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473589_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473589_3.jpg</picture>
@@ -39,7 +43,7 @@
         <url>https://www.kristinayars.ru/product/14473673</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473673_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473673_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473673_3.jpg</picture>
@@ -54,7 +58,7 @@
         <url>https://www.kristinayars.ru/product/14473619</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473619_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473619_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473619_3.jpg</picture>
@@ -69,7 +73,7 @@
         <url>https://www.kristinayars.ru/product/14473645</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473645_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473645_2.jpg</picture>
         <name>Спортивный костюм со свитшотом — футер пенье трёхниточный</name>
@@ -82,7 +86,7 @@
         <url>https://www.kristinayars.ru/product/14473580</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473580_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473580_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473580_3.jpg</picture>
@@ -97,7 +101,7 @@
         <url>https://www.kristinayars.ru/product/14473255</url>
         <price>13800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473255_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473255_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473255_3.jpg</picture>
@@ -112,7 +116,7 @@
         <url>https://www.kristinayars.ru/product/14473639</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473639_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473639_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473639_3.jpg</picture>
@@ -127,7 +131,7 @@
         <url>https://www.kristinayars.ru/product/14473594</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473594_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473594_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473594_3.jpg</picture>
@@ -142,7 +146,7 @@
         <url>https://www.kristinayars.ru/product/14473285</url>
         <price>13800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473285_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473285_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473285_3.jpg</picture>
@@ -157,7 +161,7 @@
         <url>https://www.kristinayars.ru/product/14473242</url>
         <price>13800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473242_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473242_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473242_3.jpg</picture>
@@ -172,7 +176,7 @@
         <url>https://www.kristinayars.ru/product/14473631</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473631_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473631_2.jpg</picture>
         <name>Спортивный костюм со свитшотом — футер пенье трёхниточный</name>
@@ -185,7 +189,7 @@
         <url>https://www.kristinayars.ru/product/14473654</url>
         <price>14800</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473654_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473654_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473654_3.jpg</picture>
@@ -200,7 +204,7 @@
         <url>https://www.kristinayars.ru/product/14473620</url>
         <price>13300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14473620_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473620_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473620_3.jpg</picture>
@@ -215,7 +219,7 @@
         <url>https://www.kristinayars.ru/product/14472504</url>
         <price>14500</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14472504_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472504_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472504_3.jpg</picture>
@@ -230,7 +234,7 @@
         <url>https://www.kristinayars.ru/product/14472603</url>
         <price>14500</price>
         <currencyId>RUB</currencyId>
-        <categoryId>suits</categoryId>
+        <categoryId>1</categoryId>
         <picture>https://www.kristinayars.ru/images/14472603_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472603_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472603_3.jpg</picture>
@@ -245,7 +249,7 @@
         <url>https://www.kristinayars.ru/product/14473318</url>
         <price>7400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473318_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473318_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473318_3.jpg</picture>
@@ -260,7 +264,7 @@
         <url>https://www.kristinayars.ru/product/14473788</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473788_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473788_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473788_3.jpg</picture>
@@ -275,7 +279,7 @@
         <url>https://www.kristinayars.ru/product/14473748</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473748_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473748_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473748_3.jpg</picture>
@@ -290,7 +294,7 @@
         <url>https://www.kristinayars.ru/product/14473745</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473745_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473745_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473745_3.jpg</picture>
@@ -305,7 +309,7 @@
         <url>https://www.kristinayars.ru/product/14473786</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473786_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473786_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473786_3.jpg</picture>
@@ -320,7 +324,7 @@
         <url>https://www.kristinayars.ru/product/14473785</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473785_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473785_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473785_3.jpg</picture>
@@ -335,7 +339,7 @@
         <url>https://www.kristinayars.ru/product/14473740</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473740_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473740_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473740_3.jpg</picture>
@@ -350,7 +354,7 @@
         <url>https://www.kristinayars.ru/product/14473310</url>
         <price>7400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473310_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473310_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473310_3.jpg</picture>
@@ -364,7 +368,7 @@
         <url>https://www.kristinayars.ru/product/14473783</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473783_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473783_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473783_3.jpg</picture>
@@ -379,7 +383,7 @@
         <url>https://www.kristinayars.ru/product/14473784</url>
         <price>7200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473784_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473784_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473784_3.jpg</picture>
@@ -394,7 +398,7 @@
         <url>https://www.kristinayars.ru/product/14473736</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473736_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473736_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473736_3.jpg</picture>
@@ -409,7 +413,7 @@
         <url>https://www.kristinayars.ru/product/14473323</url>
         <price>7400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473323_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473323_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473323_3.jpg</picture>
@@ -423,7 +427,7 @@
         <url>https://www.kristinayars.ru/product/14473733</url>
         <price>5700</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14473733_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473733_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473733_3.jpg</picture>
@@ -437,7 +441,7 @@
         <url>https://www.kristinayars.ru/product/14472840</url>
         <price>7900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14472840_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472840_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472840_3.jpg</picture>
@@ -452,7 +456,7 @@
         <url>https://www.kristinayars.ru/product/14472765</url>
         <price>7900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/14472765_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472765_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472765_3.jpg</picture>
@@ -467,7 +471,7 @@
         <url>https://www.kristinayars.ru/product/3557242</url>
         <price>7300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/3557242_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3557242_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3557242_3.jpg</picture>
@@ -483,7 +487,7 @@
         <url>https://www.kristinayars.ru/product/2761756</url>
         <price>7500</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/2761756_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/2761756_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/2761756_3.jpg</picture>
@@ -498,7 +502,7 @@
         <url>https://www.kristinayars.ru/product/2761760</url>
         <price>7500</price>
         <currencyId>RUB</currencyId>
-        <categoryId>hoodies</categoryId>
+        <categoryId>2</categoryId>
         <picture>https://www.kristinayars.ru/images/2761760_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/2761760_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/2761760_3.jpg</picture>
@@ -513,7 +517,7 @@
         <url>https://www.kristinayars.ru/product/14473342</url>
         <price>6400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473342_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473342_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473342_3.jpg</picture>
@@ -528,7 +532,7 @@
         <url>https://www.kristinayars.ru/product/14473707</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473707_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473707_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473707_3.jpg</picture>
@@ -543,7 +547,7 @@
         <url>https://www.kristinayars.ru/product/14473721</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473721_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473721_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473721_3.jpg</picture>
@@ -557,7 +561,7 @@
         <url>https://www.kristinayars.ru/product/14473717</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473717_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473717_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473717_3.jpg</picture>
@@ -571,7 +575,7 @@
         <url>https://www.kristinayars.ru/product/14473713</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473713_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473713_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473713_3.jpg</picture>
@@ -585,7 +589,7 @@
         <url>https://www.kristinayars.ru/product/14473691</url>
         <price>7600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473691_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473691_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473691_3.jpg</picture>
@@ -599,7 +603,7 @@
         <url>https://www.kristinayars.ru/product/14473351</url>
         <price>6400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473351_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473351_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473351_3.jpg</picture>
@@ -614,7 +618,7 @@
         <url>https://www.kristinayars.ru/product/14473336</url>
         <price>6400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473336_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473336_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473336_3.jpg</picture>
@@ -629,7 +633,7 @@
         <url>https://www.kristinayars.ru/product/14473062</url>
         <price>6600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14473062_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473062_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14473062_3.jpg</picture>
@@ -644,7 +648,7 @@
         <url>https://www.kristinayars.ru/product/14472983</url>
         <price>6600</price>
         <currencyId>RUB</currencyId>
-        <categoryId>pants</categoryId>
+        <categoryId>3</categoryId>
         <picture>https://www.kristinayars.ru/images/14472983_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472983_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14472983_3.jpg</picture>
@@ -659,7 +663,7 @@
         <url>https://www.kristinayars.ru/product/14864083</url>
         <price>33400</price>
         <currencyId>RUB</currencyId>
-        <categoryId>outer</categoryId>
+        <categoryId>4</categoryId>
         <picture>https://www.kristinayars.ru/images/14864083_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14864083_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14864083_3.jpg</picture>
@@ -675,7 +679,7 @@
         <url>https://www.kristinayars.ru/product/3730657</url>
         <price>57000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>outer</categoryId>
+        <categoryId>4</categoryId>
         <picture>https://www.kristinayars.ru/images/3730657_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3730657_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3730657_3.jpg</picture>
@@ -690,7 +694,7 @@
         <url>https://www.kristinayars.ru/product/4052628</url>
         <price>33000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>outer</categoryId>
+        <categoryId>4</categoryId>
         <picture>https://www.kristinayars.ru/images/4052628_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4052628_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4052628_3.jpg</picture>
@@ -706,7 +710,7 @@
         <url>https://www.kristinayars.ru/product/4818053</url>
         <price>45000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/4818053_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4818053_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4818053_3.jpg</picture>
@@ -722,7 +726,7 @@
         <url>https://www.kristinayars.ru/product/3730656</url>
         <price>45000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/3730656_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3730656_2.jpg</picture>
         <name>Брючный костюм мужского кроя</name>
@@ -735,7 +739,7 @@
         <url>https://www.kristinayars.ru/product/3562360</url>
         <price>25000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/3562360_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3562360_3.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3562360_4.jpg</picture>
@@ -750,7 +754,7 @@
         <url>https://www.kristinayars.ru/product/3562294</url>
         <price>15000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/3562294_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3562294_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3562294_3.jpg</picture>
@@ -766,7 +770,7 @@
         <url>https://www.kristinayars.ru/product/3971866</url>
         <price>15000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/3971866_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3971866_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3971866_3.jpg</picture>
@@ -781,7 +785,7 @@
         <url>https://www.kristinayars.ru/product/4105743</url>
         <price>17000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/4105743_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4105743_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4105743_3.jpg</picture>
@@ -797,7 +801,7 @@
         <url>https://www.kristinayars.ru/product/3557229</url>
         <price>14000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/3557229_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/3557229_2.jpg</picture>
         <name>Юбка карандаш</name>
@@ -810,7 +814,7 @@
         <url>https://www.kristinayars.ru/product/4106926</url>
         <price>9000</price>
         <currencyId>RUB</currencyId>
-        <categoryId>classic</categoryId>
+        <categoryId>5</categoryId>
         <picture>https://www.kristinayars.ru/images/4106926_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4106926_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/4106926_3.jpg</picture>
@@ -826,7 +830,7 @@
         <url>https://www.kristinayars.ru/product/14471824</url>
         <price>5200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>tees</categoryId>
+        <categoryId>6</categoryId>
         <picture>https://www.kristinayars.ru/images/14471824_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14471824_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14471824_3.jpg</picture>
@@ -841,7 +845,7 @@
         <url>https://www.kristinayars.ru/product/14471749</url>
         <price>5200</price>
         <currencyId>RUB</currencyId>
-        <categoryId>tees</categoryId>
+        <categoryId>6</categoryId>
         <picture>https://www.kristinayars.ru/images/14471749_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14471749_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/14471749_3.jpg</picture>
@@ -855,7 +859,7 @@
         <url>https://www.kristinayars.ru/product/13221123</url>
         <price>2900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>acc</categoryId>
+        <categoryId>7</categoryId>
         <picture>https://www.kristinayars.ru/images/13221123_1.jpg</picture>
         <name>Галстук — бабочка</name>
         <vendor>KRISTINAYARS</vendor>
@@ -867,7 +871,7 @@
         <url>https://www.kristinayars.ru/product/4847629</url>
         <price>2900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>acc</categoryId>
+        <categoryId>7</categoryId>
         <picture>https://www.kristinayars.ru/images/4847629_1.jpg</picture>
         <name>Бабочка</name>
         <vendor>KRISTINAYARS</vendor>
@@ -879,7 +883,7 @@
         <url>https://www.kristinayars.ru/product/99000001</url>
         <price>3900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>tops</categoryId>
+        <categoryId>8</categoryId>
         <picture>https://www.kristinayars.ru/images/99000001_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000001_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000001_3.jpg</picture>
@@ -895,7 +899,7 @@
         <url>https://www.kristinayars.ru/product/99000002</url>
         <price>2900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>panties</categoryId>
+        <categoryId>9</categoryId>
         <picture>https://www.kristinayars.ru/images/99000002_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000002_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000002_3.jpg</picture>
@@ -911,7 +915,7 @@
         <url>https://www.kristinayars.ru/product/99000003</url>
         <price>2900</price>
         <currencyId>RUB</currencyId>
-        <categoryId>lacc</categoryId>
+        <categoryId>10</categoryId>
         <picture>https://www.kristinayars.ru/images/99000003_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000003_2.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000003_3.jpg</picture>
@@ -927,7 +931,7 @@
         <url>https://www.kristinayars.ru/product/99000004</url>
         <price>1300</price>
         <currencyId>RUB</currencyId>
-        <categoryId>interior</categoryId>
+        <categoryId>11</categoryId>
         <picture>https://www.kristinayars.ru/images/99000004_1.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000004_3.jpg</picture>
         <picture>https://www.kristinayars.ru/images/99000004_4.jpg</picture>
