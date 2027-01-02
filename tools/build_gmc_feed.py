@@ -9,7 +9,7 @@
 
 Формат — по примеру Google (RSS 2.0, xmlns:g="http://base.google.com/ns/1.0"):
     g:id, g:title, g:description, g:link, g:image_link, g:condition,
-    g:availability (preorder — товары шьются под заказ 2–3 дня),
+    g:availability (in stock — готовые товары; preorder — товары шьются под заказ 2–3 дня),
     g:price («13300 RUB»), g:shipping (RU, 500 RUB), g:brand.
 GTIN/MPN у изделий нет, поэтому g:identifier_exists = false.
 """
@@ -130,11 +130,15 @@ def build_item(root_ch, p, variant=None):
     for ph in photos[1:11]:
         item(it, "additional_image_link", f"{SITE_URL}/{ph}")
     item(it, "condition", "new")
-    item(it, "availability", "preorder")
-    # Для preorder обязателен availability_date: дата, когда товар будет в наличии
-    # (пошив 2–3 рабочих дня; при пересборке фида дата сдвигается автоматически)
-    in_stock_at = datetime.now(timezone(timedelta(hours=3))) + timedelta(days=3)
-    item(it, "availability_date", in_stock_at.strftime("%Y-%m-%dT%H:%M:%S+03:00"))
+    if p.get("no_custom"):
+        # Товар в наличии (не требует заказ под индивидуальный пошив)
+        item(it, "availability", "in stock")
+    else:
+        # Для preorder обязателен availability_date: дата, когда товар будет в наличии
+        # (пошив 2–3 рабочих дня; при пересборке фида дата сдвигается автоматически)
+        item(it, "availability", "preorder")
+        in_stock_at = datetime.now(timezone(timedelta(hours=3))) + timedelta(days=3)
+        item(it, "availability_date", in_stock_at.strftime("%Y-%m-%dT%H:%M:%S+03:00"))
     item(it, "price", f"{int(var_price)} RUB")
     ship = ET.SubElement(it, f"{{{G_NS}}}shipping")
     item(ship, "country", "RU")

@@ -350,6 +350,9 @@ def product_faq(p):
 
 def product_jsonld(p, page_url):
     images = [site(x) for x in p["photos"][:5]]
+    avail_url = (
+        "https://schema.org/InStock" if p.get("no_custom") else "https://schema.org/PreOrder"
+    )
     graph = [
         {
             "@type": "Product",
@@ -368,7 +371,7 @@ def product_jsonld(p, page_url):
                 "highPrice": str(max(p["price_options"].values())),
                 "priceCurrency": "RUB",
                 "offerCount": str(len(p["price_options"])),
-                "availability": "https://schema.org/PreOrder",
+                "availability": avail_url,
                 "itemCondition": "https://schema.org/NewCondition",
                 "seller": {"@type": "Organization", "name": BRAND_NAME},
             } if p.get("price_options") else {
@@ -376,7 +379,7 @@ def product_jsonld(p, page_url):
                 "url": page_url,
                 "price": str(p["price"]),
                 "priceCurrency": "RUB",
-                "availability": "https://schema.org/PreOrder",
+                "availability": avail_url,
                 "itemCondition": "https://schema.org/NewCondition",
                 "seller": {"@type": "Organization", "name": BRAND_NAME},
                 "deliveryLeadTime": {
